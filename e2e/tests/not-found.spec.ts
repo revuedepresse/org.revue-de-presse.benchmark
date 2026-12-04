@@ -10,6 +10,13 @@ test('an unknown address answers 404 inside the site layout', async ({ page, req
   const html = await response.text();
   expect(html).toContain('Contenu introuvable — Revue de presse');
   expect(html).not.toContain('Go back home');
+  // error.vue must never be indexable. It titles itself « Page indisponible »
+  // for anything that is not a 404, and Google once captured that title for
+  // the home page during a failed crawl and kept it. The meta belongs to the
+  // component, so the 404 branch exercised here covers the 5xx branch too.
+  expect(html).toMatch(
+    /<meta[^>]*name="robots"[^>]*content="[^"]*noindex|<meta[^>]*content="[^"]*noindex[^"]*"[^>]*name="robots"/,
+  );
 
   await page.goto('/adresse-inconnue');
   await expect(appShell(page)).toBeVisible();
