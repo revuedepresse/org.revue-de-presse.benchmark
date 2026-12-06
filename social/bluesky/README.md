@@ -107,7 +107,7 @@ the checkout root, not to this directory:
 # PNPM_BIN is wherever `pnpm bin -g` points for that account; CHECKOUT is the
 # repository root, not this directory.
 PATH=/PNPM_BIN:/usr/local/bin:/usr/bin:/bin
-BLUESKY_LOG=/var/log/rdp-bluesky/post.log
+BLUESKY_LOG=/LOG_DIR/bluesky-post.log
 
 35 5 * * * cd /CHECKOUT && make bluesky-post-cron >> $BLUESKY_LOG 2>&1
 ```
@@ -127,7 +127,7 @@ Four things that silently break this entry:
   from your login shell. An undefined name expands to nothing, leaving a bare
   `>>`, and the shell then aborts the job with a redirection error that goes to
   cron's mail rather than the log you meant to write.
-- **The log directory must already exist** (`mkdir -p /var/log/rdp-bluesky`),
+- **The log directory must already exist** (`mkdir -p` it at deploy time),
   otherwise the redirect fails for the same reason.
 - **Install at deploy time, not from cron.** `pnpm post` verifies the store
   against the lockfile first and will run an install itself if they have

@@ -2,8 +2,9 @@ import { open, stat, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 
 /**
- * An advisory file lock, so the two cron entries — one per publisher list,
- * both at 08:00, both in this directory — take turns at the files they share.
+ * An advisory file lock, so the two scheduled runs — one per publisher list,
+ * started at the same minute in the same directory — take turns at the files
+ * they share.
  *
  * Two things go wrong without it, and both did on 2026-12-06:
  *

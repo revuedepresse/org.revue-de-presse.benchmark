@@ -33,7 +33,7 @@ export async function readStateFile(path: string): Promise<StateFile | null> {
 let writeSeq = 0;
 
 // Temp name unique per call, for the reason given in tokenStore.ts: the two
-// cron entries write this file in the same directory at the same second.
+// scheduled runs write this file in the same directory at the same moment.
 export async function writeStateFile(path: string, state: StateFile): Promise<void> {
   const tmp = `${path}.tmp.${process.pid}.${++writeSeq}`;
   try {
@@ -57,7 +57,7 @@ export async function hasPostedFor(
 }
 
 // Read, merge, write — one list's run must not land on top of the other's.
-// Unlocked, the two 08:00 runs both read the state as it was before either had
+// Unlocked, two runs started together both read the state as it was before either had
 // posted, and the second to write dropped the first's entry: that list then
 // counted as never posted for the date and any later run posted it twice.
 export async function recordPost(

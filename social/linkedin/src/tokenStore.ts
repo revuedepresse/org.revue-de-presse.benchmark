@@ -25,8 +25,8 @@ export async function readTokenFile(path: string): Promise<TokenFile | null> {
 
 let writeSeq = 0;
 
-// The temp name is unique per call: the two cron entries (one per publisher
-// list) run in this directory at the same second, and a shared `${path}.tmp`
+// The temp name is unique per call: the two scheduled runs (one per publisher
+// list) share this directory and start together, and a shared `${path}.tmp`
 // let one rename the other's file away mid-write — `ENOENT: chmod` on
 // 2026-12-06, which killed the coop-medias run before it posted. The pid
 // separates the processes, the counter separates calls within one. Which write

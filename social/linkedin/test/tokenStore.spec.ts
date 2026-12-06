@@ -50,7 +50,7 @@ describe('tokenStore', () => {
     expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual(SAMPLE);
   });
 
-  // The two cron entries (one per list) start in the same second in the same
+  // The two scheduled runs (one per list) start together in the same
   // directory. On 2026-12-06 one renamed the shared `.tmp` away between the
   // other's writeFile and its chmod, and the coop-medias run died with
   // `ENOENT: chmod './.linkedin-token.json.tmp'` before it had posted.

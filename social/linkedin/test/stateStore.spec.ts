@@ -63,7 +63,7 @@ describe('stateStore', () => {
     expect(await hasPostedFor(path, '2026-05-20')).toBe(true);
   });
 
-  // Both cron entries record into the same state file. A read-modify-write
+  // Both runs record into the same state file. A read-modify-write
   // with no lock loses whichever entry was written first, and the list it
   // belonged to is then re-posted by any later run for that date.
   it('keeps both entries when the two lists record at the same moment', async () => {
