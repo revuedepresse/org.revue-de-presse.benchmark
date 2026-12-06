@@ -57,11 +57,28 @@ failure, `4` config invalid.
 ## Cron
 
 ```cron
-# /etc/cron.d/rdp-linkedin
-30 5 * * *  rdp-linkedin  cd /opt/rdp/social-linkedin && make linkedin-post >> /var/log/rdp-linkedin/post.log 2>&1
+# crontab of the account that owns the checkout.
+# CHECKOUT is the repository root, not this directory; LOG_DIR is wherever
+# that account may write.
+LINKEDIN_LOG=/LOG_DIR/linkedin-post.log
+
+30 5 * * * cd /CHECKOUT/social/linkedin && make linkedin-post >> $LINKEDIN_LOG 2>&1
 ```
 
 05:30 Europe/Paris posts the previous calendar day's top 10.
+
+### Running the lists as separate entries
+
+Each list may run as its own scheduled entry (`--list fr`, `--list coop-medias`),
+at the same minute, from the same directory. Those runs share `.linkedin-token.json`
+and `.linkedin-state.json`, so both files are written through a per-call temp
+name and the token exchange is taken under an advisory lock (`src/fileLock.ts`).
+The run that acquires the lock refreshes; the one that waits finds the access
+token it stored and spends no exchange of its own, which matters because
+LinkedIn retires a refresh token the moment it issues the replacement.
+
+Without that, on 2026-12-06 one run renamed the shared temp file away under
+the other, which died with `ENOENT` before posting anything.
 
 ## Rotating credentials
 
@@ -161,9 +178,9 @@ Audit checklist when forking:
    handful of lines.
 6. **Package name** — `package.json` is scoped to `@revue-de-presse/…`.
    Rename if you publish or fork into a different organization namespace.
-7. **Cron user / paths** — `/etc/cron.d/rdp-linkedin` and
-   `/opt/rdp/social-linkedin` in the cron example above are conventions of
-   the upstream deployment; substitute your own user and install path.
+7. **Cron user / paths** — the placeholders in the cron example above stand
+   for whatever account owns the checkout and wherever it is installed;
+   substitute your own.
 
 Nothing else in `src/` or `bin/` is upstream-specific; the auth flow, atomic
 file I/O, dedupe gate, token refresh, and error / exit-code logic are
