@@ -63,6 +63,19 @@ describe('stateStore', () => {
     expect(await hasPostedFor(path, '2026-05-20')).toBe(true);
   });
 
+  // Both cron entries record into the same state file. A read-modify-write
+  // with no lock loses whichever entry was written first, and the list it
+  // belonged to is then re-posted by any later run for that date.
+  it('keeps both entries when the two lists record at the same moment', async () => {
+    await Promise.all([
+      recordPost(path, '2026-12-05', 'urn:li:share:1', '2026-12-06T08:00:34Z', 'fr'),
+      recordPost(path, '2026-12-05', 'urn:li:share:2', '2026-12-06T08:00:34Z', 'coop-medias'),
+    ]);
+
+    expect(await hasPostedFor(path, '2026-12-05', 'fr')).toBe(true);
+    expect(await hasPostedFor(path, '2026-12-05', 'coop-medias')).toBe(true);
+  });
+
   it('reads history written before lists existed as French media posts', async () => {
     await writeStateFile(path, {
       lastPostedDate: '2026-05-20',

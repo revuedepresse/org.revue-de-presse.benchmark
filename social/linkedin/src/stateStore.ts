@@ -1,4 +1,6 @@
-import { readFile, writeFile, rename } from 'node:fs/promises';
+import { readFile, writeFile, rename, unlink } from 'node:fs/promises';
+import { basename, dirname } from 'node:path';
+import { createFileLock } from './fileLock.ts';
 import type { PublisherList, StateFile } from './types.ts';
 
 // A month of posts, for each list.
@@ -28,10 +30,19 @@ export async function readStateFile(path: string): Promise<StateFile | null> {
   }
 }
 
+let writeSeq = 0;
+
+// Temp name unique per call, for the reason given in tokenStore.ts: the two
+// cron entries write this file in the same directory at the same second.
 export async function writeStateFile(path: string, state: StateFile): Promise<void> {
-  const tmp = `${path}.tmp`;
-  await writeFile(tmp, JSON.stringify(state, null, 2));
-  await rename(tmp, path);
+  const tmp = `${path}.tmp.${process.pid}.${++writeSeq}`;
+  try {
+    await writeFile(tmp, JSON.stringify(state, null, 2));
+    await rename(tmp, path);
+  } catch (err) {
+    await unlink(tmp).catch(() => {});
+    throw err;
+  }
 }
 
 export async function hasPostedFor(
@@ -45,6 +56,10 @@ export async function hasPostedFor(
   return state.history.some((entry) => entry.date === isoDate && (entry.list ?? 'fr') === list);
 }
 
+// Read, merge, write — one list's run must not land on top of the other's.
+// Unlocked, the two 08:00 runs both read the state as it was before either had
+// posted, and the second to write dropped the first's entry: that list then
+// counted as never posted for the date and any later run posted it twice.
 export async function recordPost(
   path: string,
   isoDate: string,
@@ -52,11 +67,18 @@ export async function recordPost(
   postedAt: string,
   list: PublisherList = 'fr',
 ): Promise<void> {
-  const current = (await readStateFile(path)) ?? EMPTY;
-  const next: StateFile = {
-    // Kept for French media only, as before lists, so a rollback still dedupes.
-    lastPostedDate: list === 'fr' ? isoDate : current.lastPostedDate,
-    history: [{ date: isoDate, postUrn, postedAt, list }, ...current.history].slice(0, HISTORY_CAP),
-  };
-  await writeStateFile(path, next);
+  const withLock = createFileLock({ dir: dirname(path) || '.' });
+
+  await withLock(`state-${basename(path)}`, async () => {
+    const current = (await readStateFile(path)) ?? EMPTY;
+    const next: StateFile = {
+      // Kept for French media only, as before lists, so a rollback still dedupes.
+      lastPostedDate: list === 'fr' ? isoDate : current.lastPostedDate,
+      history: [{ date: isoDate, postUrn, postedAt, list }, ...current.history].slice(
+        0,
+        HISTORY_CAP,
+      ),
+    };
+    await writeStateFile(path, next);
+  });
 }

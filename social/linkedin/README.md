@@ -63,6 +63,19 @@ failure, `4` config invalid.
 
 05:30 Europe/Paris posts the previous calendar day's top 10.
 
+### Running the lists as separate entries
+
+Each list may run as its own entry (`--list fr`, `--list coop-medias`), at the
+same minute, from the same directory. Those runs share `.linkedin-token.json`
+and `.linkedin-state.json`, so both files are written through a per-call temp
+name and the token exchange is taken under an advisory lock (`src/fileLock.ts`).
+The run that acquires the lock refreshes; the one that waits finds the access
+token it stored and spends no exchange of its own, which matters because
+LinkedIn retires a refresh token the moment it issues the replacement.
+
+Without that, on 2026-12-06 one run renamed the shared temp file away under
+the other, which died with `ENOENT` before posting anything.
+
 ## Rotating credentials
 
 The LinkedIn refresh token expires ~365 days after bootstrap. Re-run

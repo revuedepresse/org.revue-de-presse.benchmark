@@ -1,4 +1,4 @@
-import { readFile, writeFile, rename, chmod } from 'node:fs/promises';
+import { readFile, writeFile, rename, chmod, unlink } from 'node:fs/promises';
 import type { TokenFile } from './types.ts';
 
 export class TokenFileError extends Error {
@@ -23,9 +23,22 @@ export async function readTokenFile(path: string): Promise<TokenFile | null> {
   }
 }
 
+let writeSeq = 0;
+
+// The temp name is unique per call: the two cron entries (one per publisher
+// list) run in this directory at the same second, and a shared `${path}.tmp`
+// let one rename the other's file away mid-write — `ENOENT: chmod` on
+// 2026-12-06, which killed the coop-medias run before it posted. The pid
+// separates the processes, the counter separates calls within one. Which write
+// lands last is the lock's business, not this function's.
 export async function writeTokenFile(path: string, token: TokenFile): Promise<void> {
-  const tmp = `${path}.tmp`;
-  await writeFile(tmp, JSON.stringify(token, null, 2), { mode: 0o600 });
-  await chmod(tmp, 0o600);
-  await rename(tmp, path);
+  const tmp = `${path}.tmp.${process.pid}.${++writeSeq}`;
+  try {
+    await writeFile(tmp, JSON.stringify(token, null, 2), { mode: 0o600 });
+    await chmod(tmp, 0o600);
+    await rename(tmp, path);
+  } catch (err) {
+    await unlink(tmp).catch(() => {});
+    throw err;
+  }
 }
