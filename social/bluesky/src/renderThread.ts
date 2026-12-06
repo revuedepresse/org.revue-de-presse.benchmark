@@ -99,7 +99,7 @@ const formatDateFr = (isoDate: string): string => {
 
 function buildLead(date: string, opts: RenderThreadOpts): { text: string; linkRange?: LinkRange } {
   const header = `Top 3 ${PUBLISHERS[opts.list ?? 'fr'].heading} parmi les plus relayées sur Bluesky le ${date} :`;
-  const footer = opts.footerUrl ? `Retrouvez la revue de presse complète : ${opts.footerUrl}` : '';
+  const footer = opts.footerUrl ? `Installez l'application depuis votre téléphone Android : ${opts.footerUrl}` : '';
   const tag = opts.hashtag ?? '';
 
   const candidates = [

@@ -49,4 +49,18 @@ describe('tokenStore', () => {
     expect(() => accessSync(`${path}.tmp`, constants.F_OK)).toThrow();
     expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual(SAMPLE);
   });
+
+  // The two scheduled runs (one per list) start together in the same
+  // directory. On 2026-12-06 one renamed the shared `.tmp` away between the
+  // other's writeFile and its chmod, and the coop-medias run died with
+  // `ENOENT: chmod './.linkedin-token.json.tmp'` before it had posted.
+  it('survives concurrent writers sharing the directory', async () => {
+    const writes = Array.from({ length: 50 }, (_, i) =>
+      writeTokenFile(path, { ...SAMPLE, rotated_at: SAMPLE.rotated_at + i }),
+    );
+    await expect(Promise.all(writes)).resolves.toBeDefined();
+
+    const read = await readTokenFile(path);
+    expect(read?.access_token).toBe('a');
+  });
 });
