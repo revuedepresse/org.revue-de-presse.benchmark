@@ -42,7 +42,7 @@
     "pixelmatch": "^8.0.0",
     "playwright": "^1.64.0",
     "pngjs": "^7.0.0",
-    "preact": "^11.0.2",
+    "preact": "^11.3.0",
     "solid-js": "^1.9.17",
     "svelte": "^5.56.8",
     "typescript": "^7.0.2",
