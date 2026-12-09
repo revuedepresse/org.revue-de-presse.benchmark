@@ -43,8 +43,8 @@ importers:
         specifier: ^0.17.17
         version: 0.17.17(histoire@0.17.17(@types/node@26.6.6)(esbuild@0.25.12)(supports-color@5.5.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7)))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7))(vue@3.5.44(typescript@7.0.2))
       '@stencil/core':
-        specifier: ^4.43.5
-        version: 4.43.5
+        specifier: ^4.45.6
+        version: 4.45.6
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
@@ -880,8 +880,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@stencil/core@4.43.5':
-    resolution: {integrity: sha512-cgWD+GeuvJpTe1WQn40p02+BJ2j0j1YJ17GdkF2qKIQ23s2e3Zivq5yISXS3dcuV6oUJFN93jprdk+nk/sq99Q==}
+  '@stencil/core@4.45.6':
+    resolution: {integrity: sha512-nmg+4zTPOc691c4+ZJvjuGBghGWLS98H23CtHWrry9tWWhCzXIsXnB3qwNB3Mr1xJcTDNiWitMclW7jxD7H1+g==}
     engines: {node: '>=16.0.0', npm: '>=7.10.0'}
     hasBin: true
 
@@ -3581,7 +3581,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.62.2':
     optional: true
 
-  '@stencil/core@4.43.5':
+  '@stencil/core@4.45.6':
     optionalDependencies:
       '@rollup/rollup-darwin-arm64': 4.44.0
       '@rollup/rollup-darwin-x64': 4.44.0
