@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  formatDate,
+  formatYmd,
   localizeDate,
   days,
   buildLegacySitemapUrls,
@@ -9,13 +9,13 @@ import {
   SITEMAP_MIN_DATE,
 } from './build-urls';
 
-describe('formatDate', () => {
+describe('formatYmd', () => {
   it('zero-pads month and day', () => {
-    expect(formatDate(new Date(2025, 0, 5))).toBe('2025-01-05');
+    expect(formatYmd(new Date(2025, 0, 5))).toBe('2025-01-05');
   });
 
   it('renders December correctly', () => {
-    expect(formatDate(new Date(2026, 11, 31))).toBe('2026-12-31');
+    expect(formatYmd(new Date(2026, 11, 31))).toBe('2026-12-31');
   });
 });
 

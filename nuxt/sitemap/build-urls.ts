@@ -4,11 +4,14 @@
 //
 // Timezone note: localizeDate uses the runtime's resolved timezone. On Netlify
 // (UTC) the human-readable suffix renders in UTC, matching legacy build-time
-// behaviour. Pin to 'Europe/Paris' here if drift is observed in production.
+// behaviour. Pin it in utils/dates.ts if drift is observed in production.
 
 import { PUBLISHER_LISTS } from '../utils/publisher-lists';
+import { formatYmd, now, setTimezone, yesterday } from '../utils/dates';
 
-const serverTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+// Re-exported so that this module's callers keep addressing day arithmetic
+// through the module they already import.
+export { formatYmd, now, setTimezone, yesterday };
 
 // Every page can be read through another publisher list, with ?liste=<id>: the
 // day is the same, the top 10 is not, so each is an address of its own. The
@@ -28,27 +31,6 @@ export type SitemapUrl = {
   lastmod?: string;
   changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
   priority?: number;
-};
-
-export const setTimezone = (date: Date, timezone = serverTimezone): Date => {
-  return new Date(date.toLocaleString('en-US', { timeZone: timezone }));
-};
-
-export const now = (timezone = serverTimezone): Date => {
-  return setTimezone(new Date(), timezone);
-};
-
-export const yesterday = (timezone = serverTimezone): Date => {
-  const d = now(timezone);
-  d.setDate(d.getDate() - 1);
-  return d;
-};
-
-export const formatDate = (date: Date): string => {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
 };
 
 export const localizeDate = (date: string): string => {
@@ -80,7 +62,7 @@ export const days = (until: Date | undefined = undefined): string[] => {
     );
   }
 
-  return out.map((d) => `/${formatDate(d)}`);
+  return out.map((d) => `/${formatYmd(d)}`);
 };
 
 // The dated address of a day, as the site writes it: /2026-11-14/actualites-du-…
@@ -89,7 +71,7 @@ const datedLoc = (d: string): string =>
 
 export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const yest = yesterday();
-  const yestStr = formatDate(yest);
+  const yestStr = formatYmd(yest);
   const yestIso = yest.toISOString();
   const sourcesLastmod = new Date('2025-03-08').toISOString();
 

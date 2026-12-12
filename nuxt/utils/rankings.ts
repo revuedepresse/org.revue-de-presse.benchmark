@@ -3,7 +3,20 @@
 // on their counts at the end of the day. Without it, the API's configured
 // default applies.
 
-export type Ranking = 'first-sighting' | 'end-of-day';
+// Every ranking the API serves, as the API spells them. The one declaration:
+// the type is derived from it, and the proxy validates ?ranking= against it
+// (server/api/highlights.get.ts) rather than restating the values.
+export const RANKINGS = ['first-sighting', 'end-of-day'] as const;
+
+export type Ranking = (typeof RANKINGS)[number];
+
+// Recognises a ranking without coercing it, for the callers that must reject
+// an unknown one rather than fall back to a default (the API proxy answers
+// 400). `rankingFromQuery` below is the coercing counterpart, for the site's
+// own ?classement= values.
+export function isRanking(value: unknown): value is Ranking {
+  return typeof value === 'string' && (RANKINGS as readonly string[]).includes(value);
+}
 
 const BY_QUERY_VALUE: Record<string, Ranking> = {
   'premiere-mesure': 'first-sighting',

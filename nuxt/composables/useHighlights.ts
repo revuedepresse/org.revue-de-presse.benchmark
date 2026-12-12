@@ -1,13 +1,7 @@
 import type { Ref } from 'vue';
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
 import { cleanText } from '../utils/clean-text';
-
-function formatYmd(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
+import { formatYmd } from '../utils/dates';
 
 // Shape returned by /api/twitter/highlights — observed payload:
 //   { aggregates: [], statuses: [...], version: "v3.7.1" }
