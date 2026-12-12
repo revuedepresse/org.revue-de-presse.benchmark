@@ -42,6 +42,13 @@ type MonthPickerProps = {
   minDate?: Date;
   locale?: Locale;
   onSelect?: (monthIndex: number) => void;
+  // The day the site considers current. The calendar gates which days can be
+  // chosen, and judging that by the browser's clock is wrong: the server and
+  // the visitor do not share a timezone, so a visitor far enough west saw the
+  // latest published day drawn as unavailable, and one far enough east could
+  // reach a day that had not been published. Falls back to the ambient clock,
+  // so standalone use is unchanged.
+  today?: Date;
 };
 
 const props = defineProps<MonthPickerProps>();
@@ -56,7 +63,7 @@ const months = computed(() => {
 });
 
 function isFuture(monthIndex: number) {
-  const today = new Date();
+  const today = props.today ? new Date(props.today) : new Date();
   const currentYear = today.getFullYear();
   const currentMonth = today.getMonth();
   if (props.year > currentYear) return true;

@@ -22,6 +22,11 @@ const props = defineProps<{
   initialDate?: Date;
   emptyMessageKey?: string;
   noticeMessageKey?: string;
+  // The day the site considers current, resolved on the server. Never read
+  // from the browser's clock: the two disagree for part of every day, and the
+  // calendar would then gate which days can be chosen by the visitor's
+  // midnight rather than the site's.
+  siteToday?: Date;
 }>();
 
 const router = useRouter();
@@ -217,6 +222,7 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :selected-list-id="selectedListId"
     :year-range="yearRange"
     :min-date="minDate"
+    :today="siteToday"
     :loading="loading"
     :initial-view="props.initialView ?? 'main'"
     :empty-message-key="props.emptyMessageKey"

@@ -58,6 +58,13 @@ type AppProps = {
   onDateSelect?: (date: Date) => void;
   onLogoClick?: () => void;
   onViewChange?: (view: ViewKey) => void;
+  // The day the site considers current. The calendar gates which days can be
+  // chosen, and judging that by the browser's clock is wrong: the server and
+  // the visitor do not share a timezone, so a visitor far enough west saw the
+  // latest published day drawn as unavailable, and one far enough east could
+  // reach a day that had not been published. Falls back to the ambient clock,
+  // so standalone use is unchanged.
+  today?: Date;
 };
 
 export default function App(props: AppProps) {
@@ -141,7 +148,7 @@ export default function App(props: AppProps) {
       props.onRankingSelect?.(id);
     },
     goHome() {
-      const yesterday = new Date();
+      const yesterday = props.today ? new Date(props.today) : new Date();
       yesterday.setDate(yesterday.getDate() - 1);
       yesterday.setHours(0, 0, 0, 0);
       state.focusedDate = yesterday;
@@ -165,7 +172,7 @@ export default function App(props: AppProps) {
       return cur.getTime() <= min.getTime();
     },
     get nextDayDisabled(): boolean {
-      const yesterday = new Date();
+      const yesterday = props.today ? new Date(props.today) : new Date();
       yesterday.setDate(yesterday.getDate() - 1);
       yesterday.setHours(0, 0, 0, 0);
       const cur = new Date(
@@ -222,6 +229,7 @@ export default function App(props: AppProps) {
               selectedDate={props.pickedDate}
               yearRange={props.yearRange}
               minDate={props.minDate}
+              today={props.today}
               locale={props.locale}
               onListSelect={(id: string) => state.selectList(id)}
               rankings={props.rankings}
@@ -404,6 +412,7 @@ export default function App(props: AppProps) {
             locale={props.locale}
             yearRange={props.yearRange}
             minDate={props.minDate}
+            today={props.today}
             presentation="sheet"
             onSelect={(d: Date) => state.pickFromCalendar(d)}
             onDismiss={() => state.closeCalendar()}

@@ -5,6 +5,7 @@
       :locale="locale"
       :yearRange="yearRange"
       :minDate="minDate"
+      :today="today"
       :onSelect="(d) => onDateSelect?.(d)"
     ></Calendar>
     <template v-if="(lists ?? []).length > 1">
@@ -69,6 +70,13 @@ type SidebarProps = {
   onSourcesClick?: () => void;
   onNewsletterClick?: () => void;
   showNewsletter?: boolean;
+  // The day the site considers current. The calendar gates which days can be
+  // chosen, and judging that by the browser's clock is wrong: the server and
+  // the visitor do not share a timezone, so a visitor far enough west saw the
+  // latest published day drawn as unavailable, and one far enough east could
+  // reach a day that had not been published. Falls back to the ambient clock,
+  // so standalone use is unchanged.
+  today?: Date;
 };
 
 const props = defineProps<SidebarProps>();

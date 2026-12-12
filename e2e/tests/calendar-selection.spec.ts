@@ -1,0 +1,57 @@
+import { test, expect } from '@playwright/test';
+
+// `/` is rendered by the server and then hydrated by the browser, and the two
+// do not share a timezone. For part of every day they land on different dates.
+// When they disagreed, the server's cell kept its selected class while the
+// hydrated client marked a different one, and the next navigation cleared only
+// the cell the client believed was selected — leaving two days highlighted.
+//
+// The world spans more than 24 hours, so at any instant some timezone differs
+// from the server's. These two are the extremes: whatever the clock says when
+// this runs, at least one of them disagrees with the server.
+for (const timezoneId of ['Pacific/Kiritimati', 'Pacific/Midway']) {
+  test.describe(`a visitor in ${timezoneId}`, () => {
+    test.use({ timezoneId });
+
+    test('sees exactly one day selected, on arrival and after choosing another', async ({
+      page,
+    }, testInfo) => {
+      test.skip(
+        testInfo.project.name.includes('mobile'),
+        'the calendar is not rendered at mobile widths — it lives behind the dock sheet',
+      );
+
+      await page.goto('/');
+      const selected = page.locator('.rdp-date-grid__cell--selected');
+      await expect(selected, 'more than one day selected on arrival').toHaveCount(1);
+
+      await page.locator('.rdp-date-grid').first().getByText('3', { exact: true }).first().click();
+      await page.waitForURL(/\/\d{4}-\d{2}-03\//, { timeout: 10_000 });
+
+      await expect(selected, 'the previous selection was left behind').toHaveCount(1);
+      await expect(selected).toHaveText('3');
+    });
+
+    test('can choose the latest day the site has published', async ({ page }, testInfo) => {
+      test.skip(
+        testInfo.project.name.includes('mobile'),
+        'the calendar is not rendered at mobile widths — it lives behind the dock sheet',
+      );
+
+      // Which days may be chosen is the site's business, not the visitor's
+      // clock. A visitor far enough west used to see the latest published day
+      // greyed out and blank; one far enough east could reach a day that had
+      // not been published.
+      await page.goto('/');
+
+      const selected = page.locator('.rdp-date-grid__cell--selected');
+      await expect(selected).toHaveCount(1);
+
+      // The selected day is the latest published one, so it must be offered as
+      // a real, dated, enabled cell.
+      await expect(selected, 'the latest published day renders no date').not.toHaveText('');
+      await expect(selected).not.toHaveAttribute('data-future', 'true');
+      await expect(selected).not.toHaveAttribute('aria-disabled', 'true');
+    });
+  });
+}

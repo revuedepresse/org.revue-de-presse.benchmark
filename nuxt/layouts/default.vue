@@ -19,13 +19,34 @@ const config = useRuntimeConfig();
 
 const view = computed<ViewKey>(() => route.meta.view ?? 'main');
 const emptyMessageKey = computed(() => route.meta.emptyMessageKey);
+// Which day `/` means. Resolved once on the server and carried in the payload,
+// never recomputed in the browser.
+//
+// `new Date()` here would run twice — once rendering, once hydrating — and the
+// server's timezone is not the visitor's. For part of every day the two land on
+// different dates, and then SSR marks one cell selected while the hydrated
+// client believes another: Vue keeps the server's class, and the next
+// navigation clears only the cell the client thought was selected, leaving two
+// days highlighted at once. It is also the day the site published, which is a
+// property of the site rather than of where the reader happens to be, so the
+// server's answer is the right one — and the one the sitemap, the feeds and
+// llms.txt already use.
+const homeDay = useState('home-day', () => yesterdayYmd());
+
+// The site's current day, derived from the same pinned value as the day `/`
+// shows, so the two can never drift apart across a midnight.
+const siteToday = computed(() => {
+  const [y, m, d] = homeDay.value.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  date.setDate(date.getDate() + 1);
+  return date;
+});
+
 const initialDate = computed(() => {
   // `/` always means yesterday's top 10, even when arriving from another day.
   if (route.path === '/') {
-    const d = new Date();
-    d.setDate(d.getDate() - 1);
-    d.setHours(0, 0, 0, 0);
-    return d;
+    const [y, m, d] = homeDay.value.split('-').map(Number);
+    return new Date(y, m - 1, d);
   }
   const day = route.params.day;
   if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return undefined;
@@ -53,13 +74,6 @@ const datedVariant = computed<DayVariant | undefined>(() => {
     ),
   };
 });
-
-// `/` shows a day's top 10 like a dated page does, and reads the same two
-// query parameters, so it has the same six readings — but its day is implicit.
-// Resolved once on the server and carried in the payload: `yesterdayYmd()`
-// reads the ambient timezone, which is the server's when rendering and the
-// visitor's when hydrating, and those two disagree for part of every day.
-const homeDay = useState('home-markdown-day', () => yesterdayYmd());
 
 const homeVariant = computed<DayVariant | undefined>(() => {
   if (route.path !== '/') return undefined;
@@ -118,6 +132,11 @@ useHead(() => {
 </script>
 
 <template>
-  <AppShell :initial-view="view" :initial-date="initialDate" :empty-message-key="emptyMessageKey" />
+  <AppShell
+    :initial-view="view"
+    :initial-date="initialDate"
+    :empty-message-key="emptyMessageKey"
+    :site-today="siteToday"
+  />
   <slot />
 </template>

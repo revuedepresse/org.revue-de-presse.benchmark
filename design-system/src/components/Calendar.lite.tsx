@@ -14,6 +14,13 @@ type CalendarProps = {
   presentation?: 'inline' | 'sheet';
   onSelect?: (date: Date) => void;
   onDismiss?: () => void;
+  // The day the site considers current. The calendar gates which days can be
+  // chosen, and judging that by the browser's clock is wrong: the server and
+  // the visitor do not share a timezone, so a visitor far enough west saw the
+  // latest published day drawn as unavailable, and one far enough east could
+  // reach a day that had not been published. Falls back to the ambient clock,
+  // so standalone use is unchanged.
+  today?: Date;
 };
 
 export default function Calendar(props: CalendarProps) {
@@ -103,7 +110,7 @@ export default function Calendar(props: CalendarProps) {
       return cur.getTime() <= min.getTime();
     },
     get nextDayDisabled(): boolean {
-      const yesterday = new Date();
+      const yesterday = props.today ? new Date(props.today) : new Date();
       yesterday.setDate(yesterday.getDate() - 1);
       yesterday.setHours(0, 0, 0, 0);
       const cur = new Date(
@@ -126,7 +133,7 @@ export default function Calendar(props: CalendarProps) {
       return state.focusedMonth <= minM;
     },
     get nextMonthDisabled(): boolean {
-      const today = new Date();
+      const today = props.today ? new Date(props.today) : new Date();
       const curY = today.getFullYear();
       const curM = today.getMonth();
       if (state.viewMode === 'year') {
@@ -198,6 +205,7 @@ export default function Calendar(props: CalendarProps) {
             month={state.focusedMonth}
             selectedDate={state.focusedDate}
             minDate={props.minDate}
+            today={props.today}
             locale={props.locale}
             onSelect={(d: Date) => state.selectDay(d)}
           />
@@ -207,6 +215,7 @@ export default function Calendar(props: CalendarProps) {
             year={state.focusedYear}
             selectedMonth={state.focusedMonth}
             minDate={props.minDate}
+            today={props.today}
             locale={props.locale}
             onSelect={(idx: number) => state.selectMonth(idx)}
           />

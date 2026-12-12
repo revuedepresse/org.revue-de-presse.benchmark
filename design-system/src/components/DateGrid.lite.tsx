@@ -9,6 +9,13 @@ type DateGridProps = {
   minDate?: Date;
   locale?: Locale;
   onSelect?: (date: Date) => void;
+  // The day the site considers current. The calendar gates which days can be
+  // chosen, and judging that by the browser's clock is wrong: the server and
+  // the visitor do not share a timezone, so a visitor far enough west saw the
+  // latest published day drawn as unavailable, and one far enough east could
+  // reach a day that had not been published. Falls back to the ambient clock,
+  // so standalone use is unchanged.
+  today?: Date;
 };
 
 const ymd = (d: Date): string => {
@@ -41,7 +48,7 @@ export default function DateGrid(props: DateGridProps) {
       );
     },
     isFuture(d: Date): boolean {
-      const today = new Date();
+      const today = props.today ? new Date(props.today) : new Date();
       today.setHours(0, 0, 0, 0);
       const cell = new Date(d.getFullYear(), d.getMonth(), d.getDate());
       return cell.getTime() >= today.getTime();

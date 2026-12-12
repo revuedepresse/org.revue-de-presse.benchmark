@@ -25,6 +25,7 @@
             :selectedDate="pickedDate"
             :yearRange="yearRange"
             :minDate="minDate"
+            :today="today"
             :locale="locale"
             :onListSelect="(id) => selectList(id)"
             :rankings="rankings"
@@ -289,6 +290,7 @@
           :locale="locale"
           :yearRange="yearRange"
           :minDate="minDate"
+          :today="today"
           :onSelect="(d) => pickFromCalendar(d)"
           :onDismiss="(event) => closeCalendar()"
         ></Calendar>
@@ -380,6 +382,13 @@ type AppProps = {
   onDateSelect?: (date: Date) => void;
   onLogoClick?: () => void;
   onViewChange?: (view: ViewKey) => void;
+  // The day the site considers current. The calendar gates which days can be
+  // chosen, and judging that by the browser's clock is wrong: the server and
+  // the visitor do not share a timezone, so a visitor far enough west saw the
+  // latest published day drawn as unavailable, and one far enough east could
+  // reach a day that had not been published. Falls back to the ambient clock,
+  // so standalone use is unchanged.
+  today?: Date;
 };
 
 const props = defineProps<AppProps>();
@@ -424,7 +433,7 @@ const prevDayDisabled = computed(() => {
   return cur.getTime() <= min.getTime();
 });
 const nextDayDisabled = computed(() => {
-  const yesterday = new Date();
+  const yesterday = props.today ? new Date(props.today) : new Date();
   yesterday.setDate(yesterday.getDate() - 1);
   yesterday.setHours(0, 0, 0, 0);
   const cur = new Date(
@@ -513,7 +522,7 @@ function selectRanking(id: string) {
   props.onRankingSelect?.(id);
 }
 function goHome() {
-  const yesterday = new Date();
+  const yesterday = props.today ? new Date(props.today) : new Date();
   yesterday.setDate(yesterday.getDate() - 1);
   yesterday.setHours(0, 0, 0, 0);
   focusedDate.value = yesterday;
