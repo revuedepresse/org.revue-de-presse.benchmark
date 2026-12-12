@@ -1,0 +1,113 @@
+// Serves the Markdown variant of a dated page: the same day's top 10 as the
+// HTML page, rendered for an agent rather than a browser.
+//
+//   /2026-12-11/actualites-du-jeudi-11-decembre-2026.md
+//   /2026-12-11/actualites-du-jeudi-11-decembre-2026.md?liste=coop-medias
+//   /2026-12-11/actualites-du-jeudi-11-decembre-2026.md?classement=premiere-mesure
+//
+// Middleware, not a server route, and that is load-bearing: a Nitro route at
+// this path would take precedence over the Nuxt page and the HTML version
+// would stop rendering. Middleware returns undefined for everything that is
+// not a `.md` address, leaving those requests to Nuxt untouched.
+
+import { defineEventHandler, getQuery, setResponseHeader, setResponseStatus } from 'h3';
+import {
+  MARKDOWN_CONTENT_TYPE,
+  canonicalForMarkdown,
+  datedPathIsWellFormed,
+  parseDatedPath,
+  type DayVariant,
+} from '../../utils/addresses';
+import { publisherListFromQuery } from '../../utils/publisher-lists';
+import { selectedRankingChoice } from '../../utils/rankings';
+import { renderMarkdownDigest } from '../../utils/markdown-digest';
+import { fetchDigestPosts } from '../utils/highlights';
+import { logger } from '../utils/logger';
+
+const log = logger.child({ middleware: 'markdown-variant' });
+
+// How long a rendered day may be reused. A day that has closed cannot change,
+// so it is cached for a long time; yesterday's and today's are still moving.
+// Both are shorter than "forever" on purpose: there is no purge hook here, and
+// an upstream correction to a closed day has to be able to reach readers.
+const CLOSED_DAY_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+const OPEN_DAY_MAX_AGE = 60 * 15; // 15 minutes
+
+export const dayIsClosed = (day: string, nowMs: number = Date.now()): boolean => {
+  const end = new Date(`${day}T00:00:00.000Z`);
+  end.setUTCDate(end.getUTCDate() + 1);
+  return nowMs > end.getTime() + 60 * 60 * 1000;
+};
+
+export default defineEventHandler(async (event) => {
+  const path = event.path ?? '';
+  const [pathname] = path.split('?');
+  if (!pathname.endsWith('.md')) return;
+
+  const parsed = parseDatedPath(pathname);
+  // A `.md` that is not a dated address is not ours; let Nuxt answer it.
+  if (!parsed || !parsed.markdown) return;
+
+  if (!datedPathIsWellFormed(pathname)) {
+    // The day and its French date suffix disagree — a hand-edited or stale
+    // address. Say so rather than serve a day the URL does not name.
+    setResponseStatus(event, 404);
+    setResponseHeader(event, 'content-type', 'text/plain; charset=utf-8');
+    setResponseHeader(event, 'cache-control', 'no-store');
+    return `No digest at ${pathname}\n`;
+  }
+
+  const query = getQuery(event);
+  const config = useRuntimeConfig();
+  const defaultRanking = (config.public?.defaultRanking as string) ?? undefined;
+
+  const list = publisherListFromQuery(query.liste);
+  const variant: DayVariant = {
+    day: parsed.day,
+    list,
+    ranking: selectedRankingChoice(query.classement, defaultRanking),
+  };
+
+  const apiBaseUrl = config.apiBaseUrl as string | undefined;
+  if (!apiBaseUrl) {
+    log.error('NUXT_API_BASE_URL is not configured');
+    setResponseStatus(event, 503);
+    setResponseHeader(event, 'cache-control', 'no-store');
+    setResponseHeader(event, 'content-type', 'text/plain; charset=utf-8');
+    return 'The Markdown variant is unavailable: the site is not configured.\n';
+  }
+
+  const posts = await fetchDigestPosts({
+    apiBaseUrl,
+    day: parsed.day,
+    list,
+    rankingQuery: typeof query.classement === 'string' ? query.classement : undefined,
+    defaultRanking,
+  });
+
+  if (posts === undefined) {
+    // Upstream could not be read. Answering 503 with no-store keeps a failed
+    // read from being cached at the edge as though the day were empty — with a
+    // 30-day TTL that would freeze an empty digest at a public address.
+    setResponseStatus(event, 503);
+    setResponseHeader(event, 'cache-control', 'no-store');
+    setResponseHeader(event, 'content-type', 'text/plain; charset=utf-8');
+    return 'The digest for this day could not be read. Please retry.\n';
+  }
+
+  const maxAge =
+    dayIsClosed(parsed.day) && posts.length > 0 ? CLOSED_DAY_MAX_AGE : OPEN_DAY_MAX_AGE;
+
+  setResponseHeader(event, 'content-type', MARKDOWN_CONTENT_TYPE);
+  // The HTML page of the same day, list and ranking is authoritative. This is
+  // what makes advertising these addresses in sitemap.xml safe: a crawler
+  // reading one is told which representation to index.
+  setResponseHeader(event, 'link', `<${canonicalForMarkdown(variant)}>; rel="canonical"`);
+  setResponseHeader(event, 'cache-control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
+  // Netlify's durable edge cache, so a crawler walking the archive does not
+  // turn one pass into thousands of upstream calls. Ignored by any edge that
+  // does not support it, which degrades to the Cache-Control above.
+  setResponseHeader(event, 'netlify-cdn-cache-control', `public, s-maxage=${maxAge}, durable`);
+
+  return renderMarkdownDigest({ variant, posts });
+});
