@@ -31,7 +31,7 @@
     "@stencil/core": "^4.43.5",
     "@types/node": "^26.6.6",
     "@vitejs/plugin-react": "^6.3.0",
-    "@vitejs/plugin-vue": "^6.0.8",
+    "@vitejs/plugin-vue": "^6.1.1",
     "@zxcvbn-ts/core": "^4.2.0",
     "@zxcvbn-ts/language-common": "^4.2.0",
     "@zxcvbn-ts/language-en": "^4.1.1",
