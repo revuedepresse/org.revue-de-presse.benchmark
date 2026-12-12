@@ -2,15 +2,19 @@
 # lives here — keep it the single source of truth or the two majors resolve
 # different trees and fight over the lockfile.
 overrides:
-  vite: ^7.3.6
+  vite: ^7.3.7
   esbuild: ^0.25.0
   # @atproto-labs/fetch-node pulls three undici majors side by side through
   # npm aliases, so a plain `undici` key never matches them: the override has
   # to name each alias. Each floor is the first release carrying the
   # Dependabot-reported fixes.
-  "@atproto-labs/fetch-node>undici_v6": npm:undici@^6.28.1
-  "@atproto-labs/fetch-node>undici_v7": npm:undici@^7.29.1
-  "@atproto-labs/fetch-node>undici_v8": npm:undici@^8.10.2
+  "@atproto-labs/fetch-node>undici_v6": npm:undici@^6.29.1
+  "@atproto-labs/fetch-node>undici_v7": npm:undici@^7.30.1
+  "@atproto-labs/fetch-node>undici_v8": npm:undici@^8.12.2
+
+  # Dependabot advisories, 2026-12: each floor is the first patched release on the major the tree resolves.
+  source-map-js: ^1.2.2
+  zod: ^4.6.6
 
 # A dependency that ships a build script must be classified explicitly: pnpm
 # only warns about unclassified ones under 10.x, but `strictDepBuilds` defaults
