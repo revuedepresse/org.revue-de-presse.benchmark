@@ -33,6 +33,15 @@ const emptyMessageKey = computed(() => route.meta.emptyMessageKey);
 // llms.txt already use.
 const homeDay = useState('home-day', () => yesterdayYmd());
 
+// The site's current day, derived from the same pinned value as the day `/`
+// shows, so the two can never drift apart across a midnight.
+const siteToday = computed(() => {
+  const [y, m, d] = homeDay.value.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  date.setDate(date.getDate() + 1);
+  return date;
+});
+
 const initialDate = computed(() => {
   // `/` always means yesterday's top 10, even when arriving from another day.
   if (route.path === '/') {
@@ -123,6 +132,11 @@ useHead(() => {
 </script>
 
 <template>
-  <AppShell :initial-view="view" :initial-date="initialDate" :empty-message-key="emptyMessageKey" />
+  <AppShell
+    :initial-view="view"
+    :initial-date="initialDate"
+    :empty-message-key="emptyMessageKey"
+    :site-today="siteToday"
+  />
   <slot />
 </template>

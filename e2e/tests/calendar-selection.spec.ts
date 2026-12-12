@@ -31,5 +31,27 @@ for (const timezoneId of ['Pacific/Kiritimati', 'Pacific/Midway']) {
       await expect(selected, 'the previous selection was left behind').toHaveCount(1);
       await expect(selected).toHaveText('3');
     });
+
+    test('can choose the latest day the site has published', async ({ page }, testInfo) => {
+      test.skip(
+        testInfo.project.name.includes('mobile'),
+        'the calendar is not rendered at mobile widths — it lives behind the dock sheet',
+      );
+
+      // Which days may be chosen is the site's business, not the visitor's
+      // clock. A visitor far enough west used to see the latest published day
+      // greyed out and blank; one far enough east could reach a day that had
+      // not been published.
+      await page.goto('/');
+
+      const selected = page.locator('.rdp-date-grid__cell--selected');
+      await expect(selected).toHaveCount(1);
+
+      // The selected day is the latest published one, so it must be offered as
+      // a real, dated, enabled cell.
+      await expect(selected, 'the latest published day renders no date').not.toHaveText('');
+      await expect(selected).not.toHaveAttribute('data-future', 'true');
+      await expect(selected).not.toHaveAttribute('aria-disabled', 'true');
+    });
   });
 }

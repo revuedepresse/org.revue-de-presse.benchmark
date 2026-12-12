@@ -43,6 +43,7 @@
           :month="focusedMonth"
           :selectedDate="focusedDate"
           :minDate="minDate"
+          :today="today"
           :locale="locale"
           :onSelect="(d) => selectDay(d)"
         ></DateGrid>
@@ -53,6 +54,7 @@
           :year="focusedYear"
           :selectedMonth="focusedMonth"
           :minDate="minDate"
+          :today="today"
           :locale="locale"
           :onSelect="(idx) => selectMonth(idx)"
         ></MonthPicker>
@@ -91,6 +93,13 @@ type CalendarProps = {
   presentation?: "inline" | "sheet";
   onSelect?: (date: Date) => void;
   onDismiss?: () => void;
+  // The day the site considers current. The calendar gates which days can be
+  // chosen, and judging that by the browser's clock is wrong: the server and
+  // the visitor do not share a timezone, so a visitor far enough west saw the
+  // latest published day drawn as unavailable, and one far enough east could
+  // reach a day that had not been published. Falls back to the ambient clock,
+  // so standalone use is unchanged.
+  today?: Date;
 };
 
 const props = defineProps<CalendarProps>();
@@ -122,7 +131,7 @@ const prevDayDisabled = computed(() => {
   return cur.getTime() <= min.getTime();
 });
 const nextDayDisabled = computed(() => {
-  const yesterday = new Date();
+  const yesterday = props.today ? new Date(props.today) : new Date();
   yesterday.setDate(yesterday.getDate() - 1);
   yesterday.setHours(0, 0, 0, 0);
   const cur = new Date(
@@ -145,7 +154,7 @@ const prevMonthDisabled = computed(() => {
   return focusedMonth.value <= minM;
 });
 const nextMonthDisabled = computed(() => {
-  const today = new Date();
+  const today = props.today ? new Date(props.today) : new Date();
   const curY = today.getFullYear();
   const curM = today.getMonth();
   if (viewMode.value === "year") {
