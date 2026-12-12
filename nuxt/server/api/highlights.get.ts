@@ -1,3 +1,5 @@
+import { PUBLISHER_LIST_IDS, isPublisherListId } from '../../utils/publisher-lists';
+import { RANKINGS, isRanking } from '../../utils/rankings';
 import { getApiToken, refreshApiToken } from '../utils/apiToken';
 import { logger } from '../utils/logger';
 
@@ -31,15 +33,16 @@ type HydraCollection<T> = {
   member?: T[];
 };
 
-// Publisher lists the API ranks into a daily top 10. `fr` is the API default,
-// so it is never forwarded: that keeps this proxy compatible with API releases
-// that predate the `list` parameter. `fr-coop-medias` ranks the members of
-// either list together, each post once.
-const PUBLISHER_LISTS = ['fr', 'coop-medias', 'fr-coop-medias'];
-
-// Rankings the API serves. Forwarded only when asked for, so that the API's
-// configured default applies otherwise.
-const RANKINGS = ['first-sighting', 'end-of-day'];
+// The publisher lists and rankings this proxy accepts are the site's own,
+// imported from utils/ rather than restated here: a list the calendar offers
+// but the proxy rejects, or a ranking the picker shows and the proxy 400s on,
+// is a drift this import makes impossible.
+//
+// `fr` is the API default, so it is never forwarded: that keeps this proxy
+// compatible with API releases that predate the `list` parameter.
+// `fr-coop-medias` ranks the members of either list together, each post once.
+// A ranking is forwarded only when asked for, so the API's configured default
+// applies otherwise.
 
 export default defineEventHandler(async (event) => {
   const { startDate, endDate, list, ranking } = getQuery(event) as Record<string, string | undefined>;
@@ -49,16 +52,16 @@ export default defineEventHandler(async (event) => {
       statusMessage: 'startDate and endDate query params are required',
     });
   }
-  if (ranking !== undefined && !RANKINGS.includes(ranking)) {
+  if (ranking !== undefined && !isRanking(ranking)) {
     throw createError({
       statusCode: 400,
       statusMessage: `ranking must be one of ${RANKINGS.join(', ')}`,
     });
   }
-  if (list !== undefined && !PUBLISHER_LISTS.includes(list)) {
+  if (list !== undefined && !isPublisherListId(list)) {
     throw createError({
       statusCode: 400,
-      statusMessage: `list must be one of ${PUBLISHER_LISTS.join(', ')}`,
+      statusMessage: `list must be one of ${PUBLISHER_LIST_IDS.join(', ')}`,
     });
   }
 

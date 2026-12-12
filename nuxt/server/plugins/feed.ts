@@ -19,6 +19,7 @@ import { defineNitroPlugin } from 'nitropack/runtime/plugin';
 import type { NitroCtx } from 'nuxt-module-feed';
 import { find } from 'linkifyjs';
 import { cleanForFeed } from '../../utils/clean-text';
+import { yesterdayYmd } from '../../utils/dates';
 import { FEED_SOURCES, feedLink, feedSourceByPath } from '../../utils/feeds';
 import type { PublisherListId } from '../../utils/publisher-lists';
 import { logger } from '../utils/logger';
@@ -133,19 +134,6 @@ export const mapStatusToFeedItem = (raw: RawStatus): FeedItem => {
     content: img + linkifyForFeed(text),
     date: s.date ? new Date(s.date) : new Date(),
   };
-};
-
-const formatYmd = (d: Date): string => {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-};
-
-const yesterdayYmd = (): string => {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  return formatYmd(d);
 };
 
 // The upstream call a feed makes for one day. The list is named only when it

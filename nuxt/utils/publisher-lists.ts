@@ -17,6 +17,18 @@ export const PUBLISHER_LISTS: PublisherList[] = [
   { id: 'fr-coop-medias', label: 'Médias français + Coop-médias', firstDay: [2025, 3, 4] },
 ];
 
+// The ids alone, derived rather than restated, for the callers that only need
+// to recognise one: the sitemap builder's ?liste= queries and the proxy's
+// validation of ?list= (server/api/highlights.get.ts).
+export const PUBLISHER_LIST_IDS: PublisherListId[] = PUBLISHER_LISTS.map((list) => list.id);
+
+// Recognises a list id without coercing it, for the callers that must reject
+// an unknown one rather than fall back to the French media (the API proxy
+// answers 400). `publisherListFromQuery` below is the coercing counterpart.
+export function isPublisherListId(value: unknown): value is PublisherListId {
+  return typeof value === 'string' && (PUBLISHER_LIST_IDS as string[]).includes(value);
+}
+
 export function publisherListFromQuery(value: unknown): PublisherListId {
   return typeof value === 'string' && PUBLISHER_LISTS.some((l) => l.id === value)
     ? (value as PublisherListId)
