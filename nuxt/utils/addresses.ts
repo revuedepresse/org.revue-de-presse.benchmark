@@ -93,6 +93,17 @@ export const canonicalForMarkdown = (variant: DayVariant): string => htmlUrlFor(
 // two pages. AppShell.vue already reasons this way; this emits it.
 export const canonicalForHtml = (variant: DayVariant): string => htmlUrlFor(variant);
 
+// The home page's own canonical. `/` renders a day's top 10 exactly as a dated
+// page does, and it reads the same ?liste= and ?classement= from the query, so
+// it has the same six readings and needs the same normalising: without this,
+// `/` and `/?classement=fin-de-journee` are two pages to a crawler.
+//
+// It names itself and never the dated page. `/` is the most-linked address on
+// the site; canonicalising it away would hand its standing to a page whose
+// identity changes every morning.
+export const canonicalForHome = (variant: DayVariant): string =>
+  `${SITE_ORIGIN}/${variantQuery(variant)}`;
+
 // Reads a day's path back. Returns undefined when the path is not a dated
 // address, so a caller can tell "not mine" from "mine but malformed".
 export const parseDatedPath = (
