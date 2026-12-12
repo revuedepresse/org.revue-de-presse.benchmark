@@ -10,6 +10,7 @@ import { createMentionResolver } from '../src/mentionResolver.ts';
 import { createEmbedBuilder } from '../src/embedBuilder.ts';
 import { createUpstreamLinkResolver } from '../src/upstreamLinks.ts';
 import { linkRangesForReply } from '../src/replyFacets.ts';
+import { previewFacets } from '../src/facetPreview.ts';
 import { postThread, BlueskyApiError } from '../src/blueskyClient.ts';
 import { createFileSessionStore, createFileStateStore, createEnvSessionStore, withDeletionAudit } from '../src/oauthStore.ts';
 import { buildClientMetadata, isConfidential } from '../src/clientMetadata.ts';
@@ -50,6 +51,11 @@ async function readDidSummary(sessionFile: string): Promise<string | null> {
     throw err;
   }
 }
+
+// Reading a quoted post's facets needs no session: the public AppView answers
+// `resolveHandle` and `getPosts` unauthenticated. That is what lets --dry-run
+// preview real facets without a bootstrap and without writing anything.
+const PUBLIC_APPVIEW_URL = 'https://public.api.bsky.app';
 
 async function main(): Promise<number> {
   const { values } = parseArgs({
@@ -214,15 +220,36 @@ async function main(): Promise<number> {
     }
 
     if (values['dry-run']) {
+      const previewLinks = createUpstreamLinkResolver(new Agent(PUBLIC_APPVIEW_URL));
       process.stdout.write(`=== ${list} ===\n--- LEAD (${graphemeLength(draft.lead.text)} graphemes) ---\n${draft.lead.text}\n\n`);
       for (let i = 0; i < draft.replies.length; i += 1) {
         const r = draft.replies[i];
-        process.stdout.write(`--- REPLY ${i + 1} @${r.handle} (${graphemeLength(r.text)} g) embed=${r.embedUri} ---\n${r.text}\n\n`);
+        process.stdout.write(`--- REPLY ${i + 1} @${r.handle} (${graphemeLength(r.text)} g) embed=${r.embedUri} ---\n${r.text}\n`);
+        // Facets as they would be if the reply carries an embed. Without one
+        // the real run appends the embed URL and re-truncates, which shifts
+        // these offsets; whether there is an embed is only known after a fetch
+        // the dry run deliberately does not make.
+        const upstream = await previewLinks.linksFor(r.embedUri);
+        const links = linkRangesForReply({
+          text: r.text,
+          maxByte: Buffer.byteLength(r.text, 'utf8'),
+          ownLinks: r.links,
+          upstream,
+        });
+        for (const f of previewFacets({ text: r.text, mentions: r.mentions, links })) {
+          const target =
+            f.kind === 'link' ? `-> ${f.uri}`
+            : f.kind === 'mention' ? `-> @${f.handle}`
+            : '!! no facet — would render as plain text';
+          const label = f.kind === 'unlinked' ? 'UNLINKED' : f.kind;
+          process.stdout.write(`    ${label.padEnd(8)} ${f.byteStart}-${f.byteEnd} "${f.covers}" ${target}\n`);
+        }
+        process.stdout.write('\n');
       }
       if (draft.closing) {
         process.stdout.write(`--- CLOSING (${graphemeLength(draft.closing.text)} g) ---\n${draft.closing.text}\n\n`);
       }
-      logger.info('dry-run complete — no PDS calls made');
+      logger.info('dry-run complete — public reads only, nothing written or posted');
       return EXIT.OK;
     }
 
