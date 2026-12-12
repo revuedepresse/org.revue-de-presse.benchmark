@@ -8,6 +8,8 @@ import { createRevueDePresseClient, UpstreamError } from '../src/revueDePresseCl
 import { renderThread, graphemeLength, truncateGraphemes } from '../src/renderThread.ts';
 import { createMentionResolver } from '../src/mentionResolver.ts';
 import { createEmbedBuilder } from '../src/embedBuilder.ts';
+import { createUpstreamLinkResolver } from '../src/upstreamLinks.ts';
+import { linkRangesForReply } from '../src/replyFacets.ts';
 import { postThread, BlueskyApiError } from '../src/blueskyClient.ts';
 import { createFileSessionStore, createFileStateStore, createEnvSessionStore, withDeletionAudit } from '../src/oauthStore.ts';
 import { buildClientMetadata, isConfidential } from '../src/clientMetadata.ts';
@@ -231,12 +233,16 @@ async function main(): Promise<number> {
 
     const resolver = createMentionResolver(agent);
     const embedBuilder = createEmbedBuilder({ agent });
+    // The quoted post knows where its own shortened links really point; our
+    // upstream API only passes the label along.
+    const upstreamLinks = createUpstreamLinkResolver(agent);
 
     const enrichedReplies = await Promise.all(
       draft.replies.map(async (r) => {
-        const [resolved, embed] = await Promise.all([
+        const [resolved, embed, upstream] = await Promise.all([
           Promise.all(r.mentions.map(async (m) => ({ ...m, did: await resolver.resolve(m.handle) }))),
           embedBuilder.build(r.embedUri),
+          upstreamLinks.linksFor(r.embedUri),
         ]);
 
         let text = r.text;
@@ -273,8 +279,13 @@ async function main(): Promise<number> {
             features: [{ $type: 'app.bsky.richtext.facet#mention', did: m.did }],
           });
         }
-        for (const l of r.links) {
-          if (l.byteEnd > truncatedByteLen) continue;
+        const linkRanges = linkRangesForReply({
+          text,
+          maxByte: truncatedByteLen,
+          ownLinks: r.links,
+          upstream,
+        });
+        for (const l of linkRanges) {
           facets.push({
             index: { byteStart: l.byteStart, byteEnd: l.byteEnd },
             features: [{ $type: 'app.bsky.richtext.facet#link', uri: l.uri }],
