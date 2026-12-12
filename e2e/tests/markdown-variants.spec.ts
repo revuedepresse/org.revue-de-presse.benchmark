@@ -129,4 +129,32 @@ test.describe('llms.txt', () => {
     await expect(link).toHaveCount(1);
     expect(await link.getAttribute('href')).toBe('/llms.txt');
   });
+
+  test('names the reuse terms and the machine-readable reservation', async ({ request }) => {
+    const body = await (await request.get('/llms.txt')).text();
+    expect(body).toContain('/.well-known/tdmrep.json');
+    expect(body).toContain('/conditions-utilisation');
+  });
+});
+
+// A reservation under article 4 of directive (EU) 2019/790 only has effect if
+// it is expressed by machine-readable means. The prose in
+// /conditions-utilisation is not enough on its own, so this asserts the file a
+// crawler actually reads is there and says what it should.
+test.describe('TDM reservation', () => {
+  test('serves a valid TDMRep document reserving the daily selection', async ({ request }) => {
+    // Netlify rewrites /.well-known/tdmrep.json to this path; the preview
+    // server has no rewrite, so the served file is checked at its real address.
+    const response = await request.get('/well-known/tdmrep.json');
+    expect(response.status()).toBe(200);
+
+    const doc = JSON.parse(await response.text());
+    expect(Array.isArray(doc)).toBe(true);
+    expect(doc).toHaveLength(1);
+    expect(doc[0].location).toBe('/');
+    // 1 = reserved. The policy URL carries the nuance TDMRep's flag cannot:
+    // commercial mining reserved, non-commercial use free.
+    expect(doc[0]['tdm-reservation']).toBe(1);
+    expect(doc[0]['tdm-policy']).toContain('/conditions-utilisation');
+  });
 });

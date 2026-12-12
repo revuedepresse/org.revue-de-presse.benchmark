@@ -25,3 +25,12 @@
   to = "/well-known/atproto-did"
   status = 200
   force = true
+
+# Kept in step with nuxt/netlify.toml, which is the file Netlify actually
+# reads. See the note there on why the reservation needs a machine-readable
+# address and not only the prose in /conditions-utilisation.
+[[redirects]]
+  from = "/.well-known/tdmrep.json"
+  to = "/well-known/tdmrep.json"
+  status = 200
+  force = true
