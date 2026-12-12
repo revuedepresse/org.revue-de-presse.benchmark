@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { ViewKey } from '~/types/page-meta';
 import {
+  canonicalForHome,
   canonicalForHtml,
   markdownUrlFor,
   parseDatedPath,
   type DayVariant,
 } from '~/utils/addresses';
+import { yesterdayYmd } from '~/utils/dates';
 import { publisherListFromQuery } from '~/utils/publisher-lists';
 import { selectedRankingChoice } from '~/utils/rankings';
 
@@ -52,9 +54,50 @@ const datedVariant = computed<DayVariant | undefined>(() => {
   };
 });
 
+// `/` shows a day's top 10 like a dated page does, and reads the same two
+// query parameters, so it has the same six readings — but its day is implicit.
+// Resolved once on the server and carried in the payload: `yesterdayYmd()`
+// reads the ambient timezone, which is the server's when rendering and the
+// visitor's when hydrating, and those two disagree for part of every day.
+const homeDay = useState('home-markdown-day', () => yesterdayYmd());
+
+const homeVariant = computed<DayVariant | undefined>(() => {
+  if (route.path !== '/') return undefined;
+  return {
+    day: homeDay.value,
+    list: publisherListFromQuery(route.query.liste),
+    ranking: selectedRankingChoice(
+      route.query.classement,
+      config.public.defaultRanking as string,
+    ),
+  };
+});
+
 useHead(() => {
   const variant = datedVariant.value;
-  if (!variant) return {};
+  if (!variant) {
+    const home = homeVariant.value;
+    if (!home) return {};
+    return {
+      link: [
+        { rel: 'canonical', href: canonicalForHome(home) },
+        // The home page's Markdown is the dated Markdown of the day it is
+        // showing, not a `/index.md` of its own. A Markdown `/` would be a
+        // document whose content changed every morning and whose frontmatter
+        // `url:` named an address that would be showing something else by the
+        // time anyone followed it — worthless to quote. The dated variant is
+        // immutable and citable, and it is the same ten publications. This is
+        // how `/` already advertises its RSS feeds: a related representation
+        // elsewhere, not a second rendering of this address.
+        {
+          rel: 'alternate',
+          type: 'text/markdown',
+          href: markdownUrlFor(home),
+          title: 'Revue de presse — source Markdown',
+        },
+      ],
+    };
+  }
   return {
     link: [
       // Self-referential, with a default-valued ?classement= normalised away,

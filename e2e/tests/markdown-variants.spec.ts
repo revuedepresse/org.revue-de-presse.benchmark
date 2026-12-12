@@ -10,6 +10,9 @@ import { test, expect } from '@playwright/test';
 // A day the fixtures cover, with the French suffix the site builds for it.
 // Derived rather than hardcoded, because the suffix follows the runtime's
 // resolved timezone — the same reason sitemap/build-urls.ts notes it.
+// The canonical origin the site emits, whatever host the test server runs on.
+const SITE_ORIGIN = 'https://revue-de-presse.org';
+
 const DAY = '2026-05-01';
 const suffixFor = (day: string): string =>
   new Date(`${day}T12:00:00`)
@@ -156,5 +159,40 @@ test.describe('TDM reservation', () => {
     // commercial mining reserved, non-commercial use free.
     expect(doc[0]['tdm-reservation']).toBe(1);
     expect(doc[0]['tdm-policy']).toContain('/conditions-utilisation');
+  });
+});
+
+test.describe('the home page', () => {
+  test('advertises the Markdown of the day it is showing, and canonicalises itself', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const canonical = page.locator('link[rel="canonical"]');
+    await expect(canonical).toHaveCount(1);
+    // Itself, not the dated page: `/` keeps its own standing.
+    expect(await canonical.getAttribute('href')).toBe(`${SITE_ORIGIN}/`);
+
+    const alternate = page.locator('link[rel="alternate"][type="text/markdown"]');
+    await expect(alternate).toHaveCount(1);
+    const href = await alternate.getAttribute('href');
+    // A dated, immutable address — never a Markdown rendering of `/` itself.
+    expect(href).toMatch(/\/\d{4}-\d{2}-\d{2}\/actualites-du-[^/]+\.md$/);
+
+    // And it resolves to Markdown that points back at its own dated page.
+    const response = await page.request.get(href!);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/markdown');
+  });
+
+  test('carries a non-default reading into both links', async ({ page }) => {
+    await page.goto('/?liste=coop-medias');
+
+    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(
+      `${SITE_ORIGIN}/?liste=coop-medias`,
+    );
+    expect(
+      await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute('href'),
+    ).toContain('?liste=coop-medias');
   });
 });

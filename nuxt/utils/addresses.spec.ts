@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MARKDOWN_SUFFIX,
   SITE_ORIGIN,
+  canonicalForHome,
   canonicalForMarkdown,
   datedPath,
   datedPathIsWellFormed,
@@ -108,5 +109,25 @@ describe('datedPathIsWellFormed', () => {
 
   it('rejects an impossible day', () => {
     expect(datedPathIsWellFormed('/2026-02-31/actualites-du-whatever.md')).toBe(false);
+  });
+});
+
+describe('canonicalForHome', () => {
+  it('names the bare origin when both dimensions are default', () => {
+    expect(canonicalForHome({ day: '2026-12-12', list: 'fr', ranking: 'fin-de-journee' })).toBe(
+      'https://revue-de-presse.org/',
+    );
+  });
+
+  it('keeps a non-default list and ranking, so each reading is its own page', () => {
+    expect(
+      canonicalForHome({ day: '2026-12-12', list: 'coop-medias', ranking: 'premiere-mesure' }),
+    ).toBe('https://revue-de-presse.org/?liste=coop-medias&classement=premiere-mesure');
+  });
+
+  it('never carries the day: the home page is not a dated address', () => {
+    const a = canonicalForHome({ day: '2026-12-12', list: 'fr', ranking: 'fin-de-journee' });
+    const b = canonicalForHome({ day: '2024-01-01', list: 'fr', ranking: 'fin-de-journee' });
+    expect(a).toBe(b);
   });
 });
