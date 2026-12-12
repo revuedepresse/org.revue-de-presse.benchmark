@@ -90,6 +90,39 @@ export default function TermsOfServicePage(props: TermsOfServicePageProps) {
         la propriété intellectuelle, avec mention systématique de la source
         d'origine.
       </p>
+      <p>
+        La sélection quotidienne elle-même — le choix des dix publications
+        retenues, leur classement et les mesures d'audience qui l'établissent —
+        constitue une base de données constituée, vérifiée et présentée par
+        l'Éditeur. Elle est protégée à ce titre par les articles L.341-1 et
+        suivants du Code de la propriété intellectuelle, indépendamment des
+        droits des éditeurs de presse sur le texte des publications citées.
+      </p>
+      <p>
+        <strong>Fouille de textes et de données.</strong> L'Éditeur réserve
+        expressément, au sens de l'article L.122-5-3 du Code de la propriété
+        intellectuelle et de l'article 4 de la directive (UE) 2019/790, le
+        droit de procéder à des fouilles de textes et de données sur cette
+        base de données à des fins commerciales, y compris pour
+        l'entraînement de systèmes d'intelligence artificielle. Cette
+        réservation est exprimée sous forme lisible par machine à l'adresse{' '}
+        <a href="/.well-known/tdmrep.json">/.well-known/tdmrep.json</a>.
+      </p>
+      <p>
+        La consultation individuelle, la citation et les usages non
+        commerciaux — recherche, enseignement, information — demeurent libres.
+        Le Site publie à cette fin une variante Markdown de chaque page datée
+        et un index <a href="/llms.txt">/llms.txt</a>, destinés à être lus par
+        des agents logiciels. Leur mise à disposition ne vaut pas autorisation
+        de fouille commerciale. Toute réutilisation commerciale de la
+        sélection peut être autorisée sur demande, à l'adresse indiquée dans
+        les <a href="/mentions-legales">mentions légales</a>.
+      </p>
+      <p>
+        L'Éditeur ne peut consentir aucune autorisation portant sur le texte
+        des publications citées : ces droits appartiennent à leurs éditeurs
+        respectifs, auprès desquels toute autorisation doit être demandée.
+      </p>
 
       <h2>ARTICLE 6 – DONNÉES PERSONNELLES</h2>
       <p>

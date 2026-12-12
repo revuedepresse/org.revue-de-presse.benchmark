@@ -130,3 +130,26 @@ This repository redistributes the following third-party assets:
   trademark of Bluesky Social PBC, displayed unmodified as nominative
   attribution for the upstream data source. This project is not
   affiliated with or endorsed by Bluesky Social PBC.
+- **IANA Link Relations Registry** (`nuxt/utils/iana-link-relations.ts`) — the
+  registered relation names, vendored from
+  [the IANA registry](https://www.iana.org/assignments/link-relations/link-relations.xhtml)
+  so the check on the site's `rel` attributes runs offline. Registry data,
+  published for implementation; the file header records the retrieval date.
+- **specification.website** — the agent-readiness conventions the Markdown
+  variants and `llms.txt` follow. Short passages are quoted in the comments of
+  `nuxt/utils/agent-surface.ts`, `nuxt/utils/addresses.ts`,
+  `nuxt/utils/markdown-digest.ts` and `nuxt/server/routes/llms.txt.get.ts`.
+  Its content is © Joost de Valk and contributors, licensed
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Reuse of the daily selection
+
+The code is GPL v3. The press extracts belong to the outlets that published
+them and are reproduced as short citations with their source. The daily
+selection itself — which ten publications, in what order, on what measure — is
+a database compiled by this project, and commercial text and data mining on it
+is reserved: see [`/conditions-utilisation`](https://revue-de-presse.org/conditions-utilisation)
+and the machine-readable reservation at
+[`/.well-known/tdmrep.json`](https://revue-de-presse.org/.well-known/tdmrep.json).
+Individual reading, citation and non-commercial use stay free — that is what
+the Markdown variants and `/llms.txt` are for.
