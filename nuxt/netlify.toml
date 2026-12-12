@@ -26,6 +26,21 @@
   status = 200
   force = true
 
+# The TDM Reservation Protocol's machine-readable reservation. A reservation
+# under article 4 of directive (EU) 2019/790 has to be expressed by machine-
+# readable means to have effect, so the prose in /conditions-utilisation is not
+# enough on its own — this file is what a crawler reads.
+[[redirects]]
+  from = "/.well-known/tdmrep.json"
+  to = "/well-known/tdmrep.json"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/well-known/tdmrep.json"
+  [headers.values]
+    Content-Type = "application/json"
+
 [[headers]]
   for = "/.well-known/apple-app-site-association"
   [headers.values]

@@ -56,6 +56,13 @@ export const renderLlmsTxt = (day: string): string => {
     '- [Mentions légales](/mentions-legales)',
     "- [Conditions d'utilisation](/conditions-utilisation): le texte des publications appartient aux médias qui les ont publiées.",
     '',
+    '## Réutilisation',
+    '',
+    "- La consultation, la citation et les usages non commerciaux sont libres : c'est à cela que servent ces fichiers.",
+    '- La fouille de textes et de données à des fins commerciales, entraînement de modèles compris, est réservée sur la sélection quotidienne (son choix, son classement, ses mesures).',
+    '- [Réservation lisible par machine](/.well-known/tdmrep.json) (TDM Reservation Protocol) et [conditions complètes](/conditions-utilisation).',
+    "- L'éditeur ne peut rien autoriser sur le texte des publications citées : ces droits sont ceux des médias qui les ont publiées.",
+    '',
   );
 
   return lines.join('\n');
