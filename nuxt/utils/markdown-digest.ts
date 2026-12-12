@@ -1,0 +1,164 @@
+// Renders a day's top 10 as Markdown, for the .md variant of a dated page.
+//
+// Pure: it takes the posts and the variant and returns a string. Everything
+// that touches the network lives in server/utils/highlights.ts, so this is
+// unit-testable without a server.
+//
+// Shape follows the agent-readiness specification's Markdown-source-endpoints
+// page: a YAML frontmatter block carrying the page's metadata, then the
+// rendered prose. "Serve the fully-rendered Markdown, not the source-of-source."
+
+import { SITE_ORIGIN, htmlUrlFor, markdownUrlFor, type DayVariant } from './addresses';
+import { PUBLISHER_LISTS } from './publisher-lists';
+import { RANKING_CHOICES } from './rankings';
+import { cleanText } from './clean-text';
+
+export type DigestPost = {
+  handle: string;
+  text: string;
+  url: string;
+  reposts: number;
+  likes: number;
+  replies: number;
+  date?: string;
+};
+
+const listLabel = (variant: DayVariant): string =>
+  PUBLISHER_LISTS.find((l) => l.id === variant.list)?.label ?? variant.list;
+
+const rankingLabel = (variant: DayVariant): string =>
+  RANKING_CHOICES.find((c) => c.id === variant.ranking)?.label ??
+  RANKING_CHOICES[0].label;
+
+// "2026-12-11" -> "jeudi 11 décembre 2026", with the accents the address drops.
+export const readableDate = (day: string): string =>
+  new Date(`${day}T12:00:00`).toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+
+// A YAML double-quoted scalar. Frontmatter is parsed by whatever reads the
+// file, so a title carrying a quote or a backslash has to survive it.
+const yamlString = (value: string): string =>
+  `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+
+// The day's close, which is what the sitemap reports as this address's lastmod.
+// The two must agree: an agent comparing them should not find two dates.
+export const dayClose = (day: string): string => {
+  const d = new Date(`${day}T00:00:00.000Z`);
+  d.setUTCHours(23, 0, 0, 0);
+  return d.toISOString();
+};
+
+// Turns bare URLs and Bluesky handles in a post's text into Markdown links, so
+// the Markdown is not the one representation where the links are not links —
+// the HTML card and the RSS feed both linkify them.
+const HANDLE_RE = /(?<!\w)@[a-zA-Z0-9][a-zA-Z0-9-]*(?:\.[a-zA-Z0-9][a-zA-Z0-9-]*)+/g;
+// With a scheme, or a host carrying a path. The path is what keeps handles and
+// ordinary sentence full stops out: the Bluesky post card's own linkifier draws
+// the line in the same place, so the two representations agree on what a link
+// is. A scheme-less match is linked as https.
+const URL_RE = /(?<![@\w])(?:https?:\/\/[^\s)]+|[a-zA-Z0-9][a-zA-Z0-9-]*(?:\.[a-zA-Z0-9][a-zA-Z0-9-]*)+\/[^\s)]*)/g;
+
+export const linkifyForMarkdown = (text: string): string => {
+  type Span = { start: number; end: number; md: string };
+  const spans: Span[] = [];
+
+  for (const m of text.matchAll(URL_RE)) {
+    const value = m[0].replace(/[.,;:!?]+$/, '');
+    const href = /^https?:\/\//.test(value) ? value : `https://${value}`;
+    spans.push({
+      start: m.index ?? 0,
+      end: (m.index ?? 0) + value.length,
+      // An autolink when the text already is the URL; a labelled link when a
+      // scheme had to be added, so the rendered text still matches the post.
+      md: href === value ? `<${value}>` : `[${value}](${href})`,
+    });
+  }
+  for (const m of text.matchAll(HANDLE_RE)) {
+    const start = m.index ?? 0;
+    const end = start + m[0].length;
+    if (spans.some((s) => start < s.end && end > s.start)) continue;
+    spans.push({
+      start,
+      end,
+      md: `[${m[0]}](https://bsky.app/profile/${m[0].slice(1)})`,
+    });
+  }
+
+  spans.sort((a, b) => a.start - b.start);
+  let out = '';
+  let pos = 0;
+  for (const s of spans) {
+    if (s.start < pos) continue;
+    out += text.slice(pos, s.start) + s.md;
+    pos = s.end;
+  }
+  return out + text.slice(pos);
+};
+
+// A post's text as a Markdown blockquote, every line prefixed so a blank line
+// inside it does not end the quote.
+const blockquote = (text: string): string =>
+  text
+    .split('\n')
+    .map((line) => (line.trim() === '' ? '>' : `> ${line}`))
+    .join('\n');
+
+export const renderMarkdownDigest = (opts: {
+  variant: DayVariant;
+  posts: DigestPost[];
+}): string => {
+  const { variant, posts } = opts;
+  const human = readableDate(variant.day);
+  const label = listLabel(variant);
+  // The title names the variant, so a file fetched without its query string
+  // and a file keyed by title alone still say which of the six they are.
+  const title = `Revue de presse — ${human} — ${label} — ${rankingLabel(variant)}`;
+
+  const frontmatter = [
+    '---',
+    `title: ${yamlString(title)}`,
+    `url: ${htmlUrlFor(variant)}`,
+    `markdown_url: ${markdownUrlFor(variant)}`,
+    `day: ${variant.day}`,
+    `list: ${variant.list}`,
+    `list_label: ${yamlString(label)}`,
+    `ranking: ${variant.ranking ?? RANKING_CHOICES[0].id}`,
+    `ranking_label: ${yamlString(rankingLabel(variant))}`,
+    `updated: ${dayClose(variant.day)}`,
+    `item_count: ${posts.length}`,
+    `source: https://bsky.app`,
+    // Deliberately no `licence:` field. The repository's GPL covers the code;
+    // the post text below belongs to the outlets that published it, and the
+    // site makes no licensing claim over it. See /conditions-utilisation.
+    `terms: ${SITE_ORIGIN}/conditions-utilisation`,
+    '---',
+  ].join('\n');
+
+  const intro =
+    posts.length > 0
+      ? `Les ${posts.length} publications de ${label} les plus relayées sur Bluesky le ${human}, classées par ${rankingLabel(variant).toLowerCase()}.`
+      : `Aucune publication de ${label} n'a été relevée sur Bluesky le ${human}.`;
+
+  const body = posts
+    .map((post, index) => {
+      const text = linkifyForMarkdown(cleanText(post.text));
+      const metrics = `- Reposts : ${post.reposts} · Mentions J'aime : ${post.likes} · Réponses : ${post.replies}`;
+      const lines = [
+        `## ${index + 1}. @${post.handle}`,
+        '',
+        blockquote(text),
+        '',
+        `- Publication : ${post.url}`,
+        metrics,
+      ];
+      if (post.date) lines.push(`- Publié : ${post.date}`);
+      return lines.join('\n');
+    })
+    .join('\n\n');
+
+  return [frontmatter, '', `# ${title}`, '', intro, '', body].join('\n').replace(/\n+$/, '') + '\n';
+};
