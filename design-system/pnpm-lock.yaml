@@ -40,8 +40,8 @@ importers:
         specifier: ^0.14.2
         version: 0.14.2(postcss@8.5.34)(supports-color@5.5.0)
       '@builder.io/mitosis-cli':
-        specifier: ^0.14.1
-        version: 0.14.2(postcss@8.5.34)(supports-color@5.5.0)(typescript@7.0.2)
+        specifier: ^0.14.4
+        version: 0.14.4(postcss@8.5.34)(supports-color@5.5.0)(typescript@7.0.2)
       '@builder.io/qwik':
         specifier: ^1.20.4
         version: 1.20.4(vite@8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7))
@@ -49,8 +49,8 @@ importers:
         specifier: ^0.17.17
         version: 0.17.17(histoire@0.17.17(@types/node@26.6.6)(esbuild@0.25.12)(supports-color@5.5.0)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7)))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7))(vue@3.5.44(typescript@7.0.2))
       '@stencil/core':
-        specifier: ^4.43.5
-        version: 4.43.5
+        specifier: ^4.45.6
+        version: 4.45.6
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
@@ -58,11 +58,11 @@ importers:
         specifier: ^6.3.0
         version: 6.3.0(vite@8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7))
       '@vitejs/plugin-vue':
-        specifier: ^6.0.8
-        version: 6.0.8(vite@8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7))(vue@3.5.44(typescript@7.0.2))
+        specifier: ^6.1.1
+        version: 6.1.1(vite@8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7))(vue@3.5.44(typescript@7.0.2))
       '@zxcvbn-ts/core':
-        specifier: ^4.2.0
-        version: 4.2.0
+        specifier: ^4.3.0
+        version: 4.3.0
       '@zxcvbn-ts/language-common':
         specifier: ^4.2.0
         version: 4.2.0
@@ -91,8 +91,8 @@ importers:
         specifier: ^7.0.0
         version: 7.0.0
       preact:
-        specifier: ^11.0.2
-        version: 11.2.0
+        specifier: ^11.3.0
+        version: 11.3.0
       solid-js:
         specifier: ^1.9.17
         version: 1.9.18
@@ -119,8 +119,8 @@ importers:
         version: 3.5.44(typescript@7.0.2)
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: ^6.0.8
-        version: 6.0.8(vite@8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7))(vue@3.5.44(typescript@7.0.2))
+        specifier: ^6.1.1
+        version: 6.1.1(vite@8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7))(vue@3.5.44(typescript@7.0.2))
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -312,12 +312,15 @@ packages:
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
 
-  '@builder.io/mitosis-cli@0.14.2':
-    resolution: {integrity: sha512-DaxpMKTQQYXJllGtBRXxY62gBEG04bPmFoupUyfHcIfu+w5aOWjLUO+X0rnWrak9LiMDl4Qd3f1Xew752753Ig==}
+  '@builder.io/mitosis-cli@0.14.4':
+    resolution: {integrity: sha512-axcCZe6886iThbxexI+aa/nZj8eCYZbeuEfhn5qPnKTsQfH9nHBToyQp0NGKU5mxoIZlGYo9we3vpqUtN8VpxQ==}
     hasBin: true
 
   '@builder.io/mitosis@0.14.2':
     resolution: {integrity: sha512-r3bQ5xCvQzXC6XA/5OdUYrf45h8S2VMtNnHPtUXaJPwWXxAPtZ2IFdtijV1SeKCgQNG97nManRdtBI7Hxfxe7g==}
+
+  '@builder.io/mitosis@0.14.4':
+    resolution: {integrity: sha512-sSapEvxyu/ygz3YBt3j7c+BIWlrzA8vFOIbeuWrlnFMJsQefiiQUsu0lBeGFfGjsmNQSZbC1oHKPTJj+WNxUJA==}
 
   '@builder.io/qwik@1.20.4':
     resolution: {integrity: sha512-DArNLx+z0P6eCTH66Akj3/qqTciPJ/jujzQVTxC+lxDRnd2GxYfqfpHBiMod+5XU81dtgzLHRCUf7ClF7FJmUA==}
@@ -889,8 +892,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@stencil/core@4.43.5':
-    resolution: {integrity: sha512-cgWD+GeuvJpTe1WQn40p02+BJ2j0j1YJ17GdkF2qKIQ23s2e3Zivq5yISXS3dcuV6oUJFN93jprdk+nk/sq99Q==}
+  '@stencil/core@4.45.6':
+    resolution: {integrity: sha512-nmg+4zTPOc691c4+ZJvjuGBghGWLS98H23CtHWrry9tWWhCzXIsXnB3qwNB3Mr1xJcTDNiWitMclW7jxD7H1+g==}
     engines: {node: '>=16.0.0', npm: '>=7.10.0'}
     hasBin: true
 
@@ -1094,12 +1097,12 @@ packages:
       oxc-transform-react:
         optional: true
 
-  '@vitejs/plugin-vue@6.0.8':
-    resolution: {integrity: sha512-0ZjgOg7oO6farnNGup7yvoM/YXZV84OZxHAwtflItNa/6zzQyVb5LNxyea3FEKEX2XlagIKzrlH7wwxkKgtiew==}
+  '@vitejs/plugin-vue@6.1.1':
+    resolution: {integrity: sha512-ESHe2nVa454xILK3YHLF0NCbtk6CMib3VdxAcGuyis1P6amD5WtTxkPXrQc6s6NtGzqz/Nf9aNA22wJJA8rK7g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       vite: ^8.3.8
-      vue: ^3.2.25
+      vue: ^3.2.25 || ^3.6.0-rc.15
 
   '@vitest/mocker@5.0.3':
     resolution: {integrity: sha512-T8sWAIbkSyAjkwTcaEc3Iu0o9A27X1/kdXrizhZkGuSKScRQtRzclfAMpOTcGdXCsqxeWlpGy3XjqaW8CpLORg==}
@@ -1167,8 +1170,8 @@ packages:
   '@vue/shared@3.5.44':
     resolution: {integrity: sha512-H82XLH0DjmSOdbEwO15x3QTo1f5PWEtv237eLpYKc0mqLu+B8hnq16lFWmuBmNurkeiG3wr+oM1FhOll/YVFRg==}
 
-  '@zxcvbn-ts/core@4.2.0':
-    resolution: {integrity: sha512-tuwzwOcYVca9MufHuUvzKGRyL04iP52OjCNoRDuGXjzzrtPiPcl8r5QtOotbx0AyTR/CMcDTU9qLkN16b9fXiw==}
+  '@zxcvbn-ts/core@4.3.0':
+    resolution: {integrity: sha512-Y5Nes+T9TweCdA/X1zji6KZiepThNP52kNXAo9omdyI5fltlDqIBgFeIwEepehzVUiGdYvL+YsbCYyyS3yn2nw==}
 
   '@zxcvbn-ts/dictionary-compression@3.0.1':
     resolution: {integrity: sha512-p3KyPzxGc3vWSap5hHA6SllbUCmh7s+NtpGyC3qEWrxYJT9t9TUAzjPm48Okipo+UUyPQfDlIvTcs9JRShBFiQ==}
@@ -2264,8 +2267,8 @@ packages:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
 
-  preact@11.2.0:
-    resolution: {integrity: sha512-/HfHI/7N84e6GrWBJ3J280z3mLaRJiDcSvj/A+y/4AbLnND/1UlGHe1sR6oYuTGwId0nP7dqDU9OnLxMPZ7xBg==}
+  preact@11.3.0:
+    resolution: {integrity: sha512-wVrk8JgYg6prRFvdGssPI+ZDFNKc5sAlihtovQ/9ZiLYgqctQMGCzlXuPUeYuAO7WwjTPLhvsrD+xMrHZqdKfg==}
     peerDependencies:
       preact-render-to-string: '>=6.7.0'
     peerDependenciesMeta:
@@ -3067,9 +3070,9 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@builder.io/mitosis-cli@0.14.2(postcss@8.5.34)(supports-color@5.5.0)(typescript@7.0.2)':
+  '@builder.io/mitosis-cli@0.14.4(postcss@8.5.34)(supports-color@5.5.0)(typescript@7.0.2)':
     dependencies:
-      '@builder.io/mitosis': 0.14.2(postcss@8.5.34)(supports-color@5.5.0)
+      '@builder.io/mitosis': 0.14.4(postcss@8.5.34)(supports-color@5.5.0)
       cosmiconfig: 9.0.0(typescript@7.0.2)
       debug: 4.4.3(supports-color@5.5.0)
       dedent: 0.7.0
@@ -3098,6 +3101,46 @@ snapshots:
       - typescript
 
   '@builder.io/mitosis@0.14.2(postcss@8.5.34)(supports-color@5.5.0)':
+    dependencies:
+      '@angular/compiler': 20.3.33
+      '@babel/core': 7.29.7(supports-color@5.5.0)
+      '@babel/generator': 7.29.7
+      '@babel/plugin-syntax-decorators': 7.29.7(@babel/core@7.29.7(supports-color@5.5.0))
+      '@babel/plugin-syntax-typescript': 7.29.7(@babel/core@7.29.7(supports-color@5.5.0))
+      '@babel/plugin-transform-react-jsx': 7.29.7(@babel/core@7.29.7(supports-color@5.5.0))(supports-color@5.5.0)
+      '@babel/preset-typescript': 7.29.7(@babel/core@7.29.7(supports-color@5.5.0))(supports-color@5.5.0)
+      '@builder.io/sdk': 2.2.9
+      astring: 1.9.0
+      csstype: 3.2.3
+      fp-ts: 2.16.11
+      hash-sum: 2.0.0
+      json5: 2.2.3
+      lodash: 4.18.1
+      neotraverse: 0.6.18
+      object-hash: 2.2.0
+      prettier: 2.8.8
+      prettier-plugin-organize-imports: 3.2.4(prettier@2.8.8)(typescript@5.9.3)
+      prettier-plugin-svelte: 2.10.1(prettier@2.8.8)(svelte@5.56.8)
+      svelte: 5.56.8
+      svelte-preprocess: 5.1.4(@babel/core@7.29.7(supports-color@5.5.0))(postcss@8.5.34)(svelte@5.56.8)(typescript@5.9.3)
+      ts-morph: 19.0.0
+      typescript: 5.9.3
+    transitivePeerDependencies:
+      - '@typescript-eslint/types'
+      - '@volar/vue-language-plugin-pug'
+      - '@volar/vue-typescript'
+      - coffeescript
+      - encoding
+      - less
+      - postcss
+      - postcss-load-config
+      - pug
+      - sass
+      - stylus
+      - sugarss
+      - supports-color
+
+  '@builder.io/mitosis@0.14.4(postcss@8.5.34)(supports-color@5.5.0)':
     dependencies:
       '@angular/compiler': 20.3.33
       '@babel/core': 7.29.7(supports-color@5.5.0)
@@ -3565,7 +3608,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.62.2':
     optional: true
 
-  '@stencil/core@4.43.5':
+  '@stencil/core@4.45.6':
     optionalDependencies:
       '@rollup/rollup-darwin-arm64': 4.44.0
       '@rollup/rollup-darwin-x64': 4.44.0
@@ -3716,9 +3759,9 @@ snapshots:
       '@rolldown/pluginutils': 1.0.1
       vite: 8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7)
 
-  '@vitejs/plugin-vue@6.0.8(vite@8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7))(vue@3.5.44(typescript@7.0.2))':
+  '@vitejs/plugin-vue@6.1.1(vite@8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7))(vue@3.5.44(typescript@7.0.2))':
     dependencies:
-      '@rolldown/pluginutils': 1.0.1
+      '@rolldown/pluginutils': 1.1.1
       vite: 8.3.8(@types/node@26.6.6)(esbuild@0.25.12)(jiti@1.21.7)
       vue: 3.5.44(typescript@7.0.2)
 
@@ -3821,7 +3864,7 @@ snapshots:
 
   '@vue/shared@3.5.44': {}
 
-  '@zxcvbn-ts/core@4.2.0':
+  '@zxcvbn-ts/core@4.3.0':
     dependencies:
       fastest-levenshtein: 1.0.16
 
@@ -4952,7 +4995,7 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
-  preact@11.2.0: {}
+  preact@11.3.0: {}
 
   prettier-plugin-organize-imports@3.2.4(prettier@2.8.8)(typescript@5.9.3):
     dependencies:

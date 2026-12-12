@@ -100,9 +100,9 @@
 </template>
 
 <script setup lang="ts">
-import { displayUrl } from "../utils/display-url";
 import { computed } from "vue";
 
+import { displayUrl } from "../utils/display-url";
 import { t } from "../utils/i18n";
 import { formatDate, formatTime } from "../utils/intl";
 import MetricsBar from "./MetricsBar.vue";
@@ -147,7 +147,6 @@ const publicationUrl = computed(() => {
     `https://bsky.app/profile/${props.post.authorHandle}`
   );
 });
-
 const bodySegments = computed(() => {
   const text = props.post.body ?? "";
   const out: Segment[] = [];
