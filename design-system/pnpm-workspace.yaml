@@ -13,7 +13,7 @@ overrides:
   "@tootallnate/once": ^3.0.1
   "@builder.io/mitosis>@angular/compiler": ^20.3.28
   linkify-it: ^5.0.2
-  markdown-it: ^14.3.1
+  markdown-it: ^14.3.3
   # Dependabot advisories on transitive packages; each floor is the first
   # patched release on the major the tree already resolves.
   axios: ^1.20.0
@@ -21,12 +21,20 @@ overrides:
   "js-yaml@3": ^3.15.2
   "js-yaml@4": ^4.3.2
   "@babel/core": ^7.29.6
-  brace-expansion: ^5.0.8
+  brace-expansion: ^5.0.12
   # brace-expansion 5 is ESM-only with named exports; minimatch@3 is CJS and
   # calls the module as a function, so the blanket override above turned every
   # `mitosis build` into "TypeError: expand is not a function" before it read a
   # single source file. 1.1.12+ carries the ReDoS fix the override was for.
-  "minimatch@3>brace-expansion": ^1.1.12
+  "minimatch@3>brace-expansion": ^1.1.21
+  # Dependabot advisories, 2026-12: same-major patches, safe for the mitosis
+  # toolchain this workspace builds with.
+  cross-spawn: ^7.1.1
+  shell-quote: ^1.11.0
+  follow-redirects: ^1.16.2
+  launch-editor: ^2.14.2
+  glob: ^14.0.6
+  minimatch: ^11.0.8
 
 # pnpm 11 refuses to install a lockfile entry published less than 24h ago
 # (ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION) — a quarantine against compromised
