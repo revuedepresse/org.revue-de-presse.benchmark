@@ -1,0 +1,132 @@
+import { test, expect } from '@playwright/test';
+
+// The unit tests prove the pieces agree with each other. This proves they
+// agree with what is actually served: that a dated page advertises its
+// Markdown variant, that the advertised address answers as Markdown, and that
+// it points back at the page it came from.
+//
+// /api/highlights is mocked at the upstream level via global-setup.ts.
+
+// A day the fixtures cover, with the French suffix the site builds for it.
+// Derived rather than hardcoded, because the suffix follows the runtime's
+// resolved timezone — the same reason sitemap/build-urls.ts notes it.
+const DAY = '2026-05-01';
+const suffixFor = (day: string): string =>
+  new Date(`${day}T12:00:00`)
+    .toLocaleDateString('fr-FR', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/\s/g, '-');
+
+const datedPath = `/${DAY}/actualites-du-${suffixFor(DAY)}`;
+
+test.describe('Markdown variants', () => {
+  test('a dated page advertises its Markdown variant and its own canonical', async ({ page }) => {
+    await page.goto(datedPath);
+
+    const alternate = page.locator('link[rel="alternate"][type="text/markdown"]');
+    await expect(alternate).toHaveCount(1);
+    const href = await alternate.getAttribute('href');
+    expect(href).toContain(`${datedPath}.md`);
+
+    const canonical = page.locator('link[rel="canonical"]');
+    await expect(canonical).toHaveCount(1);
+    expect(await canonical.getAttribute('href')).toContain(datedPath);
+  });
+
+  test('the advertised address serves Markdown and canonicalises back to the page', async ({
+    page,
+    request,
+    baseURL,
+  }) => {
+    await page.goto(datedPath);
+    const href = await page
+      .locator('link[rel="alternate"][type="text/markdown"]')
+      .getAttribute('href');
+    expect(href).toBeTruthy();
+
+    // The head carries an absolute production URL; fetch the same path here.
+    const path = new URL(href as string).pathname;
+    const response = await request.get(path);
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe('text/markdown; charset=utf-8');
+    expect(response.headers()['link']).toContain('rel="canonical"');
+    // The canonical the Markdown declares is the HTML page, not itself.
+    expect(response.headers()['link']).toContain(datedPath);
+    expect(response.headers()['link']).not.toContain('.md');
+
+    const body = await response.text();
+    expect(body.startsWith('---\n')).toBe(true);
+    expect(body).toContain(`day: ${DAY}`);
+    // Frontmatter `url` names the HTML page, as the specification asks.
+    expect(body).toContain(`url: `);
+    expect(body).toMatch(new RegExp(`url: https://[^\\n]*${datedPath}`));
+    expect(body).toContain(`# Revue de presse`);
+    void baseURL;
+  });
+
+  test('each list and ranking is a Markdown address of its own', async ({ request }) => {
+    const variants = [
+      '',
+      '?classement=premiere-mesure',
+      '?liste=coop-medias',
+      '?liste=coop-medias&classement=premiere-mesure',
+      '?liste=fr-coop-medias',
+      '?liste=fr-coop-medias&classement=premiere-mesure',
+    ];
+
+    const bodies = new Set<string>();
+    for (const query of variants) {
+      const response = await request.get(`${datedPath}.md${query}`);
+      expect(response.status(), `${query || '(default)'} should serve`).toBe(200);
+      const body = await response.text();
+      // The mock tags its text with the list and ranking it was asked for, so
+      // distinct bodies prove the query reached the upstream call.
+      bodies.add(body);
+      expect(response.headers()['link']).toContain('rel="canonical"');
+    }
+    expect(bodies.size).toBe(variants.length);
+  });
+
+  test('a Markdown address whose date suffix names another day is a 404', async ({ request }) => {
+    const response = await request.get(`/${DAY}/actualites-du-lundi-1-janvier-2024.md`);
+    expect(response.status()).toBe(404);
+  });
+
+  test('the HTML page still renders at its own address', async ({ request }) => {
+    const response = await request.get(datedPath);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/html');
+  });
+});
+
+test.describe('llms.txt', () => {
+  test('is served as Markdown and curates rather than enumerates', async ({ request }) => {
+    const response = await request.get('/llms.txt');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe('text/markdown; charset=utf-8');
+
+    const body = await response.text();
+    expect(body.startsWith('# Revue de presse')).toBe(true);
+    expect(body).toContain('> ');
+    expect(body).toContain('Base URL: https://revue-de-presse.org');
+    // One section per publisher list.
+    expect(body).toContain('## Médias français');
+    expect(body).toContain('## Coop-médias');
+    // Curation, not a sitemap: a few dozen lines, not one per archived day.
+    expect(body.split('\n').length).toBeLessThan(100);
+  });
+
+  test('is advertised with the describedby relation', async ({ page }) => {
+    await page.goto('/');
+    const link = page.locator('link[rel="describedby"][type="text/markdown"]');
+    await expect(link).toHaveCount(1);
+    expect(await link.getAttribute('href')).toBe('/llms.txt');
+  });
+});

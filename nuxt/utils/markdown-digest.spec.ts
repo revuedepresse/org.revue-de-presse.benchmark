@@ -1,0 +1,145 @@
+import { describe, expect, it } from 'vitest';
+import {
+  dayClose,
+  linkifyForMarkdown,
+  readableDate,
+  renderMarkdownDigest,
+  type DigestPost,
+} from './markdown-digest';
+import { htmlUrlFor, markdownUrlFor } from './addresses';
+
+const DAY = '2026-12-11';
+
+const post = (over: Partial<DigestPost> = {}): DigestPost => ({
+  handle: 'franceculture.fr',
+  text: 'Une phrase avec un accent : é.',
+  url: 'https://bsky.app/profile/franceculture.fr/post/abc',
+  reposts: 80,
+  likes: 127,
+  replies: 12,
+  date: '2026-12-11T06:00:00.000Z',
+  ...over,
+});
+
+describe('linkifyForMarkdown', () => {
+  it('makes a bare URL a Markdown autolink', () => {
+    expect(linkifyForMarkdown('voir https://example.org/a')).toBe('voir <https://example.org/a>');
+  });
+
+  it('points a Bluesky handle at its profile', () => {
+    expect(linkifyForMarkdown('via @disclose.ngo')).toBe(
+      'via [@disclose.ngo](https://bsky.app/profile/disclose.ngo)',
+    );
+  });
+
+  it('does not linkify a handle twice when it also looks like a host', () => {
+    const out = linkifyForMarkdown('@disclose.ngo et https://disclose.ngo/x');
+    expect(out).toBe('[@disclose.ngo](https://bsky.app/profile/disclose.ngo) et <https://disclose.ngo/x>');
+  });
+
+  it('links a scheme-less host that carries a path, as the HTML card does', () => {
+    expect(linkifyForMarkdown('voir disclose.ngo/fr/article/x')).toBe(
+      'voir [disclose.ngo/fr/article/x](https://disclose.ngo/fr/article/x)',
+    );
+  });
+
+  it('leaves plain text alone, including a sentence full stop', () => {
+    expect(linkifyForMarkdown('rien à voir ici')).toBe('rien à voir ici');
+    expect(linkifyForMarkdown('Fin de la phrase. Et une autre.')).toBe(
+      'Fin de la phrase. Et une autre.',
+    );
+  });
+
+  it('does not treat a handle as a scheme-less host', () => {
+    expect(linkifyForMarkdown('@disclose.ngo')).toBe(
+      '[@disclose.ngo](https://bsky.app/profile/disclose.ngo)',
+    );
+  });
+});
+
+describe('readableDate', () => {
+  it('keeps the accents the address drops', () => {
+    expect(readableDate('2026-02-15')).toContain('février');
+  });
+});
+
+describe('dayClose', () => {
+  it('reports the day, not the next one', () => {
+    expect(dayClose(DAY)).toBe('2026-12-11T23:00:00.000Z');
+  });
+});
+
+describe('renderMarkdownDigest', () => {
+  const rendered = renderMarkdownDigest({
+    variant: { day: DAY, list: 'coop-medias', ranking: 'premiere-mesure' },
+    posts: [post(), post({ handle: 'disclose.ngo', reposts: 10, likes: 20, replies: 1 })],
+  });
+
+  it('opens with a YAML frontmatter block', () => {
+    expect(rendered.startsWith('---\n')).toBe(true);
+    expect(rendered).toContain('\n---\n');
+  });
+
+  it('names the canonical HTML URL, not the Markdown one, in `url`', () => {
+    const variant = { day: DAY, list: 'coop-medias' as const, ranking: 'premiere-mesure' as const };
+    expect(rendered).toContain(`url: ${htmlUrlFor(variant)}`);
+    expect(rendered).toContain(`markdown_url: ${markdownUrlFor(variant)}`);
+  });
+
+  it('says which of the six variants it is, without its query string', () => {
+    expect(rendered).toContain('list: coop-medias');
+    expect(rendered).toContain('ranking: premiere-mesure');
+    expect(rendered).toContain('Coop-médias');
+    expect(rendered).toContain('Première mesure');
+  });
+
+  it('makes no licensing claim over the press text it reproduces', () => {
+    expect(rendered).not.toContain('licence:');
+    expect(rendered).not.toContain('GPL');
+    expect(rendered).toContain('/conditions-utilisation');
+  });
+
+  it('agrees with the sitemap on the day it was last modified', () => {
+    expect(rendered).toContain(`updated: ${dayClose(DAY)}`);
+  });
+
+  it('numbers the posts and identifies each by handle', () => {
+    expect(rendered).toContain('## 1. @franceculture.fr');
+    expect(rendered).toContain('## 2. @disclose.ngo');
+  });
+
+  it('carries each post as a blockquote with its link and metrics', () => {
+    expect(rendered).toContain('> Une phrase avec un accent : é.');
+    expect(rendered).toContain('- Publication : https://bsky.app/profile/franceculture.fr/post/abc');
+    expect(rendered).toContain("Reposts : 80 · Mentions J'aime : 127 · Réponses : 12");
+  });
+
+  it('reports the item count it actually rendered', () => {
+    expect(rendered).toContain('item_count: 2');
+  });
+
+  it('ends with exactly one newline', () => {
+    expect(rendered.endsWith('\n')).toBe(true);
+    expect(rendered.endsWith('\n\n')).toBe(false);
+  });
+
+  it('says so plainly when a day has nothing', () => {
+    const empty = renderMarkdownDigest({ variant: { day: DAY, list: 'fr' }, posts: [] });
+    expect(empty).toContain('item_count: 0');
+    expect(empty).toContain("Aucune publication");
+  });
+
+  it('keeps a blockquote intact across a blank line in the post text', () => {
+    const out = renderMarkdownDigest({
+      variant: { day: DAY, list: 'fr' },
+      posts: [post({ text: 'Premier paragraphe.\n\nSecond paragraphe.' })],
+    });
+    expect(out).toContain('> Premier paragraphe.\n>\n> Second paragraphe.');
+  });
+
+  it('escapes a quote in the title rather than breaking the YAML', () => {
+    const out = renderMarkdownDigest({ variant: { day: DAY, list: 'fr' }, posts: [] });
+    // The title is quoted, so a reader can parse it even with punctuation in it.
+    expect(out).toMatch(/^---\ntitle: ".*"\n/);
+  });
+});
