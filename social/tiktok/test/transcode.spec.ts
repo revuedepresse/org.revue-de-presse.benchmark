@@ -106,3 +106,69 @@ describe('transcode', { timeout: 60_000 }, () => {
     expect(head.includes(Buffer.from('moov'))).toBe(true);
   });
 });
+
+// A file with zero audio streams is not what a short-video platform
+// expects: an upload of one sat in PROCESSING_UPLOAD indefinitely, with no
+// fail_reason and no notification ever reaching the account. The capture
+// still has nothing to play -- the track is silent -- but silence that is
+// declared leaves nothing to interpret.
+describe('the audio track', { timeout: 120_000 }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'transcode-audio-'));
+  const webm = join(dir, 'in.webm');
+  const mp4 = join(dir, 'out.mp4');
+
+  beforeAll(async () => {
+    await execa('ffmpeg', [
+      '-y',
+      '-f', 'lavfi',
+      '-i', 'testsrc=size=540x960:rate=30',
+      '-t', '2',
+      '-c:v', 'libvpx',
+      '-b:v', '500k',
+      '-deadline', 'realtime',
+      '-cpu-used', '8',
+      webm,
+    ]);
+    await transcode(webm, mp4);
+  }, 120_000);
+
+  async function streamField(stream: string, field: string): Promise<string> {
+    const { stdout } = await execa('ffprobe', [
+      '-v', 'error',
+      '-select_streams', stream,
+      '-show_entries', `stream=${field}`,
+      '-of', 'csv=p=0',
+      mp4,
+    ]);
+
+    return stdout.trim();
+  }
+
+  it('exists at all, where there used to be no audio stream', async () => {
+    expect(await streamField('a', 'codec_name')).toContain('aac');
+  });
+
+  it('does not outlast the video it accompanies', async () => {
+    // -shortest, so the endless generated source cannot run past the frames.
+    const video = Number.parseFloat(await streamField('v:0', 'duration'));
+    const audio = Number.parseFloat(await streamField('a:0', 'duration'));
+
+    expect(Math.abs(audio - video)).toBeLessThan(1);
+  });
+
+  it('is silent', async () => {
+    // volumedetect reports -91 dB for digital silence; anything audible
+    // would be far above it, and a track that played a sound of its own
+    // would be worse than no track at all.
+    const { stderr } = await execa('ffmpeg', [
+      '-i', mp4,
+      '-af', 'volumedetect',
+      '-f', 'null',
+      '-',
+    ]);
+
+    const peak = /max_volume: (-?\d+(?:\.\d+)?) dB/.exec(stderr);
+    expect(peak).not.toBeNull();
+    expect(Number.parseFloat(peak![1])).toBeLessThan(-80);
+  });
+});
