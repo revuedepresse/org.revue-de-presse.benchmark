@@ -55,14 +55,20 @@ export const leadSentence = (text: string): string => {
   return lines.length > 0 ? firstSentenceOf(lines[0] ?? '') : '';
 };
 
+// What one post offers the page, or nothing if it offers nothing usable.
+export const usableLead = (body: string | undefined): string | undefined => {
+  if (!body) return undefined;
+  const sentence = leadSentence(body);
+  if (sentence.length < MIN || sentence.length > MAX) return undefined;
+  if (!balanced(sentence)) return undefined;
+  if (isRefused(sentence)) return undefined;
+  return sentence;
+};
+
 export const excerptFor = (posts: HasText[]): string | undefined => {
   for (const post of posts) {
-    if (!post?.body) continue;
-    const sentence = leadSentence(post.body);
-    if (sentence.length < MIN || sentence.length > MAX) continue;
-    if (!balanced(sentence)) continue;
-    if (isRefused(sentence)) continue;
-    return sentence;
+    const sentence = usableLead(post?.body);
+    if (sentence !== undefined) return sentence;
   }
   return undefined;
 };
