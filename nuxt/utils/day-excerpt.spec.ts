@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { digestFor, digestOf, excerptFor, headlineOf, isRefused, leadSentence, leadsFor } from './day-excerpt';
+import { dayLeads, digestFor, digestOf, excerptFor, headlineOf, isRefused, leadSentence, leadsFor } from './day-excerpt';
 
 const post = (body: string) => ({ body });
 
@@ -284,5 +284,43 @@ describe('digestOf', () => {
 
   it('has nothing to say about nothing', () => {
     expect(digestOf([])).toBeUndefined();
+  });
+});
+
+describe('dayLeads', () => {
+  const said = (n: string) => `${n} a fait quelque chose de notable ce jeudi matin`;
+  const post = (n: string) => ({ body: said(n) });
+  // Longer than a description will quote, shorter than nothing.
+  const long = `Un très long compte rendu de ce qui s’est produit ce jeudi matin dans des circonstances que personne n’avait vues venir et que tout le monde commente depuis`;
+
+  it('gives the title the most relayed post even when its lead runs long', () => {
+    const leads = dayLeads([{ body: long }, post('Deux'), post('Trois'), post('Quatre')]);
+    expect(leads.title).toBe(long);
+  });
+
+  it('keeps that long lead out of the description, which quotes whole sentences', () => {
+    const leads = dayLeads([{ body: long }, post('Deux'), post('Trois')]);
+    expect(leads.digest).toEqual([said('Deux'), said('Trois')]);
+    expect(leads.digest.join(' · ')).not.toContain(long);
+  });
+
+  it('skips the title’s post by post, not by sentence', () => {
+    const leads = dayLeads([post('Un'), post('Deux'), post('Trois'), post('Quatre')]);
+    expect(leads.title).toBe(said('Un'));
+    expect(leads.digest).toEqual([said('Deux'), said('Trois'), said('Quatre')]);
+  });
+
+  it('passes over a post that says nothing and takes the next for the title', () => {
+    expect(dayLeads([{ body: 'Trop court' }, post('Deux')]).title).toBe(said('Deux'));
+  });
+
+  it('keeps a lone sentence in both places rather than leaving a page undescribed', () => {
+    const leads = dayLeads([post('Un'), { body: 'Trop court' }]);
+    expect(leads.title).toBe(said('Un'));
+    expect(leads.digest).toEqual([said('Un')]);
+  });
+
+  it('has nothing to give when no post says anything', () => {
+    expect(dayLeads([{ body: 'Trop court' }])).toEqual({ title: undefined, digest: [] });
   });
 });

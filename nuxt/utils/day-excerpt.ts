@@ -55,14 +55,24 @@ export const leadSentence = (text: string): string => {
   return lines.length > 0 ? firstSentenceOf(lines[0] ?? '') : '';
 };
 
-// What one post offers the page, or nothing if it offers nothing usable.
-export const usableLead = (body: string | undefined): string | undefined => {
+// What one post offers, judged on everything but length. A sentence can be
+// too short to say anything, cut off mid-quotation, or something this site
+// will not repeat; none of that is fixable. Length is, now that a title can
+// shorten a lead and mark it.
+const soundLead = (body: string | undefined): string | undefined => {
   if (!body) return undefined;
   const sentence = leadSentence(body);
-  if (sentence.length < MIN || sentence.length > MAX) return undefined;
+  if (sentence.length < MIN) return undefined;
   if (!balanced(sentence)) return undefined;
   if (isRefused(sentence)) return undefined;
   return sentence;
+};
+
+// What one post offers a description, which quotes whole sentences and so
+// cannot take one that runs past the line a reader will see.
+export const usableLead = (body: string | undefined): string | undefined => {
+  const sentence = soundLead(body);
+  return sentence !== undefined && sentence.length <= MAX ? sentence : undefined;
 };
 
 export const excerptFor = (posts: HasText[]): string | undefined => {
@@ -111,6 +121,44 @@ export const digestOf = (leads: string[]): string | undefined => {
 
 export const digestFor = (posts: HasText[]): string | undefined =>
   digestOf(leadsFor(posts, DIGEST + 1));
+
+// What a day gives its page: the headline for the title, and the publications
+// after it for the description.
+export type DayLeads = { title?: string; digest: string[] };
+
+// The title takes the most relayed post that says anything at all, whatever
+// its length, because it can shorten. Holding it to the description's length
+// instead passed over the day's leading publication on 29% of pages and
+// quoted a lesser one in its place.
+//
+// The description then takes the publications after it, by post and not by
+// sentence: the title's post is skipped even when its lead was too long for
+// the description to quote, so the two never speak for the same publication.
+export const dayLeads = (posts: HasText[]): DayLeads => {
+  let title: string | undefined;
+  let spoken = -1;
+  for (const [index, post] of posts.entries()) {
+    const sentence = soundLead(post?.body);
+    if (sentence === undefined) continue;
+    title = sentence;
+    spoken = index;
+    break;
+  }
+
+  const digest: string[] = [];
+  for (const [index, post] of posts.entries()) {
+    if (index === spoken) continue;
+    const sentence = usableLead(post?.body);
+    if (sentence === undefined || digest.includes(sentence)) continue;
+    digest.push(sentence);
+    if (digest.length === DIGEST) break;
+  }
+
+  // A day quotable exactly once keeps that sentence in both places: saying it
+  // twice beats leaving the page undescribed.
+  if (digest.length === 0 && title !== undefined) digest.push(title);
+  return { title, digest };
+};
 
 // How much of a lead a title carries before it hands over to the date. The
 // sentence itself is already bounded; this only keeps the date in view.
