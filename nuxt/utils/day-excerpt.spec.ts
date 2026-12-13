@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { excerptFor, headlineOf, isRefused, leadSentence } from './day-excerpt';
+import { digestFor, excerptFor, headlineOf, isRefused, leadSentence, leadsFor } from './day-excerpt';
 
 const post = (body: string) => ({ body });
 
@@ -210,5 +210,62 @@ describe('headlineOf', () => {
 
   it('leaves no dangling punctuation before the ellipsis', () => {
     expect(headlineOf(`${'a'.repeat(108)}, suite de la phrase`)).not.toContain(',…');
+  });
+});
+
+describe('leadsFor', () => {
+  const post = (body: string) => ({ body });
+  const usable = (n: string) => post(`${n} a fait quelque chose de notable ce jeudi matin`);
+
+  it('takes the leading publications in the order they are given', () => {
+    expect(leadsFor([usable('Un'), usable('Deux'), usable('Trois')])).toEqual([
+      'Un a fait quelque chose de notable ce jeudi matin',
+      'Deux a fait quelque chose de notable ce jeudi matin',
+      'Trois a fait quelque chose de notable ce jeudi matin',
+    ]);
+  });
+
+  it('stops at three even when more are usable', () => {
+    const many = ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq'].map(usable);
+    expect(leadsFor(many)).toHaveLength(3);
+  });
+
+  it('passes over a post whose sentence is already taken', () => {
+    const twice = [usable('Un'), usable('Un'), usable('Deux')];
+    expect(leadsFor(twice)).toEqual([
+      'Un a fait quelque chose de notable ce jeudi matin',
+      'Deux a fait quelque chose de notable ce jeudi matin',
+    ]);
+  });
+
+  it('skips a post with nothing quotable and keeps going', () => {
+    expect(leadsFor([post('Trop court'), usable('Deux')])).toEqual([
+      'Deux a fait quelque chose de notable ce jeudi matin',
+    ]);
+  });
+
+  it('gives back what there is when a day holds fewer than three', () => {
+    expect(leadsFor([usable('Un')])).toHaveLength(1);
+  });
+});
+
+describe('digestFor', () => {
+  const usable = (n: string) => ({ body: `${n} a fait quelque chose de notable ce jeudi matin` });
+
+  it('joins the leads with a middot, so they read as separate headlines', () => {
+    const digest = digestFor([usable('Un'), usable('Deux')]);
+    expect(digest).toBe(
+      'Un a fait quelque chose de notable ce jeudi matin · Deux a fait quelque chose de notable ce jeudi matin',
+    );
+  });
+
+  it('says nothing at all rather than nothing useful', () => {
+    expect(digestFor([{ body: 'Trop court' }])).toBeUndefined();
+  });
+
+  it('opens on the sentence the title carries', () => {
+    const posts = [usable('Un'), usable('Deux')];
+    const first = leadsFor(posts)[0] ?? '';
+    expect(digestFor(posts)?.startsWith(first)).toBe(true);
   });
 });
