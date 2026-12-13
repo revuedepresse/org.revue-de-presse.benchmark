@@ -72,3 +72,18 @@ export const excerptFor = (posts: HasText[]): string | undefined => {
   }
   return undefined;
 };
+
+// How much of a lead a title carries before it hands over to the date. The
+// sentence itself is already bounded; this only keeps the date in view.
+const HEADLINE = 110;
+
+// The lead as a title says it: whole when it fits, and otherwise cut at a
+// word and marked, so a reader can see the sentence goes on rather than
+// meeting it broken off mid-thought.
+export const headlineOf = (sentence: string): string => {
+  if (sentence.length <= HEADLINE) return sentence;
+  const window = sentence.slice(0, HEADLINE);
+  const cut = window.lastIndexOf(' ');
+  const kept = (cut > 0 ? window.slice(0, cut) : window).replace(/[\s,;:·—–(\[]+$/u, '');
+  return `${kept}…`;
+};

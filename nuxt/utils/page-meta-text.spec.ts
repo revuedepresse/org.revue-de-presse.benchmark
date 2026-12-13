@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { descriptionFor, staticPageMeta, titleFor, titleWithTopic } from './page-meta-text';
+import { descriptionFor, staticPageMeta, titleFor, titleWithHeadline } from './page-meta-text';
 import type { DayVariant } from './addresses';
 
 const day = (over: Partial<DayVariant> = {}): DayVariant => ({
@@ -116,24 +116,20 @@ describe('staticPageMeta', () => {
   });
 });
 
-describe('titleWithTopic', () => {
-  it('leads with the subject and keeps the whole title behind it', () => {
-    expect(titleWithTopic(day({ day: '2026-12-11' }), 'Affaire Deranque')).toBe(
-      'Affaire Deranque — Revue de presse du vendredi 11 décembre 2026',
+describe('titleWithHeadline', () => {
+  it('leads with the day’s own headline and keeps the whole title behind it', () => {
+    expect(titleWithHeadline(day({ day: '2026-12-11' }), 'Affaire Deranque : l’instruction demande')).toBe(
+      'Affaire Deranque : l’instruction demande — Revue de presse du vendredi 11 décembre 2026',
     );
   });
 
   it('takes nothing away to make room', () => {
-    // A search result that runs out of width drops the tail, and the tail is
-    // what every other day's title repeats. The subject comes first, so it
-    // survives being cut off; the date it would have replaced does not have
-    // to go.
     const variant = day({ day: '2026-12-11' });
-    expect(titleWithTopic(variant, 'Affaire Deranque').endsWith(titleFor(variant))).toBe(true);
+    expect(titleWithHeadline(variant, 'Gaza').endsWith(titleFor(variant))).toBe(true);
   });
 
   it('keeps a list the title already names', () => {
     const withList = day({ day: '2026-12-11', list: 'coop-medias' });
-    expect(titleWithTopic(withList, 'Procès Sarkozy-Kadhafi')).toContain('Coop-médias');
+    expect(titleWithHeadline(withList, 'Gaza')).toContain('Coop-médias');
   });
 });

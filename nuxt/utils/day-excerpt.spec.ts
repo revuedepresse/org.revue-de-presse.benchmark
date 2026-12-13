@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { excerptFor, isRefused, leadSentence } from './day-excerpt';
+import { excerptFor, headlineOf, isRefused, leadSentence } from './day-excerpt';
 
 const post = (body: string) => ({ body });
 
@@ -186,5 +186,29 @@ describe('isRefused', () => {
     expect(excerptFor([post(refused), post('Le Pentagone veut imposer son autorisation aux journalistes.')])).toBe(
       'Le Pentagone veut imposer son autorisation aux journalistes.',
     );
+  });
+});
+
+describe('headlineOf', () => {
+  it('keeps a lead that already fits', () => {
+    const lead = 'Gaza : Netanyahou brise la trêve et reprend le massacre aérien.';
+    expect(headlineOf(lead)).toBe(lead);
+  });
+
+  it('cuts a long lead at a word and marks it, never mid-word', () => {
+    const lead =
+      'Donald Trump gèle brutalement l’aide militaire à l’Ukraine pour soumettre Volodymyr Zelensky à ses conditions de paix';
+    const out = headlineOf(lead);
+    expect(out.endsWith('…')).toBe(true);
+    expect(out.length).toBeLessThanOrEqual(111);
+    // The cut falls on a word boundary: what precedes the ellipsis is a
+    // prefix of the sentence, ending on a whole word.
+    const kept = out.slice(0, -1);
+    expect(lead.startsWith(kept)).toBe(true);
+    expect(lead[kept.length]).toBe(' ');
+  });
+
+  it('leaves no dangling punctuation before the ellipsis', () => {
+    expect(headlineOf(`${'a'.repeat(108)}, suite de la phrase`)).not.toContain(',…');
   });
 });
