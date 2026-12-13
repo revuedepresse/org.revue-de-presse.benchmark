@@ -3,6 +3,8 @@ import { mkdir, readdir, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   buildSteps,
+  CAPTURE_HEADROOM_PX,
+  scrollTargetFor,
   CHOREO_TOTAL_MS,
   type ChoreoStep,
 } from './scrollChoreo.ts';
@@ -106,8 +108,17 @@ export async function recordScroll(opts: RecordOpts): Promise<{ webmPath: string
     // the site, so a re-render does not wait on a deploy, and the recorder
     // now states its own framing instead of depending on a flag someone
     // else has to keep alive.
+    //
+    // The padding on <body> is the opening's headroom: at scroll zero the
+    // brand header sat eight device pixels from the top edge — in frame, but
+    // flush against it, and flush against whatever a player draws over the
+    // top of a 9:16 video. Padding the body needs no knowledge of the site's
+    // markup and scrolls away with everything else.
     await page.addStyleTag({
-      content: `${CHROME_SELECTORS.join(',\n')} { display: none !important; }`,
+      content: [
+        `${CHROME_SELECTORS.join(',\n')} { display: none !important; }`,
+        `body { padding-top: ${CAPTURE_HEADROOM_PX}px !important; }`,
+      ].join('\n'),
     });
 
     // Pre-flight invariants. Hidden, not absent: the elements are in the
@@ -128,12 +139,38 @@ export async function recordScroll(opts: RecordOpts): Promise<{ webmPath: string
 
     await page.evaluate(() => document.fonts.ready);
 
-    const targetY = await page.evaluate(() => {
+    // Measured, not assumed: the page pins a date bar to the bottom of the
+    // viewport and paints it over its own content, so the room left for the
+    // last post is the viewport minus that bar. Reading its height here means
+    // the capture follows the bar if it ever changes, and asks nothing of a
+    // page that stops pinning one.
+    const geometry = await page.evaluate(() => {
       const last = document.querySelector('.rdp-app__post-item:last-of-type') as HTMLElement | null;
-      if (!last) return 0;
-      const rect = last.getBoundingClientRect();
-      return rect.bottom + window.scrollY - window.innerHeight + 24;
+
+      let bottomOverlayHeight = 0;
+      for (const element of Array.from(document.querySelectorAll('body *')) as HTMLElement[]) {
+        const style = getComputedStyle(element);
+        if (style.position !== 'fixed' && style.position !== 'sticky') continue;
+        if (style.display === 'none' || style.visibility === 'hidden') continue;
+
+        const box = element.getBoundingClientRect();
+        // Spanning the viewport and sitting on its floor: that is a bar
+        // covering content, not a badge floating in a corner.
+        if (box.width < window.innerWidth * 0.5) continue;
+        if (box.bottom < window.innerHeight - 2) continue;
+
+        bottomOverlayHeight = Math.max(bottomOverlayHeight, box.height);
+      }
+
+      return {
+        lastItemBottom: last ? last.getBoundingClientRect().bottom + window.scrollY : 0,
+        viewportHeight: window.innerHeight,
+        bottomOverlayHeight,
+        found: last !== null,
+      };
     });
+
+    const targetY = geometry.found ? scrollTargetFor(geometry) : 0;
 
     const steps: ChoreoStep[] = buildSteps(targetY);
     const leadingMs = performance.now() - recordStartMs;

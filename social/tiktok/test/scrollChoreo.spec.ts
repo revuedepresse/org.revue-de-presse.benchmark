@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildSteps,
+  CAPTURE_FOOTROOM_PX,
+  scrollTargetFor,
   CHOREO_TOTAL_MS,
   HOLD_TOP_MS,
   SCROLL_MS,
@@ -55,5 +57,34 @@ describe('buildSteps', () => {
     const min = Math.min(...diffs);
     const max = Math.max(...diffs);
     expect(max - min).toBeLessThan(0.01);
+  });
+});
+
+describe('scrollTargetFor', () => {
+  // The date bar is pinned to the bottom of the viewport and paints over the
+  // content rather than displacing it, so a target that only brings the last
+  // post's bottom edge to the bottom of the viewport leaves that post cut off
+  // behind the bar — through the whole closing hold, which is the frame a
+  // reader is left looking at.
+  it('clears the bar the page keeps pinned over its own content', () => {
+    const target = scrollTargetFor({
+      lastItemBottom: 9000,
+      viewportHeight: 960,
+      bottomOverlayHeight: 56,
+    });
+
+    expect(target).toBe(9000 - 960 + 56 + CAPTURE_FOOTROOM_PX);
+  });
+
+  it('matches the old arithmetic when nothing is pinned', () => {
+    expect(
+      scrollTargetFor({ lastItemBottom: 5000, viewportHeight: 960, bottomOverlayHeight: 0 }),
+    ).toBe(5000 - 960 + CAPTURE_FOOTROOM_PX);
+  });
+
+  it('does not scroll a day that already fits', () => {
+    expect(
+      scrollTargetFor({ lastItemBottom: 400, viewportHeight: 960, bottomOverlayHeight: 56 }),
+    ).toBe(0);
   });
 });
