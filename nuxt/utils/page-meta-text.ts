@@ -37,18 +37,43 @@ const rankingLabel = (variant: DayVariant): string =>
 
 type Options = { home?: boolean };
 
-export const titleFor = (variant: DayVariant, options: Options = {}): string => {
-  if (options.home) return 'Revue de presse — top 10 quotidien des médias sur Bluesky';
+// A search result cuts a title off around here, so a title longer than this
+// is a title with its end hidden.
+const MAX_TITLE = 60;
 
-  // Only what this address says that the default one does not. A dated page
-  // read with the site's own list and ranking carries the day and nothing
-  // else, so the common case stays short enough to survive a search result.
+// Only what this address says that the default one does not. A dated page
+// read with the site's own list and ranking carries the day and nothing
+// else, so the common case stays short enough to survive a search result.
+const qualifiersOf = (variant: DayVariant): string[] => {
   const qualifiers: string[] = [];
   if (variant.list !== DEFAULT_LIST) qualifiers.push(listLabel(variant));
   if (variant.ranking !== DEFAULT_RANKING_CHOICE) qualifiers.push(rankingLabel(variant));
+  return qualifiers;
+};
 
-  const base = `Revue de presse du ${readableDate(variant.day)}`;
+const withQualifiers = (base: string, variant: DayVariant): string => {
+  const qualifiers = qualifiersOf(variant);
   return qualifiers.length > 0 ? `${base} — ${qualifiers.join(', ')}` : base;
+};
+
+export const titleFor = (variant: DayVariant, options: Options = {}): string => {
+  if (options.home) return 'Revue de presse — top 10 quotidien des médias sur Bluesky';
+
+  return withQualifiers(`Revue de presse du ${readableDate(variant.day)}`, variant);
+};
+
+// The same title, led by what the day was about. The weekday goes: it is the
+// one part of the date a search never carries, and dropping it is what buys
+// the room. Returns undefined rather than a cut-off title when the subject
+// does not fit, so the page keeps the title it already had.
+export const titleWithTopic = (variant: DayVariant, topic: string): string | undefined => {
+  const date = new Date(`${variant.day}T12:00:00`).toLocaleDateString('fr-FR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+  const candidate = `${topic} — ${withQualifiers(`Revue de presse du ${date}`, variant)}`;
+  return candidate.length <= MAX_TITLE ? candidate : undefined;
 };
 
 export const descriptionFor = (variant: DayVariant, options: Options = {}): string => {

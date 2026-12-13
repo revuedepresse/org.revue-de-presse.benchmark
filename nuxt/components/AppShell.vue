@@ -17,6 +17,8 @@ import {
 
 import type { ViewKey } from '~/types/page-meta';
 import { excerptFor } from '~/utils/day-excerpt';
+import { topicFor } from '~/utils/day-topic';
+import { titleWithTopic } from '~/utils/page-meta-text';
 
 const props = defineProps<{
   initialView?: ViewKey;
@@ -84,16 +86,39 @@ const excerpt = computed(() =>
   (props.initialView ?? 'main') === 'main' ? excerptFor(posts.value) : undefined,
 );
 
+// Only a dated page. The home page's title names the site, and a title that
+// changed every morning would leave it with no stable name at all.
+const topicTitle = computed(() => {
+  const dated = props.initialDate;
+  if (!dated || (props.initialView ?? 'main') !== 'main') return undefined;
+  const topic = topicFor(posts.value);
+  if (topic === undefined) return undefined;
+  return titleWithTopic(
+    { day: ymd(dated), list: selectedListId.value, ranking: selectedRankingId.value },
+    topic,
+  );
+});
+
 useHead(() => {
   const description = excerpt.value;
-  if (!description) return {};
-  return {
-    meta: [
+  const title = topicTitle.value;
+  const head: Record<string, unknown> = {};
+  if (title) {
+    head.title = title;
+    head.meta = [
+      { property: 'og:title', content: title },
+      { name: 'twitter:title', content: title },
+    ];
+  }
+  if (description) {
+    head.meta = [
+      ...((head.meta as unknown[] | undefined) ?? []),
       { name: 'description', content: description },
       { property: 'og:description', content: description },
       { name: 'twitter:description', content: description },
-    ],
-  };
+    ];
+  }
+  return head;
 });
 
 // Sync pickedDate when the dynamic-route page reuses this component and
