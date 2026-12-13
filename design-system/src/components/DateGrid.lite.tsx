@@ -16,6 +16,15 @@ type DateGridProps = {
   // reach a day that had not been published. Falls back to the ambient clock,
   // so standalone use is unchanged.
   today?: Date;
+  // The address a day cell points at. Supplied, each selectable day is a real
+  // <a href> rather than a cell with a click handler, so the archive is a
+  // connected graph: nothing on the site linked to a dated page, which left
+  // every one of them an orphan that only the sitemap mentioned. A sitemap
+  // says a page exists; a link is what says it matters. The click handler
+  // still runs and still cancels the navigation, so choosing a day is the
+  // same in-page move it has always been — the href is there for readers who
+  // open it in a new tab, and for crawlers, which do not click.
+  hrefFor?: (date: Date) => string;
 };
 
 const ymd = (d: Date): string => {
@@ -96,11 +105,23 @@ export default function DateGrid(props: DateGridProps) {
                     data-testid="calendar-date"
                     data-date={ymd(d)}
                     class={`rdp-date-grid__cell${state.isSelected(d) ? ' rdp-date-grid__cell--selected' : ''}`}
-                    onClick={() => {
-                      if (!state.isDisabled(d)) props.onSelect?.(d);
+                    onClick={(event: MouseEvent) => {
+                      if (state.isDisabled(d)) return;
+                      // The cell is a link now. Let the handler answer and
+                      // stop the browser following the href, or every click
+                      // would be a full page load instead of a view swap.
+                      event.preventDefault();
+                      props.onSelect?.(d);
                     }}
                   >
-                    <Show when={!state.isDisabled(d)}>{d.getDate()}</Show>
+                    <Show when={!state.isDisabled(d)}>
+                      <a
+                        class="rdp-date-grid__link"
+                        href={props.hrefFor ? props.hrefFor(d) : undefined}
+                      >
+                        {d.getDate()}
+                      </a>
+                    </Show>
                   </td>
                 )}
               </For>
@@ -135,6 +156,11 @@ export default function DateGrid(props: DateGridProps) {
           cursor: pointer;
           text-align: center;
           box-sizing: border-box;
+        }
+        .rdp-date-grid__link {
+          display: block;
+          color: inherit;
+          text-decoration: none;
         }
         .rdp-date-grid__cell[data-other-month=true] {
           background: var(--color-background-other-month);

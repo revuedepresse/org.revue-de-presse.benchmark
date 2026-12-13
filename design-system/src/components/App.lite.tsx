@@ -65,6 +65,9 @@ type AppProps = {
   // reach a day that had not been published. Falls back to the ambient clock,
   // so standalone use is unchanged.
   today?: Date;
+  // The address each selectable day points at, passed down to the date grid so
+  // the calendar renders real links rather than click targets alone.
+  hrefFor?: (date: Date) => string;
 };
 
 export default function App(props: AppProps) {
@@ -230,6 +233,7 @@ export default function App(props: AppProps) {
               yearRange={props.yearRange}
               minDate={props.minDate}
               today={props.today}
+              hrefFor={props.hrefFor}
               locale={props.locale}
               onListSelect={(id: string) => state.selectList(id)}
               rankings={props.rankings}
@@ -413,6 +417,7 @@ export default function App(props: AppProps) {
             yearRange={props.yearRange}
             minDate={props.minDate}
             today={props.today}
+            hrefFor={props.hrefFor}
             presentation="sheet"
             onSelect={(d: Date) => state.pickFromCalendar(d)}
             onDismiss={() => state.closeCalendar()}

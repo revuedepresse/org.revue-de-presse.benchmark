@@ -6,6 +6,7 @@
       :yearRange="yearRange"
       :minDate="minDate"
       :today="today"
+      :hrefFor="hrefFor"
       :onSelect="(d) => onDateSelect?.(d)"
     ></Calendar>
     <template v-if="(lists ?? []).length > 1">
@@ -77,6 +78,9 @@ type SidebarProps = {
   // reach a day that had not been published. Falls back to the ambient clock,
   // so standalone use is unchanged.
   today?: Date;
+  // The address each selectable day points at, passed down to the date grid so
+  // the calendar renders real links rather than click targets alone.
+  hrefFor?: (date: Date) => string;
 };
 
 const props = defineProps<SidebarProps>();

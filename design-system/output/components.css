@@ -670,6 +670,11 @@
           text-align: center;
           box-sizing: border-box;
         }
+        .rdp-date-grid__link {
+          display: block;
+          color: inherit;
+          text-decoration: none;
+        }
         .rdp-date-grid__cell[data-other-month=true] {
           background: var(--color-background-other-month);
           color: var(--color-light-grey);

@@ -147,6 +147,21 @@ onBeforeUnmount(() => {
   if (typeof window !== 'undefined') window.removeEventListener('resize', syncLayout);
 });
 
+// The address a calendar day points at, so each selectable cell is a real
+// <a href> and not a click target alone. Nothing on the site linked to a dated
+// page before this: all 648 days times three lists were orphans that only the
+// sitemap named, and a sitemap reports that a page exists while a link is what
+// says it is worth reading. The path and query are the ones onDateSelect
+// pushes, so following the link and clicking the cell land on the same page —
+// the click handler cancels the navigation, so for a reader nothing changes.
+function hrefForDate(d: Date): string {
+  const entries = Object.entries(listQuery.value).filter(
+    (pair): pair is [string, string] => typeof pair[1] === 'string',
+  );
+  const query = new URLSearchParams(entries).toString();
+  return query ? `${urlForDate(d)}?${query}` : urlForDate(d);
+}
+
 function onDateSelect(d: Date) {
   pickedDate.value = d;
   if (import.meta.client) router.push({ path: urlForDate(d), query: listQuery.value });
@@ -223,6 +238,7 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :year-range="yearRange"
     :min-date="minDate"
     :today="siteToday"
+    :href-for="hrefForDate"
     :loading="loading"
     :initial-view="props.initialView ?? 'main'"
     :empty-message-key="props.emptyMessageKey"
