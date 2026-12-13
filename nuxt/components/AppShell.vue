@@ -16,8 +16,8 @@ import {
 } from '~/utils/rankings';
 
 import type { ViewKey } from '~/types/page-meta';
-import { dayLead } from '~/utils/day-topic';
-import { titleWithTopic } from '~/utils/page-meta-text';
+import { excerptFor, headlineOf } from '~/utils/day-excerpt';
+import { titleWithHeadline } from '~/utils/page-meta-text';
 
 const props = defineProps<{
   initialView?: ViewKey;
@@ -81,27 +81,27 @@ const yearRange = computed(() => ({
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
 const { posts, loading } = useHighlights(pickedDate, selectedListId, ranking);
 
-// One choice feeds both: the page's title and its description are always
-// drawn from the same post, so they can never name two different stories.
+// One sentence feeds both: the page's title and its description are drawn
+// from the same post, so they can never name two different stories.
 const lead = computed(() =>
-  (props.initialView ?? 'main') === 'main' ? dayLead(posts.value) : undefined,
+  (props.initialView ?? 'main') === 'main' ? excerptFor(posts.value) : undefined,
 );
 
 // Only a dated page. The home page's title names the site, and a title that
 // changed every morning would leave it with no stable name at all.
-const topicTitle = computed(() => {
+const headlineTitle = computed(() => {
   const dated = props.initialDate;
-  const topic = lead.value?.topic;
-  if (!dated || topic === undefined) return undefined;
-  return titleWithTopic(
+  const sentence = lead.value;
+  if (!dated || sentence === undefined) return undefined;
+  return titleWithHeadline(
     { day: ymd(dated), list: selectedListId.value, ranking: selectedRankingId.value },
-    topic,
+    headlineOf(sentence),
   );
 });
 
 useHead(() => {
-  const description = lead.value?.sentence;
-  const title = topicTitle.value;
+  const description = lead.value;
+  const title = headlineTitle.value;
   const head: Record<string, unknown> = {};
   if (title) {
     head.title = title;

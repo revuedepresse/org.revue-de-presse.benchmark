@@ -55,12 +55,12 @@ export const titleFor = (variant: DayVariant, options: Options = {}): string => 
   return qualifiers.length > 0 ? `${base} — ${qualifiers.join(', ')}` : base;
 };
 
-// The same title, led by what the day was about. Nothing is taken away to
+// The same title, led by the day's own headline. Nothing is taken away to
 // make room: a search result that runs out of width drops the tail, and the
-// tail is the part every other day's title repeats. The subject, which is
+// tail is the part every other day's title repeats. The headline, which is
 // the part worth reading, comes first and so always survives.
-export const titleWithTopic = (variant: DayVariant, topic: string): string =>
-  `${topic} — ${titleFor(variant)}`;
+export const titleWithHeadline = (variant: DayVariant, headline: string): string =>
+  `${headline} — ${titleFor(variant)}`;
 
 export const descriptionFor = (variant: DayVariant, options: Options = {}): string => {
   // Deliberately no count. The page shows at most ten publications and often
