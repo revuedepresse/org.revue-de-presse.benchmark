@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ViewKey } from '~/types/page-meta';
 import {
+  SITE_ORIGIN,
   canonicalForHome,
   canonicalForHtml,
   markdownUrlFor,
@@ -8,6 +9,7 @@ import {
   type DayVariant,
 } from '~/utils/addresses';
 import { yesterdayYmd } from '~/utils/dates';
+import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
 import { publisherListFromQuery } from '~/utils/publisher-lists';
 import { selectedRankingChoice } from '~/utils/rankings';
 
@@ -87,14 +89,43 @@ const homeVariant = computed<DayVariant | undefined>(() => {
   };
 });
 
+// Title, description and the social-card tags that mirror them, for whichever
+// of the three kinds of page this is. nuxt.config.ts supplies the same four
+// strings as a site-wide default, and Unhead replaces a meta tag of the same
+// name or property, so naming them here is what stops every address sharing
+// one title and one snippet.
+const headTextFor = (title: string, description: string, canonical: string) => ({
+  title,
+  meta: [
+    { name: 'description', content: description },
+    { property: 'og:title', content: title },
+    { property: 'og:description', content: description },
+    { property: 'og:url', content: canonical },
+    { name: 'twitter:title', content: title },
+    { name: 'twitter:description', content: description },
+  ],
+});
+
 useHead(() => {
   const variant = datedVariant.value;
   if (!variant) {
     const home = homeVariant.value;
-    if (!home) return {};
+    if (!home) {
+      // Neither a day nor the home page: the legal pages, the sources, the
+      // newsletter. Fixed text, keyed by the view the page declares.
+      const fixed = staticPageMeta(view.value);
+      if (!fixed) return {};
+      return headTextFor(fixed.title, fixed.description, `${SITE_ORIGIN}${route.path}`);
+    }
+    const canonical = canonicalForHome(home);
     return {
+      ...headTextFor(
+        titleFor(home, { home: true }),
+        descriptionFor(home, { home: true }),
+        canonical,
+      ),
       link: [
-        { rel: 'canonical', href: canonicalForHome(home) },
+        { rel: 'canonical', href: canonical },
         // The home page's Markdown is the dated Markdown of the day it is
         // showing, not a `/index.md` of its own. A Markdown `/` would be a
         // document whose content changed every morning and whose frontmatter
@@ -112,11 +143,13 @@ useHead(() => {
       ],
     };
   }
+  const canonical = canonicalForHtml(variant);
   return {
+    ...headTextFor(titleFor(variant), descriptionFor(variant), canonical),
     link: [
       // Self-referential, with a default-valued ?classement= normalised away,
       // so the bare address and ?classement=fin-de-journee are not two pages.
-      { rel: 'canonical', href: canonicalForHtml(variant) },
+      { rel: 'canonical', href: canonical },
       // The Markdown variant of this exact reading — same day, same list, same
       // ranking. One alternate, not six: the other five are alternates of
       // other pages, not of this one.

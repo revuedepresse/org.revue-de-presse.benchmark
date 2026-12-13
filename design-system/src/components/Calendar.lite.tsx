@@ -21,6 +21,9 @@ type CalendarProps = {
   // reach a day that had not been published. Falls back to the ambient clock,
   // so standalone use is unchanged.
   today?: Date;
+  // The address each selectable day points at, passed down to the date grid so
+  // the calendar renders real links rather than click targets alone.
+  hrefFor?: (date: Date) => string;
 };
 
 export default function Calendar(props: CalendarProps) {
@@ -206,6 +209,7 @@ export default function Calendar(props: CalendarProps) {
             selectedDate={state.focusedDate}
             minDate={props.minDate}
             today={props.today}
+            hrefFor={props.hrefFor}
             locale={props.locale}
             onSelect={(d: Date) => state.selectDay(d)}
           />

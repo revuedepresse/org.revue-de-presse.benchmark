@@ -31,6 +31,9 @@ type SidebarProps = {
   // reach a day that had not been published. Falls back to the ambient clock,
   // so standalone use is unchanged.
   today?: Date;
+  // The address each selectable day points at, passed down to the date grid so
+  // the calendar renders real links rather than click targets alone.
+  hrefFor?: (date: Date) => string;
 };
 
 export default function Sidebar(props: SidebarProps) {
@@ -42,6 +45,7 @@ export default function Sidebar(props: SidebarProps) {
         yearRange={props.yearRange}
         minDate={props.minDate}
         today={props.today}
+        hrefFor={props.hrefFor}
         onSelect={(d: Date) => props.onDateSelect?.(d)}
       />
       <Show when={(props.lists ?? []).length > 1}>
