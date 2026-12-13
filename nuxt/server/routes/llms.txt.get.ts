@@ -20,8 +20,8 @@ export const renderLlmsTxt = (day: string): string => {
   const lines: string[] = [
     '# Revue de presse',
     '',
-    '> Chaque jour, les 10 publications des médias les plus relayées sur Bluesky la veille.',
-    '> Daily top 10 of the French press publications most relayed on Bluesky.',
+    '> Chaque jour, 10 publications des médias parmi les plus relayées sur Bluesky la veille.',
+    '> Daily top 10 of French press publications from among the most relayed on Bluesky.',
     '',
     `Base URL: ${SITE_ORIGIN}`,
     '',

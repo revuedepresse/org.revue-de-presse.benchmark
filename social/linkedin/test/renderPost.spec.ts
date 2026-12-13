@@ -24,7 +24,7 @@ describe('renderPost', () => {
       `    Headline ${i}\n` +
       `    https://bsky.app/profile/outlet${i}.bsky.social/post/abc${i}`;
     expect(out).toBe(
-      'Top 10 des publications de presse les plus relayées sur Bluesky le 20 mai 2026 :\n' +
+      'Top 10 des publications de presse parmi les plus relayées sur Bluesky le 20 mai 2026 :\n' +
         '\n' +
         [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(entry).join('\n\n') +
         '\n' +
@@ -97,7 +97,7 @@ describe('renderPost', () => {
   it('renders only the header + entries when both opts are empty', () => {
     const out = renderPost(SAMPLE.slice(0, 1), '2026-05-20');
     expect(out).toBe(
-      'Top 10 des publications de presse les plus relayées sur Bluesky le 20 mai 2026 :\n' +
+      'Top 10 des publications de presse parmi les plus relayées sur Bluesky le 20 mai 2026 :\n' +
         '\n' +
         ' 1. Outlet1\n' +
         '    Headline 1\n' +
@@ -192,13 +192,13 @@ describe('renderPost', () => {
           FR_NEWSLETTER +
           '\n\nRetrouvez la revue de presse complète : ',
       );
-      expect(out.startsWith('Top 10 des publications de presse les plus relayées sur Bluesky le 20 mai 2026 :')).toBe(true);
+      expect(out.startsWith('Top 10 des publications de presse parmi les plus relayées sur Bluesky le 20 mai 2026 :')).toBe(true);
     });
 
     it('gives Coop-médias its own heading and its own newsletter', () => {
       const out = renderPost(SAMPLE, '2026-05-20', { ...OPTS, list: 'coop-medias', newsletterUrl: COOP_NEWSLETTER });
       expect(
-        out.startsWith('Top 10 des publications des médias de Coop-médias les plus relayées sur Bluesky le 20 mai 2026 :'),
+        out.startsWith('Top 10 des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le 20 mai 2026 :'),
       ).toBe(true);
       expect(out).toContain(
         "Pour recevoir ce top 10 chaque matin, inscrivez-vous à la lettre d'information dédiée à Coop-médias (coop-medias.org) : " +

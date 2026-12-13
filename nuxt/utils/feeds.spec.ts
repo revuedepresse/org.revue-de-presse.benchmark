@@ -25,7 +25,7 @@ describe('FEED_SOURCES', () => {
     expect(fr.list).toBe('fr');
     expect(fr.title).toBe('Revue de presse');
     expect(fr.description).toBe(
-      'Retrouver chaque jour les 10 publications médias ayant été les plus relayés la veille.',
+      'Retrouver chaque jour 10 publications médias ayant été parmi les plus relayées la veille.',
     );
   });
 

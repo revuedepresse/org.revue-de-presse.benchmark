@@ -36,9 +36,9 @@ const formatDateFr = (isoDate: string): string => {
 };
 
 const HEADINGS: Record<PublisherList, (dateFr: string) => string> = {
-  fr: (dateFr) => `Top 10 des publications de presse les plus relayées sur Bluesky le ${dateFr} :`,
+  fr: (dateFr) => `Top 10 des publications de presse parmi les plus relayées sur Bluesky le ${dateFr} :`,
   'coop-medias': (dateFr) =>
-    `Top 10 des publications des médias de Coop-médias les plus relayées sur Bluesky le ${dateFr} :`,
+    `Top 10 des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le ${dateFr} :`,
 };
 
 const NEWSLETTERS: Record<PublisherList, string> = {

@@ -27,21 +27,21 @@ export const FEED_SOURCES: FeedSource[] = [
     list: 'fr',
     title: 'Revue de presse',
     description:
-      'Retrouver chaque jour les 10 publications médias ayant été les plus relayés la veille.',
+      'Retrouver chaque jour 10 publications médias ayant été parmi les plus relayées la veille.',
   },
   {
     path: '/feed-coop-medias.xml',
     list: 'coop-medias',
     title: 'Revue de presse — Coop-médias',
     description:
-      'Retrouver chaque jour les 10 publications de Coop-médias ayant été les plus relayées la veille.',
+      'Retrouver chaque jour 10 publications de Coop-médias ayant été parmi les plus relayées la veille.',
   },
   {
     path: '/feed-fr-coop-medias.xml',
     list: 'fr-coop-medias',
     title: 'Revue de presse — Médias français + Coop-médias',
     description:
-      'Retrouver chaque jour les 10 publications des médias français et de Coop-médias ayant été les plus relayées la veille, chacune comptée une fois.',
+      'Retrouver chaque jour 10 publications des médias français et de Coop-médias ayant été parmi les plus relayées la veille, chacune comptée une fois.',
   },
 ];
 

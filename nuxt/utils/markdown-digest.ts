@@ -140,7 +140,7 @@ export const renderMarkdownDigest = (opts: {
 
   const intro =
     posts.length > 0
-      ? `Les ${posts.length} publications de ${label} les plus relayées sur Bluesky le ${human}, classées par ${rankingLabel(variant).toLowerCase()}.`
+      ? `${posts.length} publications de ${label} parmi les plus relayées sur Bluesky le ${human}, classées par ${rankingLabel(variant).toLowerCase()}.`
       : `Aucune publication de ${label} n'a été relevée sur Bluesky le ${human}.`;
 
   const body = posts
