@@ -1,0 +1,68 @@
+import { cleanText } from './clean-text';
+
+const MAX = 150;
+const MIN = 40;
+
+const NOISE = /<https?:\/\/[^>]*>|\[[^\]]*\]\([^)]*\)|https?:\/\/\S+|\b[\w-]+\.[a-z]{2,}\/\S*/g;
+const HANDLE = /(?<!\w)@[\w.-]+/g;
+const INVISIBLE = /[‎‏‪-‮⁦-⁩]/g;
+const APPENDED =
+  /(?:\s*(?:⤵|👉|➡|➦|↪|⬇|▶|🔗)).*$|\s*\bPar\s+\S.*$|\s*\b(?:Lire|À lire|A lire|Suivre|En direct|Notre direct|Notre live|Thread|Abonnés)\b.*$/su;
+const LEADING = /^[^\w«"“]+/u;
+const END = /(?<![A-ZÀ-Þ])\.(?=\s|$)|\n/u;
+
+const balanced = (s: string): boolean =>
+  s.split('«').length === s.split('»').length &&
+  s.split('“').length === s.split('”').length &&
+  s.split('(').length === s.split(')').length &&
+  (s.match(/"/g)?.length ?? 0) % 2 === 0;
+
+const SLURS = [
+  'bougnoule', 'bicot', 'negre', 'negresse', 'negro', 'youpin', 'raton',
+  'pede', 'pedale', 'fiotte', 'gouine', 'pute', 'salope',
+];
+
+const fold = (s: string): string =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+const INNOCENT = /\bratons? laveurs?\b|\brio negro\b|\bpedales? (?:sur|a la place)\b/g;
+
+const MASKED = /\p{L}\*+\p{L}/u;
+
+export const isRefused = (text: string): boolean => {
+  if (MASKED.test(text)) return true;
+  const folded = fold(text).replace(INNOCENT, ' ');
+  return SLURS.some((slur) => new RegExp(`(?<![\\p{L}-])${fold(slur)}s?(?![\\p{L}-])`, 'u').test(folded));
+};
+
+type HasText = { body: string };
+
+const firstSentenceOf = (line: string): string => {
+  let t = line.replace(/\s+/g, ' ').trim();
+  t = t.replace(APPENDED, '').replace(LEADING, '');
+  const end = END.exec(t);
+  if (end) t = t.slice(0, end.index + (t[end.index] === '.' ? 1 : 0));
+  return t.replace(/[\s,;:·—–(\[]+$/u, '').trim();
+};
+
+export const leadSentence = (text: string): string => {
+  const stripped = cleanText(text).replace(INVISIBLE, ' ').replace(NOISE, ' ').replace(HANDLE, ' ');
+  const lines = stripped.split('\n').map((line) => line.trim()).filter(Boolean);
+  for (const line of lines.slice(0, 3)) {
+    const sentence = firstSentenceOf(line);
+    if (sentence.length >= MIN) return sentence;
+  }
+  return lines.length > 0 ? firstSentenceOf(lines[0] ?? '') : '';
+};
+
+export const excerptFor = (posts: HasText[]): string | undefined => {
+  for (const post of posts) {
+    if (!post?.body) continue;
+    const sentence = leadSentence(post.body);
+    if (sentence.length < MIN || sentence.length > MAX) continue;
+    if (!balanced(sentence)) continue;
+    if (isRefused(sentence)) continue;
+    return sentence;
+  }
+  return undefined;
+};

@@ -1,0 +1,190 @@
+import { describe, expect, it } from 'vitest';
+import { excerptFor, isRefused, leadSentence } from './day-excerpt';
+
+const post = (body: string) => ({ body });
+
+describe('lines', () => {
+  it('never glues a headline to the body below it', () => {
+    // A headline rarely carries a full stop, so collapsing the post into one
+    // string ran it into the paragraph beneath and produced a description
+    // made of three unrelated fragments.
+    const post =
+      '80 ans du 8 mai 1945\nNicolas Patin, historien spécialiste du nazisme, revient sur cette date';
+    expect(leadSentence(post)).toBe(
+      'Nicolas Patin, historien spécialiste du nazisme, revient sur cette date',
+    );
+  });
+
+  it('steps over a kicker too short to stand alone', () => {
+    const post =
+      'EN DIRECT\nDes manifestants envahissent le ministère de l’Economie : «Et Bercy, il est à qui ?»';
+    expect(leadSentence(post)).toBe(
+      'Des manifestants envahissent le ministère de l’Economie : «Et Bercy, il est à qui ?»',
+    );
+  });
+
+  it('looks no further than the third line', () => {
+    // Deeper in a post sit the house lines — "Une vidéo à retrouver en
+    // intégralité sur…" — which read as the site's own voice, not the day's.
+    const post = ['🔴', 'INFO', 'Court', 'Une vidéo à retrouver en intégralité sur notre site'].join('\n');
+    expect(excerptFor([{ body: post }])).toBeUndefined();
+  });
+
+  it('still reads a single-line post as before', () => {
+    expect(leadSentence('TotalEnergies condamnée pour pratiques commerciales trompeuses. Le reste suit.')).toBe(
+      'TotalEnergies condamnée pour pratiques commerciales trompeuses.',
+    );
+  });
+});
+
+describe('the shape the app passes', () => {
+  it('reads a post as useHighlights maps it, not a hand-built object', () => {
+    // useHighlights' mapStatus puts the sentence in `body`. A previous version
+    // read `text`, which no mapped post carries, so every day fell back.
+    const mapped = {
+      id: 'at://did:plc:x/y',
+      authorName: 'Humanite',
+      authorHandle: 'humanite.fr',
+      body: 'Mort de Nahel : le parquet requiert un procès pour meurtre contre le policier.',
+      publishedAt: new Date('2025-03-04T18:00:00Z'),
+      metrics: { replies: 0, reposts: 120, likes: 300 },
+    };
+    expect(excerptFor([mapped])).toBe(
+      'Mort de Nahel : le parquet requiert un procès pour meurtre contre le policier.',
+    );
+  });
+});
+
+describe('excerptFor', () => {
+  it('quotes the first whole sentence of the leading post', () => {
+    expect(
+      excerptFor([post('Brigitte Bardot, trente ans de sympathie pour l’extrême droite. Un portrait.')]),
+    ).toBe('Brigitte Bardot, trente ans de sympathie pour l’extrême droite.');
+  });
+
+  it('never cuts a sentence to make it fit', () => {
+    const long = `${'Mot '.repeat(60)}fin.`;
+    expect(excerptFor([post(long)])).toBeUndefined();
+  });
+
+  it('walks on to the next post when the first will not fit', () => {
+    const long = `${'Mot '.repeat(60)}fin.`;
+    expect(
+      excerptFor([post(long), post('TotalEnergies condamnée pour pratiques commerciales trompeuses.')]),
+    ).toBe('TotalEnergies condamnée pour pratiques commerciales trompeuses.');
+  });
+
+  it('looks no further than the posts it is given', () => {
+    const long = `${'Mot '.repeat(60)}fin.`;
+    expect(excerptFor([post(long), post(long), post(long)])).toBeUndefined();
+  });
+
+  it('drops the link and the call to action a newsroom appends', () => {
+    expect(
+      excerptFor([post('Le gouvernement rattrapé par ses mensonges ➡ <https://example.org/a>')]),
+    ).toBe('Le gouvernement rattrapé par ses mensonges');
+  });
+
+  it('drops a trailing byline, which is not part of the sentence', () => {
+    expect(
+      excerptFor([post('Incendies : le gouvernement rattrapé par ses mensonges Par Élina Barbereau et')]),
+    ).toBe('Incendies : le gouvernement rattrapé par ses mensonges');
+  });
+
+  it('refuses an excerpt whose quotation marks do not close', () => {
+    expect(excerptFor([post('« Une citation ouverte qui ne se referme jamais ici.')])).toBeUndefined();
+  });
+
+  it('refuses something too short to say anything', () => {
+    expect(excerptFor([post('Oui.')])).toBeUndefined();
+  });
+
+  it('returns nothing rather than something, when it has nothing', () => {
+    expect(excerptFor([])).toBeUndefined();
+    expect(excerptFor([post('   ')])).toBeUndefined();
+  });
+});
+
+// A newsroom reporting racist abuse quotes it. Quoting that quotation into a
+// <meta> tag strips away everything that made it reporting, and leaves the
+// slur alone in a search result under this site's name. The excerpt is a
+// convenience; refusing one costs nothing, because the next post will do.
+describe('isRefused', () => {
+  it('refuses a slur, whatever its case or accents', () => {
+    expect(isRefused('« Sales bougnoules » : deux élèves endurent des semaines de racisme')).toBe(true);
+    expect(isRefused('SALE BOUGNOULE lu sur un mur')).toBe(true);
+  });
+
+  it('refuses a slur a newsroom has masked, which is still a slur in a snippet', () => {
+    expect(isRefused('"Pauvre n*g** mort pour la juiv*r*e" : bienvenue dans le groupe')).toBe(true);
+  });
+
+  it('refuses it inside a word boundary only, not as a fragment of another word', () => {
+    expect(isRefused('Le négationnisme progresse')).toBe(false);
+    expect(isRefused('La péniche a accosté')).toBe(false);
+  });
+
+  it('does not list a term the archive never uses as a slur', () => {
+    // Each of these occurs in the archive, and never once as an insult.
+    for (const text of [
+      'Le CNRS veut créer un élevage de macaques pour la recherche biomédicale',
+      'Faire reconnaître le génocide des Sintis, Gitans, Manouches et Voyageurs',
+      'Des melons du Haut-Poitou IGP sont rappelés partout en France',
+      'La fortune du plus riche négrier de France, Antoine Crozat',
+      'De la fête de la Morue à Bègles au Festival Littérature en jardin',
+      'Médaille de bronze pour les basketteuses françaises',
+      'Le documentaire s’attarde sur la dimension impérialiste du chantier',
+    ]) {
+      expect(isRefused(text), text).toBe(false);
+    }
+  });
+
+  it('does not refuse the innocent phrases the archive attests', () => {
+    for (const text of [
+      'Le Parlement italien interdit l’élevage de renards, visons et ratons laveurs',
+      'La protection animale dans les eaux du Rio Negro, au Brésil',
+      'Un centre commercial installe des pédales à la place des boutons de ses ascenseurs',
+      'Depuis dix ans, Juanadil pédale sur son vieux biclou pour offrir du pain',
+    ]) {
+      expect(isRefused(text), text).toBe(false);
+    }
+  });
+
+  it('still refuses those same words used as slurs', () => {
+    expect(isRefused('« Vive le cochon qui éloigne le raton » : les propos du groupe')).toBe(true);
+    expect(isRefused('« Séropositif », « voix de vieille pédale » : Europe 1 a fiché ses auditeurs')).toBe(true);
+    expect(isRefused('"Français de merde", "négros", "sale arabe" : le bus pris à partie')).toBe(true);
+  });
+
+  it('reads a trailing asterisk as a footnote, not as a mask', () => {
+    // Anonymised names and footnote markers. Refusing these would refuse the
+    // very reporting that protects someone's identity.
+    expect(isRefused('Farid* sera bientôt le seul livreur salarié de Deliveroo')).toBe(false);
+    expect(isRefused('Plusieurs députés de Bretagne* ont signé une proposition de loi')).toBe(false);
+  });
+
+  it('reads an asterisk inside a word as a mask, whatever it hides', () => {
+    expect(isRefused('« Je t’enc*le », « Fils de p*te » : la préfecture saisit l’IGPN')).toBe(true);
+    expect(isRefused('RETAILLEAU C’EST LE SAL*UD À L’ÉTAT PUR')).toBe(true);
+  });
+
+  it('lets ordinary reporting through, including hard news', () => {
+    for (const text of [
+      'Mort de Nahel : le parquet de Nanterre requiert un procès pour meurtre',
+      'Canicule : 109 morts à Paris en 24 heures, annonce le Samu',
+      'TotalEnergies condamnée pour pratiques commerciales trompeuses',
+      'Une jeune femme a dénoncé avoir été violée par des fonctionnaires de police',
+      'Le racisme en roue libre de la chaîne d’extrême droite',
+    ]) {
+      expect(isRefused(text), text).toBe(false);
+    }
+  });
+
+  it('is what excerptFor consults before offering anything', () => {
+    const refused = '« Sales bougnoules » : deux élèves endurent des semaines de racisme au lycée';
+    expect(excerptFor([post(refused)])).toBeUndefined();
+    expect(excerptFor([post(refused), post('Le Pentagone veut imposer son autorisation aux journalistes.')])).toBe(
+      'Le Pentagone veut imposer son autorisation aux journalistes.',
+    );
+  });
+});

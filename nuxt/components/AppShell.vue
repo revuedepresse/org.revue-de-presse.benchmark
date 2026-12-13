@@ -16,6 +16,7 @@ import {
 } from '~/utils/rankings';
 
 import type { ViewKey } from '~/types/page-meta';
+import { excerptFor } from '~/utils/day-excerpt';
 
 const props = defineProps<{
   initialView?: ViewKey;
@@ -78,6 +79,22 @@ const yearRange = computed(() => ({
 
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
 const { posts, loading } = useHighlights(pickedDate, selectedListId, ranking);
+
+const excerpt = computed(() =>
+  (props.initialView ?? 'main') === 'main' ? excerptFor(posts.value) : undefined,
+);
+
+useHead(() => {
+  const description = excerpt.value;
+  if (!description) return {};
+  return {
+    meta: [
+      { name: 'description', content: description },
+      { property: 'og:description', content: description },
+      { name: 'twitter:description', content: description },
+    ],
+  };
+});
 
 // Sync pickedDate when the dynamic-route page reuses this component and
 // only swaps the initialDate prop (e.g. /2025-05-08 → /2025-05-09).
