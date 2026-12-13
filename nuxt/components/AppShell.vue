@@ -16,7 +16,7 @@ import {
 } from '~/utils/rankings';
 
 import type { ViewKey } from '~/types/page-meta';
-import { digestOf, headlineOf, leadsFor } from '~/utils/day-excerpt';
+import { dayLeads, headlineOf } from '~/utils/day-excerpt';
 import { titleWithHeadline } from '~/utils/page-meta-text';
 
 const props = defineProps<{
@@ -86,14 +86,16 @@ const { posts, loading } = useHighlights(pickedDate, selectedListId, ranking);
 // was about, the description says what else it held, without saying the
 // title's sentence over again.
 const leads = computed(() =>
-  (props.initialView ?? 'main') === 'main' ? leadsFor(posts.value, 4) : [],
+  (props.initialView ?? 'main') === 'main'
+    ? dayLeads(posts.value)
+    : { title: undefined, digest: [] },
 );
 
 // Only a dated page. The home page's title names the site, and a title that
 // changed every morning would leave it with no stable name at all.
 const headlineTitle = computed(() => {
   const dated = props.initialDate;
-  const sentence = leads.value[0];
+  const sentence = leads.value.title;
   if (!dated || sentence === undefined) return undefined;
   return titleWithHeadline(
     { day: ymd(dated), list: selectedListId.value, ranking: selectedRankingId.value },
@@ -102,7 +104,7 @@ const headlineTitle = computed(() => {
 });
 
 useHead(() => {
-  const description = digestOf(leads.value);
+  const description = leads.value.digest.length > 0 ? leads.value.digest.join(' · ') : undefined;
   const title = headlineTitle.value;
   const head: Record<string, unknown> = {};
   if (title) {
