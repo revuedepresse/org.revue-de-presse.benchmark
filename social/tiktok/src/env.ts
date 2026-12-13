@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+import {
+  CREDENTIAL_KEYS,
+  TIKTOK_APPS,
+  variableNameFor,
+  withSelectedApp,
+} from './tiktok/appSelection.ts';
+
 // Credentials the publish step needs and the render step never touches. A
 // dry run stops before the publish step, so requiring them there made the
 // one mode that needs no TikTok account the hardest to run: re-rendering a
@@ -47,6 +54,10 @@ const EnvSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'DATE_OVERRIDE must be YYYY-MM-DD')
     .optional()
     .or(z.literal('').transform(() => undefined)),
+  // Which registered application this run acts as. The sandbox is a
+  // separate app with its own credentials, so selecting it selects the
+  // whole set -- see tiktok/appSelection.ts.
+  TIKTOK_APP:                 z.enum(TIKTOK_APPS).default('production'),
   LOG_LEVEL:                  z.string().default('info'),
   TZ:                          z.string().default('Europe/Paris'),
   // Optional output-name suffix for parallel test variants. When set, the
@@ -80,10 +91,22 @@ const EnvSchema = z.object({
 export type Env = z.infer<typeof EnvSchema>;
 
 export function loadEnv(): Env {
-  const parsed = EnvSchema.safeParse(process.env);
+  const source = withSelectedApp(process.env);
+  const parsed = EnvSchema.safeParse(source);
   if (!parsed.success) {
+    // Reported under the name the reader has to go and set. Saying
+    // "TIKTOK_CLIENT_KEY required" to somebody running the sandbox sends
+    // them to a variable that is already filled, and the one that is
+    // missing is never named.
     const issues = parsed.error.issues
-      .map((i) => `  - ${i.path.join('.') || '(root)'}: ${i.message}`)
+      .map((i) => {
+        const key = String(i.path[0] ?? '');
+        const named = (CREDENTIAL_KEYS as readonly string[]).includes(key)
+          ? variableNameFor(key as (typeof CREDENTIAL_KEYS)[number], source.TIKTOK_APP as never)
+          : i.path.join('.') || '(root)';
+
+        return `  - ${named}: ${i.message.replace(key, named)}`;
+      })
       .join('\n');
     throw new Error(`Invalid environment:\n${issues}`);
   }

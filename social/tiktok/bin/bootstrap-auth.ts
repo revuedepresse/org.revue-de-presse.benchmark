@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { TokenResponseSchema, type TokenResponse } from '../src/tiktok/types.ts';
 import { rewriteEnvLine } from '../src/tiktok/rewriteEnvLine.ts';
+import { TIKTOK_APPS, variableNameFor, withSelectedApp } from '../src/tiktok/appSelection.ts';
 
 const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
 const ENV_PATH = resolve(HERE, '.env.local');
@@ -28,6 +29,11 @@ const REDIRECT_URI = 'https://api.revue-de-presse.org/api/tiktok/oauth/callback'
 const SCOPES = process.env.TIKTOK_SCOPES ?? 'user.info.basic,video.upload';
 
 const EnvSchema = z.object({
+  // The sandbox is a separate application with its own credentials, so a
+  // bootstrap run authorises one app or the other -- never both. The token
+  // it writes is stored beside the credentials that minted it, because a
+  // refresh token does not work under any other app.
+  TIKTOK_APP:           z.enum(TIKTOK_APPS).default('production'),
   TIKTOK_CLIENT_KEY:    z.string().min(1),
   TIKTOK_CLIENT_SECRET: z.string().min(1),
   API_BASE_URL:         z
@@ -134,7 +140,7 @@ async function exchangeViaApi(
 
 async function main(): Promise<void> {
   dotenvConfig({ path: ENV_PATH });
-  const env = EnvSchema.parse(process.env);
+  const env = EnvSchema.parse(withSelectedApp(process.env));
 
   const state = b64url(randomBytes(16));
   const codeVerifier = b64url(randomBytes(32));
@@ -150,6 +156,7 @@ async function main(): Promise<void> {
   authUrl.searchParams.set('code_challenge_method', 'S256');
 
   process.stdout.write(
+    `\nAuthorizing the ${env.TIKTOK_APP} application (client key ${env.TIKTOK_CLIENT_KEY}).\n` +
     `\nOpening the TikTok authorization page in your browser.\n` +
     `Sign in as @revue_2_presse and approve the scopes.\n\n` +
     `After approval, TikTok will redirect you to:\n` +
@@ -180,9 +187,10 @@ async function main(): Promise<void> {
     redirect_uri:  REDIRECT_URI,
   });
 
-  await rewriteEnvLine(ENV_PATH, 'TIKTOK_REFRESH_TOKEN', token.refresh_token);
+  const refreshTokenName = variableNameFor('TIKTOK_REFRESH_TOKEN', env.TIKTOK_APP);
+  await rewriteEnvLine(ENV_PATH, refreshTokenName, token.refresh_token);
 
-  process.stdout.write(`\nrefresh_token persisted to ${ENV_PATH}\n`);
+  process.stdout.write(`\n${refreshTokenName} persisted to ${ENV_PATH}\n`);
   process.stdout.write(`\nTo enable the GitHub Action, run (replace <owner/repo> as appropriate):\n`);
   process.stdout.write(`  gh secret set TIKTOK_CLIENT_KEY         -R <owner/repo> -b '${env.TIKTOK_CLIENT_KEY}'\n`);
   process.stdout.write(`  gh secret set TIKTOK_CLIENT_SECRET      -R <owner/repo> -b '${env.TIKTOK_CLIENT_SECRET}'\n`);

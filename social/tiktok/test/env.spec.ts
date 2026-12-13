@@ -112,3 +112,43 @@ describe('loadEnv', () => {
     expect(loadEnv().API_BASE_URL).toBe('https://api.revue-de-presse.org');
   });
 });
+
+describe('loadEnv with an application selected', () => {
+  // A sandbox run that reported "TIKTOK_CLIENT_KEY required" would send the
+  // reader to a variable that is already filled, and never name the one
+  // that is missing.
+  it('names the missing variable under the suffix the reader must set', () => {
+    const previous = { ...process.env };
+    process.env.TIKTOK_APP = 'sandbox';
+    process.env.DRY_RUN = 'false';
+    process.env.API_CLIENT_SECRET = 'api-secret';
+    delete process.env.TIKTOK_CLIENT_KEY_SANDBOX;
+    delete process.env.TIKTOK_CLIENT_SECRET_SANDBOX;
+    delete process.env.TIKTOK_REFRESH_TOKEN_SANDBOX;
+
+    try {
+      expect(() => loadEnv()).toThrow(/TIKTOK_CLIENT_KEY_SANDBOX/);
+    } finally {
+      process.env = previous;
+    }
+  });
+
+  it('publishes through the sandbox credentials when the sandbox is selected', () => {
+    const previous = { ...process.env };
+    process.env.TIKTOK_APP = 'sandbox';
+    process.env.DRY_RUN = 'false';
+    process.env.API_CLIENT_SECRET = 'api-secret';
+    process.env.TIKTOK_CLIENT_KEY = 'prod-key';
+    process.env.TIKTOK_CLIENT_KEY_SANDBOX = 'sbaw-key';
+    process.env.TIKTOK_CLIENT_SECRET_SANDBOX = 'sbaw-secret';
+    process.env.TIKTOK_REFRESH_TOKEN_SANDBOX = 'sbaw-token';
+
+    try {
+      const env = loadEnv();
+      expect(env.TIKTOK_APP).toBe('sandbox');
+      expect(env.TIKTOK_CLIENT_KEY).toBe('sbaw-key');
+    } finally {
+      process.env = previous;
+    }
+  });
+});
