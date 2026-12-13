@@ -16,7 +16,7 @@ import {
 } from '~/utils/rankings';
 
 import type { ViewKey } from '~/types/page-meta';
-import { headlineOf, leadsFor } from '~/utils/day-excerpt';
+import { digestOf, headlineOf, leadsFor } from '~/utils/day-excerpt';
 import { titleWithHeadline } from '~/utils/page-meta-text';
 
 const props = defineProps<{
@@ -82,10 +82,11 @@ const pickedDate = ref<Date>(props.initialDate ?? yesterday());
 const { posts, loading } = useHighlights(pickedDate, selectedListId, ranking);
 
 // The day's leading publications, in their own words. The first feeds the
-// title, all three feed the description: the title says what the day was
-// about, the description says what else it held.
+// title, the ones after it feed the description: the title says what the day
+// was about, the description says what else it held, without saying the
+// title's sentence over again.
 const leads = computed(() =>
-  (props.initialView ?? 'main') === 'main' ? leadsFor(posts.value) : [],
+  (props.initialView ?? 'main') === 'main' ? leadsFor(posts.value, 4) : [],
 );
 
 // Only a dated page. The home page's title names the site, and a title that
@@ -101,7 +102,7 @@ const headlineTitle = computed(() => {
 });
 
 useHead(() => {
-  const description = leads.value.length > 0 ? leads.value.join(' · ') : undefined;
+  const description = digestOf(leads.value);
   const title = headlineTitle.value;
   const head: Record<string, unknown> = {};
   if (title) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { digestFor, excerptFor, headlineOf, isRefused, leadSentence, leadsFor } from './day-excerpt';
+import { digestFor, digestOf, excerptFor, headlineOf, isRefused, leadSentence, leadsFor } from './day-excerpt';
 
 const post = (body: string) => ({ body });
 
@@ -251,21 +251,38 @@ describe('leadsFor', () => {
 
 describe('digestFor', () => {
   const usable = (n: string) => ({ body: `${n} a fait quelque chose de notable ce jeudi matin` });
+  const said = (n: string) => `${n} a fait quelque chose de notable ce jeudi matin`;
 
-  it('joins the leads with a middot, so they read as separate headlines', () => {
-    const digest = digestFor([usable('Un'), usable('Deux')]);
-    expect(digest).toBe(
-      'Un a fait quelque chose de notable ce jeudi matin · Deux a fait quelque chose de notable ce jeudi matin',
-    );
+  it('starts past the lead the title carries', () => {
+    const digest = digestFor([usable('Un'), usable('Deux'), usable('Trois')]);
+    expect(digest).toBe(`${said('Deux')} · ${said('Trois')}`);
+    expect(digest).not.toContain(said('Un'));
+  });
+
+  it('carries three publications of its own', () => {
+    const five = ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq'].map(usable);
+    expect(digestFor(five)?.split(' · ')).toEqual([said('Deux'), said('Trois'), said('Quatre')]);
+  });
+
+  it('falls back to the title’s own sentence when a day is quotable once', () => {
+    expect(digestFor([usable('Un'), { body: 'Trop court' }])).toBe(said('Un'));
   });
 
   it('says nothing at all rather than nothing useful', () => {
     expect(digestFor([{ body: 'Trop court' }])).toBeUndefined();
   });
+});
 
-  it('opens on the sentence the title carries', () => {
-    const posts = [usable('Un'), usable('Deux')];
-    const first = leadsFor(posts)[0] ?? '';
-    expect(digestFor(posts)?.startsWith(first)).toBe(true);
+describe('digestOf', () => {
+  it('drops the first lead when there is another to take its place', () => {
+    expect(digestOf(['un', 'deux', 'trois'])).toBe('deux · trois');
+  });
+
+  it('keeps a lone lead rather than leaving a page undescribed', () => {
+    expect(digestOf(['un'])).toBe('un');
+  });
+
+  it('has nothing to say about nothing', () => {
+    expect(digestOf([])).toBeUndefined();
   });
 });
