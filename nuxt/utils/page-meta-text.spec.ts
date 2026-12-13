@@ -106,23 +106,23 @@ describe('staticPageMeta', () => {
 });
 
 describe('titleWithTopic', () => {
-  it('leads with the subject and keeps the date', () => {
+  it('leads with the subject and keeps the whole title behind it', () => {
     expect(titleWithTopic(day({ day: '2026-12-11' }), 'Affaire Deranque')).toBe(
-      'Affaire Deranque — Revue de presse du 11 décembre 2026',
+      'Affaire Deranque — Revue de presse du vendredi 11 décembre 2026',
     );
   });
 
-  it('never returns a title a search result would cut off', () => {
-    expect(titleWithTopic(day({ day: '2026-12-11' }), 'Affaire Deranque')!.length).toBeLessThanOrEqual(60);
-    // Too long to fit: the page keeps the title it already had.
-    expect(
-      titleWithTopic(day({ day: '2026-12-11' }), 'Une commission d’enquête parlementaire sur les retraites'),
-    ).toBeUndefined();
+  it('takes nothing away to make room', () => {
+    // A search result that runs out of width drops the tail, and the tail is
+    // what every other day's title repeats. The subject comes first, so it
+    // survives being cut off; the date it would have replaced does not have
+    // to go.
+    const variant = day({ day: '2026-12-11' });
+    expect(titleWithTopic(variant, 'Affaire Deranque').endsWith(titleFor(variant))).toBe(true);
   });
 
-  it('gives up rather than crowd out a list already named in the title', () => {
+  it('keeps a list the title already names', () => {
     const withList = day({ day: '2026-12-11', list: 'coop-medias' });
-    const title = titleWithTopic(withList, 'Procès Sarkozy-Kadhafi');
-    expect(title === undefined || title.length <= 60).toBe(true);
+    expect(titleWithTopic(withList, 'Procès Sarkozy-Kadhafi')).toContain('Coop-médias');
   });
 });

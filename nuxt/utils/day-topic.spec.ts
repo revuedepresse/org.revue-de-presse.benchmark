@@ -68,3 +68,13 @@ describe('a subject naming another date', () => {
     expect(topicOf('L’Humanité du 26 mai : à Gaza, un génocide méthodique')).toBeUndefined();
   });
 });
+
+describe('a whole-headline subject', () => {
+  it('is kept: it is what the day was about, and length is not the test', () => {
+    // The sources bound this on their own — what precedes a colon, or four
+    // capitalised words — so no separate limit is needed.
+    expect(topicOf('Vincent Bolloré giflé à son arrivée au tribunal de Paris : «Vous»')).toBe(
+      'Vincent Bolloré giflé à son arrivée au tribunal de Paris',
+    );
+  });
+});
