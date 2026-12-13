@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { descriptionFor, staticPageMeta, titleFor } from './page-meta-text';
+import { descriptionFor, staticPageMeta, titleFor, titleWithTopic } from './page-meta-text';
 import type { DayVariant } from './addresses';
 
 const day = (over: Partial<DayVariant> = {}): DayVariant => ({
@@ -102,5 +102,27 @@ describe('staticPageMeta', () => {
 
   it('leaves the dated view alone, which has a day to name', () => {
     expect(staticPageMeta('main')).toBeUndefined();
+  });
+});
+
+describe('titleWithTopic', () => {
+  it('leads with the subject and keeps the date', () => {
+    expect(titleWithTopic(day({ day: '2026-12-11' }), 'Affaire Deranque')).toBe(
+      'Affaire Deranque — Revue de presse du 11 décembre 2026',
+    );
+  });
+
+  it('never returns a title a search result would cut off', () => {
+    expect(titleWithTopic(day({ day: '2026-12-11' }), 'Affaire Deranque')!.length).toBeLessThanOrEqual(60);
+    // Too long to fit: the page keeps the title it already had.
+    expect(
+      titleWithTopic(day({ day: '2026-12-11' }), 'Une commission d’enquête parlementaire sur les retraites'),
+    ).toBeUndefined();
+  });
+
+  it('gives up rather than crowd out a list already named in the title', () => {
+    const withList = day({ day: '2026-12-11', list: 'coop-medias' });
+    const title = titleWithTopic(withList, 'Procès Sarkozy-Kadhafi');
+    expect(title === undefined || title.length <= 60).toBe(true);
   });
 });
