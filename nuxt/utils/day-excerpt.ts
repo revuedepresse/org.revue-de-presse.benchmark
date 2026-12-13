@@ -73,6 +73,45 @@ export const excerptFor = (posts: HasText[]): string | undefined => {
   return undefined;
 };
 
+// How many publications a page speaks for in its description. The title
+// already carries the first headline; a description that stopped there would
+// spend a second line of a search result repeating the first.
+const DIGEST = 3;
+
+// The day's leading publications in their own words, most relayed first, each
+// sentence kept whole. A post that repeats a sentence already taken is passed
+// over: two outlets covering one story should not fill the day's digest.
+export const leadsFor = (posts: HasText[], count: number = DIGEST): string[] => {
+  const leads: string[] = [];
+  for (const post of posts) {
+    const sentence = usableLead(post?.body);
+    if (sentence === undefined || leads.includes(sentence)) continue;
+    leads.push(sentence);
+    if (leads.length === count) break;
+  }
+  return leads;
+};
+
+// Those leads as one description, past the one the title already carries.
+// A search result shows about 160 characters of a description and the first
+// lead fills some 100 of them, so opening on it again would spend most of
+// what a reader sees repeating the title above it.
+//
+// When a day offers nothing but the title's own sentence, that sentence is
+// better than no description at all: four days in nine years are quotable
+// exactly once.
+//
+// The separator is a middot rather than a full stop: these are separate
+// headlines, not a paragraph, and a stop would read as though the next one
+// continued the last.
+export const digestOf = (leads: string[]): string | undefined => {
+  const rest = leads.length > 1 ? leads.slice(1) : leads;
+  return rest.length > 0 ? rest.join(' · ') : undefined;
+};
+
+export const digestFor = (posts: HasText[]): string | undefined =>
+  digestOf(leadsFor(posts, DIGEST + 1));
+
 // How much of a lead a title carries before it hands over to the date. The
 // sentence itself is already bounded; this only keeps the date in view.
 const HEADLINE = 110;
