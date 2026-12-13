@@ -21,7 +21,7 @@ export type FeedSource = {
 
 export const FEED_ORIGIN = 'https://revue-de-presse.org';
 
-export const FEED_SOURCES: FeedSource[] = [
+export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
   {
     path: '/feed.xml',
     list: 'fr',

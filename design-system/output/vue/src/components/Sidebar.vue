@@ -27,12 +27,12 @@
     </template>
 
     <BannerAbout
-      :onLegalNoticeClick="(event) => onLegalNoticeClick()"
-      :onTermsOfServiceClick="(event) => onTermsOfServiceClick()"
-      :onContactClick="(event) => onContactClick()"
-      :onSupportClick="(event) => onSupportClick()"
-      :onSourcesClick="(event) => onSourcesClick()"
-      :onNewsletterClick="(event) => onNewsletterClick()"
+      :onLegalNoticeClick="(event) => onLegalNoticeClick?.()"
+      :onTermsOfServiceClick="(event) => onTermsOfServiceClick?.()"
+      :onContactClick="(event) => onContactClick?.()"
+      :onSupportClick="(event) => onSupportClick?.()"
+      :onSourcesClick="(event) => onSourcesClick?.()"
+      :onNewsletterClick="(event) => onNewsletterClick?.()"
       :showNewsletter="showNewsletter"
     ></BannerAbout
     >
@@ -64,12 +64,12 @@ type SidebarProps = {
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;
   onDateSelect?: (date: Date) => void;
-  onLegalNoticeClick?: () => void;
-  onTermsOfServiceClick?: () => void;
-  onContactClick?: () => void;
-  onSupportClick?: () => void;
-  onSourcesClick?: () => void;
-  onNewsletterClick?: () => void;
+  onLegalNoticeClick?: (event?: Event) => void;
+  onTermsOfServiceClick?: (event?: Event) => void;
+  onContactClick?: (event?: Event) => void;
+  onSupportClick?: (event?: Event) => void;
+  onSourcesClick?: (event?: Event) => void;
+  onNewsletterClick?: (event?: Event) => void;
   showNewsletter?: boolean;
   // The day the site considers current. The calendar gates which days can be
   // chosen, and judging that by the browser's clock is wrong: the server and

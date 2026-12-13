@@ -1,6 +1,7 @@
 import { useStore } from '@builder.io/mitosis';
 
-import { sourcesOf, type SourceRow } from '../utils/sources';
+import type { SourceRow } from '../utils/sources';
+import { sourcesOf } from '../utils/sources';
 
 type SourcesPageProps = {
   // Publisher list whose sources are shown; French media when absent.

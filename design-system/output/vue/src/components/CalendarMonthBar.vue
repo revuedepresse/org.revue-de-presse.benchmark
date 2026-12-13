@@ -69,20 +69,20 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+import type { ViewMode } from "../types";
 import { t } from "../utils/i18n";
 import { localizedMonthLong } from "../utils/intl";
 import Icon from "./Icon.vue";
 import type { Locale } from "../utils/i18n";
 
-type ViewMode = "day" | "month" | "year";
 type CalendarMonthBarProps = {
   viewMode?: ViewMode;
   focusedYear?: number;
   focusedMonth?: number;
   locale?: Locale;
-  onTitleClick?: () => void;
-  onPrev?: () => void;
-  onNext?: () => void;
+  onTitleClick?: (event?: Event) => void;
+  onPrev?: (event?: Event) => void;
+  onNext?: (event?: Event) => void;
   prevDisabled?: boolean;
   nextDisabled?: boolean;
 };

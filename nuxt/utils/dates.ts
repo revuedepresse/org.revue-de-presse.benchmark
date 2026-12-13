@@ -38,3 +38,14 @@ export const formatYmd = (date: Date): string => {
 
 export const yesterdayYmd = (timezone = serverTimezone): string =>
   formatYmd(yesterday(timezone));
+
+// The inverse of formatYmd: a local-midnight Date from a YYYY-MM-DD string.
+// Returns undefined when the string is not a date, so callers decide what an
+// unparseable day means rather than receiving an Invalid Date.
+export const dateFromYmd = (ymd: string): Date | undefined => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!match) return undefined;
+  const [, year, month, day] = match;
+  if (year === undefined || month === undefined || day === undefined) return undefined;
+  return new Date(Number(year), Number(month) - 1, Number(day));
+};

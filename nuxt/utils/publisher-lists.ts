@@ -10,7 +10,7 @@ export type PublisherList = {
   firstDay: [year: number, month: number, day: number];
 };
 
-export const PUBLISHER_LISTS: PublisherList[] = [
+export const PUBLISHER_LISTS: [PublisherList, ...PublisherList[]] = [
   { id: 'fr', label: 'Médias français', firstDay: [2025, 3, 4] },
   { id: 'coop-medias', label: 'Coop-médias', firstDay: [2025, 3, 4] },
   // Members of either list, each post counted once.
@@ -30,9 +30,7 @@ export function isPublisherListId(value: unknown): value is PublisherListId {
 }
 
 export function publisherListFromQuery(value: unknown): PublisherListId {
-  return typeof value === 'string' && PUBLISHER_LISTS.some((l) => l.id === value)
-    ? (value as PublisherListId)
-    : 'fr';
+  return isPublisherListId(value) ? value : PUBLISHER_LISTS[0].id;
 }
 
 export function firstDayOf(id: PublisherListId): Date {

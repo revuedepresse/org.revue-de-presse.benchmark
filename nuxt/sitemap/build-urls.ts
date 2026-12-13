@@ -33,11 +33,15 @@ export const LIST_QUERIES: string[] = [
 
 export const SITEMAP_MIN_DATE = '04 Mar 2025 00:00:00 GMT';
 
+// @nuxtjs/sitemap accepts priority only in tenths, so the type says tenths:
+// a stray 0.75 is a silently dropped attribute, not a rounding.
+export type SitemapPriority = 0 | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1;
+
 export type SitemapUrl = {
   loc: string;
   lastmod?: string;
   changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
-  priority?: number;
+  priority?: SitemapPriority;
 };
 
 export const days = (until: Date | undefined = undefined): string[] => {

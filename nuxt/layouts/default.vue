@@ -8,7 +8,7 @@ import {
   parseDatedPath,
   type DayVariant,
 } from '~/utils/addresses';
-import { yesterdayYmd } from '~/utils/dates';
+import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
 import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
 import { publisherListFromQuery } from '~/utils/publisher-lists';
 import { selectedRankingChoice } from '~/utils/rankings';
@@ -38,22 +38,18 @@ const homeDay = useState('home-day', () => yesterdayYmd());
 // The site's current day, derived from the same pinned value as the day `/`
 // shows, so the two can never drift apart across a midnight.
 const siteToday = computed(() => {
-  const [y, m, d] = homeDay.value.split('-').map(Number);
-  const date = new Date(y, m - 1, d);
+  const date = dateFromYmd(homeDay.value);
+  if (!date) return undefined;
   date.setDate(date.getDate() + 1);
   return date;
 });
 
 const initialDate = computed(() => {
   // `/` always means yesterday's top 10, even when arriving from another day.
-  if (route.path === '/') {
-    const [y, m, d] = homeDay.value.split('-').map(Number);
-    return new Date(y, m - 1, d);
-  }
+  if (route.path === '/') return dateFromYmd(homeDay.value);
   const day = route.params.day;
-  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return undefined;
-  const [y, m, d] = day.split('-').map(Number);
-  return new Date(y, m - 1, d);
+  if (typeof day !== 'string') return undefined;
+  return dateFromYmd(day);
 });
 
 // Which of the six readings of a dated page this is, or undefined when the

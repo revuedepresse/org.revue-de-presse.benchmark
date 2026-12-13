@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { FEED_ORIGIN, FEED_SOURCES, feedLink, feedSourceByPath } from './feeds';
-import { PUBLISHER_LISTS } from './publisher-lists';
+import { PUBLISHER_LISTS, type PublisherListId } from './publisher-lists';
 
 describe('FEED_SOURCES', () => {
   it('publishes one feed per publisher list, in the order the site offers them', () => {
@@ -34,16 +34,28 @@ describe('FEED_SOURCES', () => {
       const label = PUBLISHER_LISTS.find((list) => list.id === source.list)!.label;
       expect(source.title).toBe(`Revue de presse — ${label}`);
       expect(source.description.length).toBeGreaterThan(0);
-      expect(source.description).not.toBe(FEED_SOURCES[0].description);
+      expect(source.description).not.toBe(FEED_SOURCES[0]?.description);
     }
   });
 });
 
 describe('feedLink', () => {
   it('points the French media feed at the home page, and each other at its list', () => {
-    expect(feedLink(FEED_SOURCES[0])).toBe(FEED_ORIGIN);
-    expect(feedLink(FEED_SOURCES[1])).toBe(`${FEED_ORIGIN}/?liste=coop-medias`);
-    expect(feedLink(FEED_SOURCES[2])).toBe(`${FEED_ORIGIN}/?liste=fr-coop-medias`);
+    const [fr] = FEED_SOURCES;
+    expect(feedLink(fr)).toBe(FEED_ORIGIN);
+
+    // Looked up by list rather than by position, so a reordering of the feeds
+    // does not quietly change which one each address is asserted against.
+    const addresses: Array<[PublisherListId, string]> = [
+      ['coop-medias', `${FEED_ORIGIN}/?liste=coop-medias`],
+      ['fr-coop-medias', `${FEED_ORIGIN}/?liste=fr-coop-medias`],
+    ];
+    for (const [list, address] of addresses) {
+      const source = FEED_SOURCES.find((candidate) => candidate.list === list);
+      expect(source, `no feed declared for ${list}`).toBeDefined();
+      if (!source) continue;
+      expect(feedLink(source)).toBe(address);
+    }
   });
 });
 

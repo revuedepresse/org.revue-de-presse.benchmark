@@ -37,7 +37,7 @@ describe('launcher shortcuts', () => {
         name: s.name,
         short_name: s.short_name,
         url: ORIGIN + s.url,
-        icon: ORIGIN + s.icons[0].src,
+        icon: ORIGIN + s.icons[0]?.src,
       })),
     );
   });

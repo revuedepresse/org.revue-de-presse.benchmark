@@ -99,7 +99,9 @@ describe('parseDatedPath', () => {
 
 describe('datedPathIsWellFormed', () => {
   it('accepts an address the builder itself emits', () => {
-    expect(datedPathIsWellFormed(markdownPathFor({ day: DAY, list: 'fr' }).split('?')[0])).toBe(true);
+    const markdownPath = markdownPathFor({ day: DAY, list: 'fr' });
+    const [markdownPathname = markdownPath] = markdownPath.split('?');
+    expect(datedPathIsWellFormed(markdownPathname)).toBe(true);
     expect(datedPathIsWellFormed(htmlPathFor({ day: DAY, list: 'fr' }))).toBe(true);
   });
 

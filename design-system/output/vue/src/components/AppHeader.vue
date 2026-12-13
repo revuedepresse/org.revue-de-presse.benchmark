@@ -53,9 +53,9 @@ type AppHeaderProps = {
   layout: "mobile" | "desktop";
   authenticated: boolean;
   showAccountControls?: boolean;
-  onAccountClick?: () => void;
-  onMySpaceClick?: () => void;
-  onLogoClick?: () => void;
+  onAccountClick?: (event?: Event) => void;
+  onMySpaceClick?: (event?: Event) => void;
+  onLogoClick?: (event?: Event) => void;
 };
 
 const props = defineProps<AppHeaderProps>();

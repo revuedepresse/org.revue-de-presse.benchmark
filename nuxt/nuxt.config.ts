@@ -1,3 +1,4 @@
+import type { Link } from '@unhead/vue/types';
 import { fileURLToPath } from 'node:url';
 import { buildLegacySitemapUrls } from './sitemap/build-urls';
 import { FEED_SOURCES } from './utils/feeds';
@@ -13,6 +14,55 @@ const description =
 const title = 'Revue de presse - revue-de-presse.org';
 const banner = `${baseURL}/revue-de-presse-banner.jpg`;
 const icon = '/logo-revue-de-presse.png';
+
+// Unhead's `Link` enumerates the 34 relations it knows and omits
+// `describedby`, which is IANA-registered and names the site's index for LLMs
+// (utils/agent-surface.ts). Declaring the one shape it lacks keeps every other
+// entry checked; inferring an element type instead would pin it to whatever
+// the first entry looks like and reject the rest.
+type DescribedByLink = { rel: 'describedby'; type: string; href: string; title: string };
+
+const headLinks: (Link | DescribedByLink)[] = [
+  { rel: 'icon', type: 'image/svg+xml', href: '/logo-revue-de-presse.svg' },
+  { rel: 'icon', type: 'image/png', href: icon },
+  // No `rel="shortcut icon"`: `shortcut` is not an IANA-registered
+  // relation and HTML declares the pair non-conforming. The `icon`
+  // relation above already carries the same file.
+  { rel: 'apple-touch-icon', href: '/revue-de-presse_512x512_006663.png' },
+  { rel: 'manifest', href: '/manifest.webmanifest' },
+  // Feed readers look for these: without them a reader handed the site's
+  // address finds no feed, whatever is served at /feed.xml.
+  ...FEED_SOURCES.map(({ path, title }): Link => ({
+    rel: 'alternate',
+    type: 'application/rss+xml',
+    title,
+    href: path,
+  })),
+  // The site index for LLMs. `describedby` is the relation the
+  // agent-readiness specification names for it, and unlike the
+  // `rel="sitemap"` the same specification recommends elsewhere, it is
+  // in the IANA registry (see utils/agent-surface.ts).
+  {
+    rel: 'describedby',
+    type: 'text/markdown',
+    href: LLMS_TXT_PATH,
+    title: LLMS_TXT_TITLE,
+  },
+  {
+    rel: 'preload',
+    href: '/fonts/signika-regular.woff2',
+    as: 'font',
+    type: 'font/woff2',
+    crossorigin: '',
+  },
+  {
+    rel: 'preload',
+    href: '/fonts/roboto-regular.woff2',
+    as: 'font',
+    type: 'font/woff2',
+    crossorigin: '',
+  },
+];
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',
@@ -168,47 +218,9 @@ export default defineNuxtConfig({
         { name: 'application-name', content: title },
         { name: 'msapplication-TileColor', content: '#006663' },
       ],
-      link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/logo-revue-de-presse.svg' },
-        { rel: 'icon', type: 'image/png', href: icon },
-        // No `rel="shortcut icon"`: `shortcut` is not an IANA-registered
-        // relation and HTML declares the pair non-conforming. The `icon`
-        // relation above already carries the same file.
-        { rel: 'apple-touch-icon', href: '/revue-de-presse_512x512_006663.png' },
-        { rel: 'manifest', href: '/manifest.webmanifest' },
-        // Feed readers look for these: without them a reader handed the site's
-        // address finds no feed, whatever is served at /feed.xml.
-        ...FEED_SOURCES.map(({ path, title }) => ({
-          rel: 'alternate',
-          type: 'application/rss+xml',
-          title,
-          href: path,
-        })),
-        // The site index for LLMs. `describedby` is the relation the
-        // agent-readiness specification names for it, and unlike the
-        // `rel="sitemap"` the same specification recommends elsewhere, it is
-        // in the IANA registry (see utils/agent-surface.ts).
-        {
-          rel: 'describedby',
-          type: 'text/markdown',
-          href: LLMS_TXT_PATH,
-          title: LLMS_TXT_TITLE,
-        },
-        {
-          rel: 'preload',
-          href: '/fonts/signika-regular.woff2',
-          as: 'font',
-          type: 'font/woff2',
-          crossorigin: '',
-        },
-        {
-          rel: 'preload',
-          href: '/fonts/roboto-regular.woff2',
-          as: 'font',
-          type: 'font/woff2',
-          crossorigin: '',
-        },
-      ],
+      // The only assertion in this file, and it buys one relation Unhead's
+      // types cannot express. Everything in headLinks is checked above.
+      link: headLinks as Link[],
       // Noscript banner is injected via the Nitro `render:html` hook below
       // (`hooks['render:html']`). Placing it via `app.head.noscript` lands it
       // inside <head>, where the inner <div> banner is invalid HTML and the

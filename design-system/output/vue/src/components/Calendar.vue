@@ -76,6 +76,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 
+import { defaultViewMode } from "../utils/view-mode";
 import DateGrid from "./DateGrid.vue";
 import MonthPicker from "./MonthPicker.vue";
 import YearPicker from "./YearPicker.vue";
@@ -93,7 +94,7 @@ type CalendarProps = {
   minDate?: Date;
   presentation?: "inline" | "sheet";
   onSelect?: (date: Date) => void;
-  onDismiss?: () => void;
+  onDismiss?: (event?: Event) => void;
   // The day the site considers current. The calendar gates which days can be
   // chosen, and judging that by the browser's clock is wrong: the server and
   // the visitor do not share a timezone, so a visitor far enough west saw the
@@ -107,7 +108,7 @@ type CalendarProps = {
 };
 
 const props = defineProps<CalendarProps>();
-const viewMode = ref("day");
+const viewMode = ref(defaultViewMode());
 const focusedDate = ref(new Date());
 const focusedYear = ref(0);
 const focusedMonth = ref(0);

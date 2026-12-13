@@ -45,7 +45,7 @@ type ButtonProps = {
   disabled?: boolean;
   loading?: boolean;
   ariaLabel?: string;
-  onClick?: () => void;
+  onClick?: (event?: Event) => void;
 };
 
 const props = defineProps<ButtonProps>();

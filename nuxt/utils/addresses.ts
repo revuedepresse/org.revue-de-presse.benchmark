@@ -111,7 +111,9 @@ export const parseDatedPath = (
 ): { day: string; localizedDate: string; markdown: boolean } | undefined => {
   const m = /^\/(\d{4}-\d{2}-\d{2})\/actualites-du-([^/?#]+?)(\.md)?$/.exec(path);
   if (!m) return undefined;
-  return { day: m[1], localizedDate: m[2], markdown: m[3] !== undefined };
+  const [, day, localizedDate, markdown] = m;
+  if (!day || !localizedDate) return undefined;
+  return { day, localizedDate, markdown: markdown !== undefined };
 };
 
 // True when the path names the day it says it names. The sitemap advertises

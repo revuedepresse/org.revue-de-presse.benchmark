@@ -9,7 +9,7 @@ type FiltersSheetProps = {
   selectedRankingId?: string;
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;
-  onDismiss?: () => void;
+  onDismiss?: (event?: Event) => void;
 };
 
 // Mobile bottom sheet gathering the list and ranking pickers, opened from the
