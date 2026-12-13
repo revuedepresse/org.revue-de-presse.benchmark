@@ -81,10 +81,13 @@ export const descriptionFor = (variant: DayVariant, options: Options = {}): stri
 // title by declaring a view rather than by editing the layout.
 const STATIC_PAGE_META: Partial<Record<string, { title: string; description: string }>> = {
   legal: {
-    title: 'Mentions légales — Revue de presse',
+    // "Politique de confidentialité", not "Mentions légales": that is what
+    // the page's own heading says, what the footer link promises, and what a
+    // reviewer sent to verify the policy expects to read in the title bar.
+    title: 'Politique de confidentialité — Revue de presse',
     description:
-      "L'éditeur du site, son hébergeur et les mentions légales de revue-de-presse.org, " +
-      'la revue de presse quotidienne des médias sur Bluesky.',
+      'Les données que revue-de-presse.org collecte, celles reçues des plateformes ' +
+      'tierces, leur conservation, et comment en demander la suppression.',
   },
   terms: {
     title: "Conditions d'utilisation — Revue de presse",

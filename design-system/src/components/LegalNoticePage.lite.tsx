@@ -44,11 +44,68 @@ export default function LegalNoticePage(props: LegalNoticePageProps) {
         tenu responsable.
       </p>
 
-      <h2>ARTICLE 4 – COLLECTE DES DONNÉES</h2>
+      <h2>ARTICLE 4 – LES DONNÉES COLLECTÉES PAR LE SITE</h2>
       <p>
-        Le Site est exempté de déclaration à la Commission Nationale Informatique et
-        Libertés (CNIL) dans la mesure où il ne collecte aucune donnée concernant les
-        utilisateurs.
+        La consultation du Site ne demande aucun compte et ne dépose aucun cookie
+        publicitaire ou de mesure d'audience&nbsp;: aucun profil de lecture n'est
+        constitué, et rien de ce qui est lu n'est associé à une personne.
+        <br />
+        La seule donnée que le Site demande est celle de la lettre quotidienne, et
+        seulement si vous vous y abonnez&nbsp;: votre adresse e-mail et la ou les
+        éditions choisies. Elles servent à vous envoyer cette lettre, et à rien
+        d'autre&nbsp;; elles ne sont ni vendues, ni cédées, ni utilisées à des fins
+        publicitaires. L'adresse IP de la demande est vue par le service qui reçoit
+        le formulaire, le temps d'en limiter les abus. Chaque lettre porte un lien de
+        désabonnement, et un désabonnement efface l'adresse.
+      </p>
+
+      <h2>ARTICLE 5 – LES DONNÉES REÇUES DES PLATEFORMES TIERCES</h2>
+      <p>
+        Le Site publie chaque jour une vidéo récapitulative sur ses propres comptes de
+        réseaux sociaux. Cette publication est automatisée et passe par les interfaces de
+        programmation (API) de ces plateformes.
+        <br />
+        L'autorisation est donnée par l'Éditeur, pour les seuls comptes du Site. Aucun
+        visiteur ne connecte son compte, et le Site ne reçoit aucune donnée concernant
+        les lecteurs d'une plateforme tierce.
+      </p>
+      <p>
+        Sur TikTok, cette autorisation donne accès à trois choses, et à ces trois
+        seules&nbsp;: les informations publiques du profil autorisé — identifiant,
+        nom affiché, image de profil ({'user.info.basic'})&nbsp;; la liste des vidéos
+        publiques de ce compte ({'video.list'})&nbsp;; et la publication d'une vidéo
+        sur ce compte ({'video.upload'}).
+        <br />
+        Ces données servent uniquement à publier la vidéo du jour et à vérifier qu'elle
+        l'a été. Elles ne sont ni vendues, ni cédées à un tiers, ni utilisées à des fins
+        publicitaires, ni employées pour entraîner un modèle, ni rapprochées des données
+        de la lettre quotidienne.
+      </p>
+
+      <h2>ARTICLE 6 – DURÉE DE CONSERVATION</h2>
+      <p>
+        Les adresses de la lettre quotidienne sont conservées tant que l'abonnement
+        dure, et supprimées au désabonnement.
+        <br />
+        Les jetons d'accès aux plateformes tierces sont conservés le temps que la
+        publication quotidienne continue. Les informations de profil reçues d'une
+        plateforme ne sont pas conservées au-delà de la publication pour laquelle elles
+        ont été lues. Lorsque l'autorisation est révoquée, les jetons correspondants
+        sont supprimés et le Site cesse de publier sur ce compte.
+      </p>
+
+      <h2>ARTICLE 7 – VOS DROITS</h2>
+      <p>
+        Conformément au Règlement général sur la protection des données (RGPD), vous
+        disposez d'un droit d'accès, de rectification, d'effacement, de limitation et
+        d'opposition sur les données qui vous concernent. Pour les exercer, écrivez à{' '}
+        {props.email ?? 'contact@revue-de-presse.org'}&nbsp;; il y est répondu dans un
+        délai d'un mois. Vous pouvez également introduire une réclamation auprès de la
+        Commission Nationale Informatique et Libertés (CNIL).
+        <br />
+        L'autorisation donnée à ce Site sur un compte TikTok peut être révoquée à tout
+        moment depuis les réglages du compte, sans passer par le Site, et sans attendre
+        de réponse de l'Éditeur.
       </p>
 
       <style>{`

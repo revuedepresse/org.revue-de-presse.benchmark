@@ -103,6 +103,17 @@ describe('staticPageMeta', () => {
   it('leaves the dated view alone, which has a day to name', () => {
     expect(staticPageMeta('main')).toBeUndefined();
   });
+
+  // The page's heading has always read "Politique de confidentialité" while
+  // its title announced a legal notice. A reviewer sent to check that a
+  // privacy policy exists reads the title first, and TikTok rejected the
+  // link on 2026-12-13 as invalid. Say the same thing in both places.
+  it('announces the privacy policy in the title of the page that is one', () => {
+    const meta = staticPageMeta('legal')!;
+
+    expect(meta.title).toContain('Politique de confidentialité');
+    expect(meta.description).toMatch(/donn[ée]es/i);
+  });
 });
 
 describe('titleWithTopic', () => {

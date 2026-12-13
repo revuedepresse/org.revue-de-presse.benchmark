@@ -53,7 +53,7 @@ export const renderLlmsTxt = (day: string): string => {
     '## À propos',
     '',
     '- [Sources des brèves](/sources): les comptes Bluesky suivis pour chaque liste.',
-    '- [Mentions légales](/mentions-legales)',
+    '- [Politique de confidentialité](/mentions-legales): les données collectées, celles reçues des plateformes tierces, et comment en demander la suppression.',
     "- [Conditions d'utilisation](/conditions-utilisation): le texte des publications appartient aux médias qui les ont publiées.",
     '',
     '## Réutilisation',
