@@ -2,7 +2,7 @@ import type { IconName } from '../types';
 
 type IconProps = {
   name: IconName;
-  size?: 24 | 32;
+  size?: 16 | 24 | 32;
   ariaLabel?: string;
   decorative?: boolean;
 };

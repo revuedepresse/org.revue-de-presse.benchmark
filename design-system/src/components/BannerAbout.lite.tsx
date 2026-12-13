@@ -12,12 +12,12 @@ type BannerAboutProps = {
   newsletterHref?: string;
   /** The invitation to the newsletter under the Google Play badge, only shown when true (until its release). */
   showNewsletter?: boolean;
-  onLegalNoticeClick?: () => void;
-  onTermsOfServiceClick?: () => void;
-  onContactClick?: () => void;
-  onSupportClick?: () => void;
-  onSourcesClick?: () => void;
-  onNewsletterClick?: () => void;
+  onLegalNoticeClick?: (event?: Event) => void;
+  onTermsOfServiceClick?: (event?: Event) => void;
+  onContactClick?: (event?: Event) => void;
+  onSupportClick?: (event?: Event) => void;
+  onSourcesClick?: (event?: Event) => void;
+  onNewsletterClick?: (event?: Event) => void;
 };
 
 export default function BannerAbout(props: BannerAboutProps) {

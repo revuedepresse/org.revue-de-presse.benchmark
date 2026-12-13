@@ -6,12 +6,12 @@ import type { Locale } from '../utils/i18n';
 type CalendarActionBarProps = {
   date: Date;
   locale?: Locale;
-  onPrev?: () => void;
-  onNext?: () => void;
-  onPillClick?: () => void;
+  onPrev?: (event?: Event) => void;
+  onNext?: (event?: Event) => void;
+  onPillClick?: (event?: Event) => void;
   // Shows a button opening the list and ranking filters (mobile dock).
   showFilters?: boolean;
-  onFiltersClick?: () => void;
+  onFiltersClick?: (event?: Event) => void;
   prevDisabled?: boolean;
   nextDisabled?: boolean;
   position?: 'top' | 'bottom';

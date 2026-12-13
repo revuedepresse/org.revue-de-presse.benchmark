@@ -1,3 +1,4 @@
+import { defaultViewMode } from '../utils/view-mode';
 import { onMount, onUpdate, useStore } from '@builder.io/mitosis';
 import DateGrid from './DateGrid.lite';
 import MonthPicker from './MonthPicker.lite';
@@ -13,7 +14,7 @@ type CalendarProps = {
   minDate?: Date;
   presentation?: 'inline' | 'sheet';
   onSelect?: (date: Date) => void;
-  onDismiss?: () => void;
+  onDismiss?: (event?: Event) => void;
   // The day the site considers current. The calendar gates which days can be
   // chosen, and judging that by the browser's clock is wrong: the server and
   // the visitor do not share a timezone, so a visitor far enough west saw the
@@ -28,7 +29,7 @@ type CalendarProps = {
 
 export default function Calendar(props: CalendarProps) {
   const state = useStore({
-    viewMode: 'day' as 'day' | 'month' | 'year',
+    viewMode: defaultViewMode(),
     focusedDate: new Date(),
     focusedYear: 0,
     focusedMonth: 0,

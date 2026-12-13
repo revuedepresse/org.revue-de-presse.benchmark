@@ -36,3 +36,6 @@ export type ErrorMessage = {
 };
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
+
+// Which granularity the calendar is showing: days, months or years.
+export type ViewMode = 'day' | 'month' | 'year';

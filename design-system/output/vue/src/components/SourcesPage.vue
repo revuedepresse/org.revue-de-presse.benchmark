@@ -61,7 +61,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { sourcesOf, SourceRow } from "../utils/sources";
+import type { SourceRow } from "../utils/sources";
+import { sourcesOf } from "../utils/sources";
 
 type SourcesPageProps = {
   // Publisher list whose sources are shown; French media when absent.

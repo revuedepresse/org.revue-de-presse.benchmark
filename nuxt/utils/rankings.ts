@@ -34,16 +34,23 @@ export function rankingFromQuery(value: unknown): Ranking | undefined {
 export type RankingChoice = { id: 'fin-de-journee' | 'premiere-mesure'; label: string };
 
 // Options of the ranking picker, keyed by their ?classement= value.
-export const RANKING_CHOICES: RankingChoice[] = [
+export const RANKING_CHOICES: [RankingChoice, ...RankingChoice[]] = [
   { id: 'fin-de-journee', label: 'Fin de journée' },
   { id: 'premiere-mesure', label: 'Première mesure' },
 ];
+
+// Recognises a picker id, and narrows to it. `rankingFromQuery` answers a
+// different question — which ranking the API should serve — and returning a
+// value rather than a predicate, it cannot narrow its argument.
+export function isRankingChoiceId(value: unknown): value is RankingChoice['id'] {
+  return RANKING_CHOICES.some((choice) => choice.id === value);
+}
 
 // The option to show as selected: the one in the address, or else the one the
 // API applies by default (NUXT_PUBLIC_DEFAULT_RANKING, end of day if unset or
 // unknown).
 export function selectedRankingChoice(queryValue: unknown, defaultRanking: string = DEFAULT_RANKING): RankingChoice['id'] {
-  if (rankingFromQuery(queryValue)) return queryValue as RankingChoice['id'];
+  if (isRankingChoiceId(queryValue)) return queryValue;
   return defaultRanking === 'first-sighting' ? 'premiere-mesure' : 'fin-de-journee';
 }
 

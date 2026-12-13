@@ -71,7 +71,7 @@ type SnapshotsListProps = {
   // i18n key of the heading; the publisher lists' one by default.
   headingKey?: string;
   onSelect?: (id: string) => void;
-  onDismiss?: () => void;
+  onDismiss?: (event?: Event) => void;
 };
 
 const props = defineProps<SnapshotsListProps>();

@@ -11,7 +11,7 @@ type ButtonProps = {
   disabled?: boolean;
   loading?: boolean;
   ariaLabel?: string;
-  onClick?: () => void;
+  onClick?: (event?: Event) => void;
 };
 
 export default function Button(props: ButtonProps) {

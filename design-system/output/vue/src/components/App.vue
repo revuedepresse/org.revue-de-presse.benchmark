@@ -382,7 +382,7 @@ type AppProps = {
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;
   onDateSelect?: (date: Date) => void;
-  onLogoClick?: () => void;
+  onLogoClick?: (event?: Event) => void;
   onViewChange?: (view: ViewKey) => void;
   // The day the site considers current. The calendar gates which days can be
   // chosen, and judging that by the browser's clock is wrong: the server and

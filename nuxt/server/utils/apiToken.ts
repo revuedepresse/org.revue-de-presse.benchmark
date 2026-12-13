@@ -34,7 +34,7 @@ export function __resetApiTokenForTesting(): void {
 }
 
 async function mintToken(): Promise<CachedToken> {
-  // @ts-expect-error — provided by Nitro at runtime; under test, stubbed on globalThis
+  // Provided by Nitro at runtime; under test, stubbed on globalThis.
   const config = useRuntimeConfig();
   const base = config.apiBaseUrl as string;
   const secret = config.apiClientSecret as string;
@@ -45,7 +45,7 @@ async function mintToken(): Promise<CachedToken> {
   const authHeader = 'Basic ' + Buffer.from(':' + secret).toString('base64');
   const url = new URL(MINT_PATH, base);
 
-  // @ts-expect-error — provided by Nitro at runtime; under test, stubbed on globalThis
+  // Provided by Nitro at runtime; under test, stubbed on globalThis.
   const response = await $fetch<{ access_token: string; token_type: string; expires_in: number }>(
     url.toString(),
     {

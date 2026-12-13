@@ -77,9 +77,9 @@ describe('days', () => {
 describe('buildLegacySitemapUrls', () => {
   it('emits the homepage first with daily changefreq', async () => {
     const urls = await buildLegacySitemapUrls();
-    expect(urls[0].loc).toBe('/');
-    expect(urls[0].changefreq).toBe('daily');
-    expect(urls[0].lastmod).toBeDefined();
+    expect(urls[0]?.loc).toBe('/');
+    expect(urls[0]?.changefreq).toBe('daily');
+    expect(urls[0]?.lastmod).toBeDefined();
   });
 
   it('includes the fixed pages with their legacy lastmods', async () => {
@@ -206,7 +206,7 @@ describe('buildLegacySitemapUrls', () => {
     // names, and nothing else. Every loc the builder emits has to clear that
     // same check, or the sitemap publishes a 404.
     for (const url of md) {
-      const [pathname] = url.loc.split('?');
+      const [pathname = url.loc] = url.loc.split('?');
       expect(datedPathIsWellFormed(pathname), `${url.loc} would 404`).toBe(true);
     }
   });

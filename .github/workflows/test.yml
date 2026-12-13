@@ -15,6 +15,7 @@ jobs:
         include:
           - workspace: nuxt
             test_script: test:run
+            typecheck: true
           - workspace: design-system
             test_script: test
             typecheck: true
@@ -42,6 +43,15 @@ jobs:
           cache: pnpm
           cache-dependency-path: ${{ matrix.workspace }}/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      # nuxt's typecheck reads design-system's generated SFCs, which import
+      # `vue` from that workspace. Without its node_modules those components
+      # lose every contextual type and the check fails with 82 implicit-any
+      # errors in code nuxt does not own. The e2e job installs across
+      # workspaces for the same reason.
+      - name: Install design-system deps
+        if: matrix.workspace == 'nuxt'
+        run: pnpm install --frozen-lockfile
+        working-directory: design-system
       - name: Typecheck
         if: matrix.typecheck
         run: pnpm typecheck

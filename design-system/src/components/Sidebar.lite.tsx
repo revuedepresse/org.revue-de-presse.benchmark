@@ -17,12 +17,12 @@ type SidebarProps = {
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;
   onDateSelect?: (date: Date) => void;
-  onLegalNoticeClick?: () => void;
-  onTermsOfServiceClick?: () => void;
-  onContactClick?: () => void;
-  onSupportClick?: () => void;
-  onSourcesClick?: () => void;
-  onNewsletterClick?: () => void;
+  onLegalNoticeClick?: (event?: Event) => void;
+  onTermsOfServiceClick?: (event?: Event) => void;
+  onContactClick?: (event?: Event) => void;
+  onSupportClick?: (event?: Event) => void;
+  onSourcesClick?: (event?: Event) => void;
+  onNewsletterClick?: (event?: Event) => void;
   showNewsletter?: boolean;
   // The day the site considers current. The calendar gates which days can be
   // chosen, and judging that by the browser's clock is wrong: the server and
@@ -64,12 +64,12 @@ export default function Sidebar(props: SidebarProps) {
         />
       </Show>
       <BannerAbout
-        onLegalNoticeClick={props.onLegalNoticeClick}
-        onTermsOfServiceClick={props.onTermsOfServiceClick}
-        onContactClick={props.onContactClick}
-        onSupportClick={props.onSupportClick}
-        onSourcesClick={props.onSourcesClick}
-        onNewsletterClick={props.onNewsletterClick}
+        onLegalNoticeClick={() => props.onLegalNoticeClick?.()}
+        onTermsOfServiceClick={() => props.onTermsOfServiceClick?.()}
+        onContactClick={() => props.onContactClick?.()}
+        onSupportClick={() => props.onSupportClick?.()}
+        onSourcesClick={() => props.onSourcesClick?.()}
+        onNewsletterClick={() => props.onNewsletterClick?.()}
         showNewsletter={props.showNewsletter}
       />
       <style>{`
