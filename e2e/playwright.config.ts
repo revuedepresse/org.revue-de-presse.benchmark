@@ -67,6 +67,11 @@ export default defineConfig({
       port: NUXT_PORT,
       timeout: 120_000,
       reuseExistingServer: !process.env.CI,
+      // Without these the preview server's own output is discarded, so a 5xx
+      // it reports — the middleware logs why upstream could not be read — is
+      // invisible in CI and only the status code reaches the test report.
+      stdout: 'pipe',
+      stderr: 'pipe',
       env: {
         NUXT_API_BASE_URL: 'http://localhost:4000',
         NUXT_API_CLIENT_SECRET: 'mock-client-secret',
