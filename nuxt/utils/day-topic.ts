@@ -1,4 +1,4 @@
-import { excerptFor } from './day-excerpt';
+import { excerptFor, usableLead } from './day-excerpt';
 
 const ARTICLE = /^(?:l[ae]s?|l['’]|du|des|de|aux?|un|une|en|a|à)$/iu;
 
@@ -57,4 +57,25 @@ export const topicOf = (sentence: string): string | undefined => {
 export const topicFor = (posts: { body: string }[]): string | undefined => {
   const sentence = excerptFor(posts);
   return sentence === undefined ? undefined : topicOf(sentence);
+};
+
+export type DayLead = { sentence: string; topic?: string };
+
+// What the page says about itself, taken from one post so the title and the
+// description can never describe two different stories. The first post that
+// both reads well and names its subject wins; if no post names one, the page
+// keeps the first readable post for its description and a title that names
+// only the day. Preferring a post that supplies both costs rank — the post
+// chosen sits lower in the day's order than the first readable one — and
+// buys a title that says what the day held.
+export const dayLead = (posts: { body: string }[]): DayLead | undefined => {
+  let readable: string | undefined;
+  for (const post of posts) {
+    const sentence = usableLead(post?.body);
+    if (sentence === undefined) continue;
+    if (readable === undefined) readable = sentence;
+    const topic = topicOf(sentence);
+    if (topic !== undefined) return { sentence, topic };
+  }
+  return readable === undefined ? undefined : { sentence: readable };
 };

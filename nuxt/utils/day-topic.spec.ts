@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { topicFor, topicOf } from './day-topic';
+import { dayLead, topicFor, topicOf } from './day-topic';
 
 describe('topicOf', () => {
   it('takes what a post names before its colon', () => {
@@ -76,5 +76,32 @@ describe('a whole-headline subject', () => {
     expect(topicOf('Vincent Bolloré giflé à son arrivée au tribunal de Paris : «Vous»')).toBe(
       'Vincent Bolloré giflé à son arrivée au tribunal de Paris',
     );
+  });
+});
+
+describe('dayLead', () => {
+  const long = 'Le statut de protection du loup vient de passer d’espèce strictement protégée à protégée hier.';
+
+  it('prefers the first post that both reads well and names its subject', () => {
+    const lead = dayLead([{ body: long }, { body: 'Loi Duplomb : les députés ont voté contre le texte hier soir.' }]);
+    expect(lead?.topic).toBe('Loi Duplomb');
+    // The description must be that same post, not the one above it.
+    expect(lead?.sentence).toContain('Loi Duplomb');
+  });
+
+  it('keeps a description when no post names a subject', () => {
+    const lead = dayLead([{ body: long }]);
+    expect(lead?.sentence).toContain('loup');
+    expect(lead?.topic).toBeUndefined();
+  });
+
+  it('has nothing to say when no post reads well', () => {
+    expect(dayLead([{ body: 'trop court' }, { body: '' }])).toBeUndefined();
+  });
+
+  it('never takes its subject from a post other than the one it quotes', () => {
+    const lead = dayLead([{ body: 'Gaza : Netanyahou brise la trêve et reprend le massacre aérien.' }]);
+    expect(lead?.topic).toBe('Gaza');
+    expect(lead!.sentence.startsWith(lead!.topic!)).toBe(true);
   });
 });
