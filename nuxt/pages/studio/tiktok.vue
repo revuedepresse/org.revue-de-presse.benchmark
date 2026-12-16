@@ -166,6 +166,17 @@ const statusLabel = computed(() =>
 );
 
 // A published post, as somewhere to click rather than a number to read.
+// Once TikTok has the video the button must stop saying it is sending it:
+// beside a notice announcing the draft, 'Envoi en cours…' reads as a page
+// that does not know what it just did.
+const publishLabel = computed(() => {
+  if (publishId.value !== null) {
+    return publishMode.value === 'inbox' ? 'Brouillon envoyé à TikTok' : 'Publication envoyée';
+  }
+
+  return publishing.value ? 'Envoi en cours…' : 'Publier sur TikTok';
+});
+
 const publishedLinks = computed(() =>
   postIds.value.map((id) => ({ id, url: postUrlFor(creator.value?.username ?? null, id) })),
 );
@@ -358,7 +369,7 @@ async function publish(): Promise<void> {
           />
 
           <button type="button" class="publish" :disabled="!ready" @click="publish">
-            {{ publishing ? 'Envoi en cours…' : 'Publier sur TikTok' }}
+            {{ publishLabel }}
           </button>
 
           <p v-if="blockedReason" class="studio__gate">{{ blockedReason }}</p>
