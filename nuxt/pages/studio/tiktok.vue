@@ -43,6 +43,27 @@ const {
 
 const videoUrl = computed(() => `/api/tiktok/render?date=${date.value}`);
 
+// Whether the chosen day has a render at all. Without this the preview is a
+// broken player and the confirm button offers a post the server would refuse
+// with a 404 — the operator learns the day is empty only after pressing it.
+const videoMissing = ref(false);
+const videoChecking = ref(false);
+
+async function checkRender(): Promise<void> {
+  videoChecking.value = true;
+  try {
+    await $fetch(videoUrl.value, { method: 'HEAD' });
+    videoMissing.value = false;
+  } catch {
+    videoMissing.value = true;
+  } finally {
+    videoChecking.value = false;
+  }
+}
+
+watch(date, checkRender);
+onMounted(checkRender);
+
 // A level the creator loses access to must not stay selected behind the
 // operator's back.
 watch(creator, (info) => {
@@ -66,7 +87,7 @@ const choices = computed(() => ({
   brandedContent: brandedContent.value,
 }));
 
-const ready = computed(() => canPublish(choices.value) && !publishing.value);
+const ready = computed(() => canPublish(choices.value) && !publishing.value && !videoMissing.value);
 
 const declaration = computed(() => {
   if (!commercialContent.value) {
@@ -162,6 +183,7 @@ async function publish(): Promise<void> {
       <section class="studio__preview" aria-label="Aperçu de la vidéo">
         <div class="phone">
           <video
+            v-if="!videoMissing"
             :key="videoUrl"
             class="phone__video"
             :src="videoUrl"
@@ -169,6 +191,9 @@ async function publish(): Promise<void> {
             playsinline
             preload="metadata"
           />
+          <p v-else class="phone__empty">
+            Aucune vidéo rendue pour le {{ date }}.
+          </p>
         </div>
         <label class="field field--inline">
           <span class="field__label">Journée</span>
@@ -177,7 +202,9 @@ async function publish(): Promise<void> {
       </section>
 
       <section class="studio__form">
-        <p v-if="creatorPending" class="notice">Chargement du compte TikTok…</p>
+        <p v-if="creatorPending || (!creator && !creatorError)" class="notice">
+          Chargement du compte TikTok…
+        </p>
         <p v-else-if="creatorError" class="notice notice--error">
           Compte TikTok indisponible&nbsp;: {{ creatorError.statusMessage ?? creatorError.message }}
         </p>
@@ -249,7 +276,11 @@ async function publish(): Promise<void> {
           </button>
 
           <p v-if="!ready && !publishing" class="studio__gate">
-            Choisissez qui peut voir la publication pour activer le bouton.
+            {{
+              videoMissing
+                ? 'Aucune vidéo rendue pour cette journée : choisissez-en une autre.'
+                : 'Choisissez qui peut voir la publication pour activer le bouton.'
+            }}
           </p>
 
           <p v-if="publishStatus" class="notice">{{ statusLabel }}</p>
@@ -321,6 +352,19 @@ async function publish(): Promise<void> {
   aspect-ratio: 9 / 16;
   border-radius: 12px;
   background: var(--color-black);
+}
+
+.phone__empty {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 9 / 16;
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-content-font);
+  background: var(--color-black);
+  border-radius: 12px;
 }
 
 .studio__form {
