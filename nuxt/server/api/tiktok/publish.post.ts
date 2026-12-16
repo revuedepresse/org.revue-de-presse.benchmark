@@ -177,11 +177,23 @@ export default defineEventHandler(async (event): Promise<{ publishId: string }> 
   } catch (error) {
     // Nothing was uploaded, so the post did not go out. Saying so plainly
     // matters more than the status code: the operator needs to know whether
-    // to press the button again.
-    log.warn({ err: (error as Error).message }, 'direct init failed');
+    // to press the button again. TikTok names the reason in the body, and a
+    // bare "403" cannot be acted on, so the code travels with the message.
+    const upstream = (error as { data?: { error?: { code?: string; message?: string } } }).data;
+    const code = upstream?.error?.code;
+    // The one refusal worth translating: it names the account, not the
+    // request, and an operator reading the raw code would reasonably change
+    // the visibility they just chose and try again, to no effect.
+    const detail =
+      code === 'unaudited_client_can_only_post_to_private_accounts'
+        ? 'tant que l’application n’est pas auditée par TikTok, la publication directe n’est possible que vers un compte privé — ce compte est public. La visibilité choisie n’y change rien.'
+        : code
+          ? `${code}: ${upstream?.error?.message ?? ''}`
+          : (error as Error).message;
+    log.warn({ err: (error as Error).message, upstream: upstream?.error }, 'direct init failed');
     throw createError({
       statusCode: 502,
-      statusMessage: `TikTok n'a pas accepté la demande de publication ; rien n'a été envoyé (${(error as Error).message}).`,
+      statusMessage: `TikTok n'a pas accepté la demande de publication ; rien n'a été envoyé (${detail}).`,
     });
   }
 

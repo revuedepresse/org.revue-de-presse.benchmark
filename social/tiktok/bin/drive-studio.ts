@@ -162,9 +162,12 @@ async function run(step: StudioStep): Promise<void> {
       // A private post never gets a public post id, so waiting for the
       // "en ligne" notice alone would hang until the timeout and end the
       // clip on an exception. Any terminal wording will do.
+      // An error notice is terminal too. Matching on wording alone meant a
+      // refusal sat on screen while this waited out the full timeout.
       const terminal = /terminée|échoué|brouillon|en ligne/i;
       await page.waitForFunction(
-        `/terminée|échoué|brouillon|en ligne/i.test(document.querySelector('.studio__form')?.innerText || '')`,
+        `!!document.querySelector('.notice--error, .notice--done')
+         || /terminée|échoué|brouillon|en ligne/i.test(document.querySelector('.studio__form')?.innerText || '')`,
         undefined,
         { timeout: 180_000 },
       );

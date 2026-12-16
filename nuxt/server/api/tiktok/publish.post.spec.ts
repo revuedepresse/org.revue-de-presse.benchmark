@@ -296,3 +296,51 @@ describe('POST /api/tiktok/publish — the scope hint travels', () => {
     });
   });
 });
+
+describe('POST /api/tiktok/publish — what TikTok actually said', () => {
+  it('carries TikTok’s own error code, not just the HTTP status', async () => {
+    // A bare "403" cannot be acted on. TikTok names the reason in the body,
+    // and that name is the difference between "wait for the audit" and
+    // "fix the request".
+    const upstream: any = new Error('[POST] "video/init/": 403');
+    upstream.statusCode = 403;
+    upstream.data = {
+      error: { code: 'spam_risk_too_many_posts', message: 'try again later' },
+    };
+    globalThis.$fetch = vi
+      .fn()
+      .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
+      .mockResolvedValueOnce(CREATOR_INFO)
+      .mockRejectedValueOnce(upstream);
+
+    await expect((await handler())({} as any)).rejects.toMatchObject({
+      statusCode: 502,
+      statusMessage: expect.stringContaining('spam_risk_too_many_posts'),
+    });
+  });
+});
+
+describe('POST /api/tiktok/publish — the audit gate, in words', () => {
+  it('explains the unaudited-client refusal instead of quoting TikTok at the operator', async () => {
+    const upstream: any = new Error('[POST] "video/init/": 403');
+    upstream.statusCode = 403;
+    upstream.data = {
+      error: {
+        code: 'unaudited_client_can_only_post_to_private_accounts',
+        message: 'Please review our integration guidelines at https://…',
+      },
+    };
+    globalThis.$fetch = vi
+      .fn()
+      .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
+      .mockResolvedValueOnce(CREATOR_INFO)
+      .mockRejectedValueOnce(upstream);
+
+    await expect((await handler())({} as any)).rejects.toMatchObject({
+      statusCode: 502,
+      // The operator needs to know it is the account that blocks this, not
+      // the visibility they just chose.
+      statusMessage: expect.stringMatching(/compte.*(public|privé)/i),
+    });
+  });
+});
