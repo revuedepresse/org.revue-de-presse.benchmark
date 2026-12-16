@@ -38,6 +38,10 @@ const publishStatus = ref<string | null>(null);
 const failure = ref<string | null>(null);
 // A transient reading problem, kept apart from a real failure.
 const statusNote = ref<string | null>(null);
+// Which path the video actually took. Direct Post is refused while TikTok has
+// not audited the app, and the operator must be told that their choices now
+// have to be made again in the TikTok app.
+const publishMode = ref<'direct' | 'inbox' | null>(null);
 const postIds = ref<string[]>([]);
 
 const {
@@ -87,6 +91,7 @@ watch(renders, (listing) => {
 watch(date, () => {
   publishId.value = null;
   publishStatus.value = null;
+  publishMode.value = null;
   postIds.value = [];
   failure.value = null;
   statusNote.value = null;
@@ -216,10 +221,11 @@ async function publish(): Promise<void> {
   failure.value = null;
   postIds.value = [];
   publishStatus.value = null;
+  publishMode.value = null;
   publishing.value = true;
 
   try {
-    const result = await $fetch<{ publishId: string }>('/api/tiktok/publish', {
+    const result = await $fetch<{ publishId: string; mode: 'direct' | 'inbox' }>('/api/tiktok/publish', {
       method: 'POST',
       body: {
         date: date.value,
@@ -234,6 +240,7 @@ async function publish(): Promise<void> {
       },
     });
     publishId.value = result.publishId;
+    publishMode.value = result.mode;
     publishStatus.value = 'PROCESSING_UPLOAD';
     await poll();
   } catch (error: unknown) {
@@ -357,6 +364,12 @@ async function publish(): Promise<void> {
           <p v-if="blockedReason" class="studio__gate">{{ blockedReason }}</p>
 
           <p v-if="publishStatus" class="notice">{{ statusLabel }}</p>
+          <p v-if="publishMode === 'inbox'" class="notice notice--inbox">
+            TikTok n'autorise pas encore la publication directe pour cette application&nbsp;:
+            la vidéo a été déposée comme brouillon dans l'application TikTok. Ouvrez-la pour
+            finaliser la publication — la visibilité et les interactions choisies ici sont à
+            confirmer sur place.
+          </p>
           <p v-if="statusNote" class="notice">{{ statusNote }}</p>
           <p v-if="failure" class="notice notice--error">{{ failure }}</p>
           <p v-if="publishedLinks.length" class="notice notice--done">
@@ -575,6 +588,11 @@ async function publish(): Promise<void> {
 .notice--done {
   background: var(--color-vanity-metric-retweet-bg);
   color: var(--color-vanity-metric-retweet);
+}
+
+.notice--inbox {
+  background: color-mix(in srgb, var(--color-brand-active) 18%, var(--color-white));
+  color: var(--color-content-text);
 }
 
 .notice--done a {

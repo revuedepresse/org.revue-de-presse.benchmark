@@ -24,7 +24,9 @@ type PublishBody = {
 // Direct Post. Every rule the studio page enforces in the browser is enforced
 // again here, because a page is a convenience and this is the gate: a request
 // that skipped the page gets the same answers.
-export default defineEventHandler(async (event): Promise<{ publishId: string }> => {
+type PublishResult = { publishId: string; mode: 'direct' | 'inbox' };
+
+export default defineEventHandler(async (event): Promise<PublishResult> => {
   // This route holds live credentials and answers on localhost, so any page
   // open in the operator's browser can reach it. Two checks, before the body
   // is even read:
@@ -181,15 +183,19 @@ export default defineEventHandler(async (event): Promise<{ publishId: string }> 
     // bare "403" cannot be acted on, so the code travels with the message.
     const upstream = (error as { data?: { error?: { code?: string; message?: string } } }).data;
     const code = upstream?.error?.code;
-    // The one refusal worth translating: it names the account, not the
-    // request, and an operator reading the raw code would reasonably change
-    // the visibility they just chose and try again, to no effect.
-    const detail =
-      code === 'unaudited_client_can_only_post_to_private_accounts'
-        ? 'tant que l’application n’est pas auditée par TikTok, la publication directe n’est possible que vers un compte privé — ce compte est public. La visibilité choisie n’y change rien.'
-        : code
-          ? `${code}: ${upstream?.error?.message ?? ''}`
-          : (error as Error).message;
+
+    // Direct Post is refused for an unaudited app posting to a public
+    // account, and a Business account cannot be made private. The inbox
+    // still takes the video, so the operator gets a draft to finish in the
+    // TikTok app instead of a dead end. The page says this happened: the
+    // choices they made here are applied when they finish the post, so a
+    // silent fallback would misrepresent what was done with them.
+    if (code === 'unaudited_client_can_only_post_to_private_accounts') {
+      log.warn({ date: body.date }, 'direct post not permitted; delivering to inbox');
+
+      return deliverToInbox(accessToken, videoPath, size);
+    }
+    const detail = code ? `${code}: ${upstream?.error?.message ?? ''}` : (error as Error).message;
     log.warn({ err: (error as Error).message, upstream: upstream?.error }, 'direct init failed');
     throw createError({
       statusCode: 502,
@@ -206,9 +212,60 @@ export default defineEventHandler(async (event): Promise<{ publishId: string }> 
     });
   }
 
+  // The post is initialised; if the bytes do not land, TikTok holds a
+  // publish_id that will never complete.
+  await uploadVideo(init.data.upload_url, videoPath, size);
+
+  log.info({ publishId: init.data.publish_id, date: body.date }, 'submitted to tiktok');
+
+  return { publishId: init.data.publish_id, mode: 'direct' };
+});
+
+// The inbox takes the file and nothing else: there is no post_info, because
+// the operator finishes the post in the TikTok app, where they set the same
+// options again.
+async function deliverToInbox(
+  accessToken: string,
+  videoPath: string,
+  size: number,
+): Promise<PublishResult> {
+  let init: { data?: { publish_id?: string; upload_url?: string } };
+  try {
+    init = await $fetch(TIKTOK_ENDPOINTS.inboxInit, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+        'content-type': 'application/json; charset=UTF-8',
+      },
+      body: {
+        source_info: {
+          source: 'FILE_UPLOAD',
+          video_size: size,
+          chunk_size: size,
+          total_chunk_count: 1,
+        },
+      },
+    });
+  } catch (error) {
+    throw createError({
+      statusCode: 502,
+      statusMessage: `Envoi du brouillon refusé par TikTok (${(error as Error).message}).`,
+    });
+  }
+
+  if (!init.data?.publish_id || !init.data?.upload_url) {
+    throw createError({ statusCode: 502, statusMessage: 'Réponse incomplète de TikTok.' });
+  }
+
+  await uploadVideo(init.data.upload_url, videoPath, size);
+
+  return { publishId: init.data.publish_id, mode: 'inbox' };
+}
+
+async function uploadVideo(uploadUrl: string, videoPath: string, size: number): Promise<void> {
   const bytes = await readFile(videoPath);
   try {
-    await $fetch(init.data.upload_url, {
+    await $fetch(uploadUrl, {
       method: 'PUT',
       headers: {
         'content-type': 'video/mp4',
@@ -217,19 +274,9 @@ export default defineEventHandler(async (event): Promise<{ publishId: string }> 
       body: bytes,
     });
   } catch (error) {
-    // The post was initialised but the bytes did not land, so TikTok holds a
-    // publish_id that will never complete.
-    log.warn(
-      { err: (error as Error).message, publishId: init.data.publish_id },
-      'video upload failed',
-    );
     throw createError({
       statusCode: 502,
       statusMessage: `Le téléversement de la vidéo a échoué ; la publication n'aboutira pas (${(error as Error).message}).`,
     });
   }
-
-  log.info({ publishId: init.data.publish_id, date: body.date }, 'submitted to tiktok');
-
-  return { publishId: init.data.publish_id };
-});
+}

@@ -8,6 +8,9 @@ export const TIKTOK_ENDPOINTS = {
   oauthToken: 'https://open.tiktokapis.com/v2/oauth/token/',
   creatorInfo: 'https://open.tiktokapis.com/v2/post/publish/creator_info/query/',
   directInit: 'https://open.tiktokapis.com/v2/post/publish/video/init/',
+  // Used only when Direct Post is refused: the draft lands in the creator's
+  // TikTok app, where they finish the post themselves.
+  inboxInit: 'https://open.tiktokapis.com/v2/post/publish/inbox/video/init/',
   publishStatus: 'https://open.tiktokapis.com/v2/post/publish/status/fetch/',
 } as const;
 

@@ -47,7 +47,7 @@ export default defineEventHandler(async (event): Promise<Buffer> => {
     setResponseStatus(event, 206);
     setHeader(event, 'content-range', `bytes ${start}-${end}/${size}`);
   }
-  setHeader(event, 'content-length', String(length));
+  setHeader(event, 'content-length', length);
 
   const file = await open(videoPath, 'r');
   try {

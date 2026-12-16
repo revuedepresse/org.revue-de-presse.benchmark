@@ -191,7 +191,10 @@ describe('POST /api/tiktok/publish', () => {
   it('returns the publish_id from init', async () => {
     globalThis.$fetch = stubPipeline();
 
-    await expect((await handler())({} as any)).resolves.toEqual({ publishId: 'v_pub_id.123' });
+    await expect((await handler())({} as any)).resolves.toEqual({
+      publishId: 'v_pub_id.123',
+      mode: 'direct',
+    });
   });
 });
 
@@ -263,7 +266,10 @@ describe('POST /api/tiktok/publish — who is allowed to ask', () => {
     setHeaders();
     globalThis.$fetch = stubPipeline();
 
-    await expect((await handler())({} as any)).resolves.toEqual({ publishId: 'v_pub_id.123' });
+    await expect((await handler())({} as any)).resolves.toEqual({
+      publishId: 'v_pub_id.123',
+      mode: 'direct',
+    });
   });
 });
 
@@ -320,27 +326,69 @@ describe('POST /api/tiktok/publish — what TikTok actually said', () => {
   });
 });
 
-describe('POST /api/tiktok/publish — the audit gate, in words', () => {
-  it('explains the unaudited-client refusal instead of quoting TikTok at the operator', async () => {
-    const upstream: any = new Error('[POST] "video/init/": 403');
-    upstream.statusCode = 403;
-    upstream.data = {
-      error: {
-        code: 'unaudited_client_can_only_post_to_private_accounts',
-        message: 'Please review our integration guidelines at https://…',
-      },
+describe('POST /api/tiktok/publish — when Direct Post is not yet permitted', () => {
+  // TikTok refuses Direct Post from an unaudited app to a public account,
+  // and a Business account cannot be made private. The inbox still accepts
+  // the video, so the operator gets a draft to finish in the app rather than
+  // a dead end — announced, never silently.
+  function unaudited(): any {
+    const refusal: any = new Error('[POST] "video/init/": 403');
+    refusal.statusCode = 403;
+    refusal.data = {
+      error: { code: 'unaudited_client_can_only_post_to_private_accounts', message: 'x' },
     };
+
+    return vi
+      .fn()
+      .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
+      .mockResolvedValueOnce(CREATOR_INFO)
+      .mockRejectedValueOnce(refusal)
+      .mockResolvedValueOnce({
+        data: { publish_id: 'v_inbox.9', upload_url: 'https://upload.example.test/i' },
+      })
+      .mockResolvedValueOnce({});
+  }
+
+  it('delivers the video to the inbox and says that is what it did', async () => {
+    globalThis.$fetch = unaudited();
+
+    await expect((await handler())({} as any)).resolves.toEqual({
+      publishId: 'v_inbox.9',
+      mode: 'inbox',
+    });
+  });
+
+  it('sends no post_info to the inbox, which has nowhere to put it', async () => {
+    globalThis.$fetch = unaudited();
+
+    await (await handler())({} as any);
+
+    const inbox = globalThis.$fetch.mock.calls.find((c: any[]) =>
+      String(c[0]).includes('/inbox/video/init/'),
+    );
+    expect(inbox).toBeDefined();
+    expect(inbox[1].body.post_info).toBeUndefined();
+  });
+
+  it('reports a real Direct Post as a direct one', async () => {
+    globalThis.$fetch = stubPipeline();
+
+    await expect((await handler())({} as any)).resolves.toEqual({
+      publishId: 'v_pub_id.123',
+      mode: 'direct',
+    });
+  });
+
+  it('does not fall back for a refusal that falling back would not fix', async () => {
+    const other: any = new Error('[POST] "video/init/": 403');
+    other.statusCode = 403;
+    other.data = { error: { code: 'spam_risk_too_many_posts', message: 'x' } };
     globalThis.$fetch = vi
       .fn()
       .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
       .mockResolvedValueOnce(CREATOR_INFO)
-      .mockRejectedValueOnce(upstream);
+      .mockRejectedValueOnce(other);
 
-    await expect((await handler())({} as any)).rejects.toMatchObject({
-      statusCode: 502,
-      // The operator needs to know it is the account that blocks this, not
-      // the visibility they just chose.
-      statusMessage: expect.stringMatching(/compte.*(public|privé)/i),
-    });
+    await expect((await handler())({} as any)).rejects.toMatchObject({ statusCode: 502 });
   });
 });
