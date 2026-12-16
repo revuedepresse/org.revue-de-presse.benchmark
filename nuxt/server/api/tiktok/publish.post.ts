@@ -110,25 +110,39 @@ export default defineEventHandler(async (event): Promise<{ publishId: string }> 
     brand_content_toggle: brandedContent,
   };
 
-  const init = await $fetch<{
+  type InitResponse = {
     data?: { publish_id?: string; upload_url?: string };
     error?: { code?: string; message?: string };
-  }>(TIKTOK_ENDPOINTS.directInit, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${accessToken}`,
-      'content-type': 'application/json; charset=UTF-8',
-    },
-    body: {
-      post_info: postInfo,
-      source_info: {
-        source: 'FILE_UPLOAD',
-        video_size: size,
-        chunk_size: size,
-        total_chunk_count: 1,
+  };
+
+  let init: InitResponse;
+  try {
+    init = await $fetch<InitResponse>(TIKTOK_ENDPOINTS.directInit, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+        'content-type': 'application/json; charset=UTF-8',
       },
-    },
-  });
+      body: {
+        post_info: postInfo,
+        source_info: {
+          source: 'FILE_UPLOAD',
+          video_size: size,
+          chunk_size: size,
+          total_chunk_count: 1,
+        },
+      },
+    });
+  } catch (error) {
+    // Nothing was uploaded, so the post did not go out. Saying so plainly
+    // matters more than the status code: the operator needs to know whether
+    // to press the button again.
+    log.warn({ err: (error as Error).message }, 'direct init failed');
+    throw createError({
+      statusCode: 502,
+      statusMessage: `TikTok n'a pas accepté la demande de publication ; rien n'a été envoyé (${(error as Error).message}).`,
+    });
+  }
 
   const code = init.error?.code;
   if ((code && code !== 'ok') || !init.data?.publish_id || !init.data?.upload_url) {
@@ -140,14 +154,27 @@ export default defineEventHandler(async (event): Promise<{ publishId: string }> 
   }
 
   const bytes = await readFile(videoPath);
-  await $fetch(init.data.upload_url, {
-    method: 'PUT',
-    headers: {
-      'content-type': 'video/mp4',
-      'content-range': `bytes 0-${size - 1}/${size}`,
-    },
-    body: bytes,
-  });
+  try {
+    await $fetch(init.data.upload_url, {
+      method: 'PUT',
+      headers: {
+        'content-type': 'video/mp4',
+        'content-range': `bytes 0-${size - 1}/${size}`,
+      },
+      body: bytes,
+    });
+  } catch (error) {
+    // The post was initialised but the bytes did not land, so TikTok holds a
+    // publish_id that will never complete.
+    log.warn(
+      { err: (error as Error).message, publishId: init.data.publish_id },
+      'video upload failed',
+    );
+    throw createError({
+      statusCode: 502,
+      statusMessage: `Le téléversement de la vidéo a échoué ; la publication n'aboutira pas (${(error as Error).message}).`,
+    });
+  }
 
   log.info({ publishId: init.data.publish_id, date: body.date }, 'submitted to tiktok');
 

@@ -28,7 +28,17 @@ export default defineEventHandler(async (): Promise<CreatorInfo> => {
     return await fetchCreatorInfo(accessToken);
   } catch (error) {
     if (error instanceof TikTokUpstreamError) {
-      log.warn({ err: error.message }, 'creator_info refused');
+      log.warn({ err: error.message, upstream: error.upstreamStatus }, 'creator_info refused');
+      // A 401 from TikTok with a freshly minted token means the grant is
+      // missing the Direct Post scope: `video.upload` fills the inbox but
+      // cannot query the creator, and only `video.publish` can.
+      if (error.upstreamStatus === 401) {
+        throw createError({
+          statusCode: 401,
+          statusMessage:
+            'TikTok a refusé le jeton : cette autorisation ne couvre pas video.publish. Relancez `make tiktok-bootstrap` avec TIKTOK_SCOPES=user.info.basic,video.publish.',
+        });
+      }
       throw createError({ statusCode: 502, statusMessage: error.message });
     }
     throw error;

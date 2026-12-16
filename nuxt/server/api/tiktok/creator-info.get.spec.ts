@@ -120,3 +120,36 @@ describe('GET /api/tiktok/creator-info', () => {
     await expect(handler({} as any)).rejects.toMatchObject({ statusCode: 502 });
   });
 });
+
+describe('GET /api/tiktok/creator-info — upstream HTTP failures', () => {
+  // $fetch throws on a non-2xx, so these never reach the `error` object the
+  // tests above cover. An operator who sees the raw FetchError learns
+  // nothing; these are the messages that tell them what to do.
+  function rejectCreatorInfo(status: number): any {
+    const error: any = new Error(`[POST] "creator_info/query": ${status}`);
+    error.statusCode = status;
+    return vi
+      .fn()
+      .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
+      .mockRejectedValueOnce(error);
+  }
+
+  it('answers 401 naming the missing scope when TikTok rejects the token', async () => {
+    globalThis.$fetch = rejectCreatorInfo(401);
+
+    const handler = (await import('./creator-info.get')).default;
+
+    await expect(handler({} as any)).rejects.toMatchObject({
+      statusCode: 401,
+      statusMessage: expect.stringContaining('video.publish'),
+    });
+  });
+
+  it('answers 502 when TikTok fails for another reason', async () => {
+    globalThis.$fetch = rejectCreatorInfo(503);
+
+    const handler = (await import('./creator-info.get')).default;
+
+    await expect(handler({} as any)).rejects.toMatchObject({ statusCode: 502 });
+  });
+});

@@ -12,10 +12,22 @@ export const TIKTOK_ENDPOINTS = {
 } as const;
 
 export class TikTokUpstreamError extends Error {
-  constructor(message: string) {
+  // The HTTP status TikTok answered with, when it answered with one. A 401
+  // here is not our credentials failing — the token mint already succeeded —
+  // but the token lacking the scope the call needs.
+  readonly upstreamStatus?: number;
+
+  constructor(message: string, upstreamStatus?: number) {
     super(message);
     this.name = 'TikTokUpstreamError';
+    this.upstreamStatus = upstreamStatus;
   }
+}
+
+function statusOf(error: unknown): number | undefined {
+  const candidate = error as { statusCode?: number; status?: number; response?: { status?: number } };
+
+  return candidate?.statusCode ?? candidate?.status ?? candidate?.response?.status;
 }
 
 type CreatorInfoPayload = {
@@ -35,14 +47,24 @@ type CreatorInfoPayload = {
 // the account's real capabilities from here — the publish route calls this
 // function rather than the HTTP route, so there is one path to drift from.
 export async function fetchCreatorInfo(accessToken: string): Promise<CreatorInfo> {
-  // Provided by Nitro at runtime; under test, stubbed on globalThis.
-  const payload = await $fetch<CreatorInfoPayload>(TIKTOK_ENDPOINTS.creatorInfo, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${accessToken}`,
-      'content-type': 'application/json; charset=UTF-8',
-    },
-  });
+  let payload: CreatorInfoPayload;
+  try {
+    // Provided by Nitro at runtime; under test, stubbed on globalThis.
+    payload = await $fetch<CreatorInfoPayload>(TIKTOK_ENDPOINTS.creatorInfo, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+        'content-type': 'application/json; charset=UTF-8',
+      },
+    });
+  } catch (error) {
+    // $fetch throws on a non-2xx, so this is the only place an HTTP-level
+    // refusal can be turned into something the operator can act on.
+    throw new TikTokUpstreamError(
+      `creator_info/query failed: ${(error as Error).message}`,
+      statusOf(error),
+    );
+  }
 
   // TikTok reports refusals in an `error` object with HTTP 200, and `ok` is
   // its one non-failing code.

@@ -181,3 +181,43 @@ describe('POST /api/tiktok/publish', () => {
     await expect((await handler())({} as any)).resolves.toEqual({ publishId: 'v_pub_id.123' });
   });
 });
+
+describe('POST /api/tiktok/publish — upstream HTTP failures', () => {
+  // $fetch throws on a non-2xx. Left unwrapped these surface as a 500 with a
+  // FetchError string, which tells the operator nothing about whether the
+  // post went out.
+  function failingAt(step: 'init' | 'upload'): any {
+    const error: any = new Error('upstream refused');
+    error.statusCode = 500;
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
+      .mockResolvedValueOnce(CREATOR_INFO);
+
+    if (step === 'init') {
+      return fetchMock.mockRejectedValueOnce(error);
+    }
+
+    return fetchMock
+      .mockResolvedValueOnce({
+        data: { publish_id: 'v_pub_id.123', upload_url: 'https://upload.example.test/v1' },
+      })
+      .mockRejectedValueOnce(error);
+  }
+
+  it('answers 502 when TikTok refuses the init over HTTP', async () => {
+    globalThis.$fetch = failingAt('init');
+
+    await expect((await handler())({} as any)).rejects.toMatchObject({ statusCode: 502 });
+  });
+
+  it('answers 502 when the video upload fails', async () => {
+    globalThis.$fetch = failingAt('upload');
+
+    await expect((await handler())({} as any)).rejects.toMatchObject({
+      statusCode: 502,
+      statusMessage: expect.stringMatching(/téléversement|envoi/i),
+    });
+  });
+});
