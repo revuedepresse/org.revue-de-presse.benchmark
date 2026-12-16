@@ -36,7 +36,7 @@ export default defineEventHandler(async (): Promise<CreatorInfo> => {
         throw createError({
           statusCode: 401,
           statusMessage:
-            'TikTok a refusé le jeton : cette autorisation ne couvre pas video.publish. Relancez `make tiktok-bootstrap` avec TIKTOK_SCOPES=user.info.basic,video.publish.',
+            'TikTok a refusé le jeton : cette autorisation ne couvre pas video.publish. Relancez `make tiktok-bootstrap` avec TIKTOK_SCOPES=user.info.basic,video.upload,video.publish.',
         });
       }
       throw createError({ statusCode: 502, statusMessage: error.message });
