@@ -259,6 +259,10 @@ async function deliverToInbox(
 
   await uploadVideo(init.data.upload_url, videoPath, size);
 
+  // Without this the id of a delivered draft exists only in the browser tab
+  // that asked for it, and there is no way to ask TikTok what became of it.
+  log.info({ publishId: init.data.publish_id }, 'delivered to tiktok inbox');
+
   return { publishId: init.data.publish_id, mode: 'inbox' };
 }
 
