@@ -77,10 +77,6 @@ describe('loadEnv', () => {
     expect(() => loadEnv()).toThrow(/PUBLISH_MODE/);
   });
 
-  it('accepts PUBLISH_MODE=direct', () => {
-    stubAll({ PUBLISH_MODE: 'direct' });
-    expect(loadEnv().PUBLISH_MODE).toBe('direct');
-  });
 
   it('coerces DRY_RUN=true', () => {
     stubAll({ DRY_RUN: 'true' });
@@ -150,5 +146,16 @@ describe('loadEnv with an application selected', () => {
     } finally {
       process.env = previous;
     }
+  });
+});
+
+describe('loadEnv rejects public posting from the CLI', () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('rejects PUBLISH_MODE=direct with a message pointing at the studio page', () => {
+    stubAll({ PUBLISH_MODE: 'direct' });
+    expect(() => loadEnv()).toThrow(/studio\/tiktok/);
   });
 });

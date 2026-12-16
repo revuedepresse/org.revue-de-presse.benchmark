@@ -33,7 +33,13 @@ const EnvSchema = z.object({
     .min(1)
     .optional()
     .or(z.literal('').transform(() => undefined)),
-  PUBLISH_MODE:               z.enum(['inbox', 'direct']).default('inbox'),
+  // Public posting moved to the studio page: it is the only surface that can
+  // show the operator the video and let them choose a visibility first.
+  PUBLISH_MODE:               z
+    .enum(['inbox'], {
+      error: 'PUBLISH_MODE accepte uniquement « inbox » : pour publier publiquement, utilisez /studio/tiktok.',
+    })
+    .default('inbox'),
   NUXT_CAPTURE_URL:           z
     .string()
     .url()

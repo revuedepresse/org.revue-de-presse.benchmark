@@ -51,32 +51,8 @@ describe('publishVideo', () => {
     expect(initBody.post_info).toBeUndefined();
   });
 
-  it('direct mode: init has post_info with title + video_cover_timestamp_ms=23500', async () => {
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(jsonResponse({ data: { publish_id: 'p2', upload_url: 'https://upload.example/u' } }))
-      .mockResolvedValueOnce(new Response('', { status: 201 }))
-      .mockResolvedValueOnce(jsonResponse({ data: { status: 'PUBLISH_COMPLETE' } }));
-    vi.stubGlobal('fetch', fetchMock);
 
-    const r = await publishVideo({
-      accessToken: 'at',
-      mp4Path: mp4Path(),
-      caption: 'hello',
-      mode: 'direct',
-      pollIntervalMs: 1,
-      pollTimeoutMs: 5000,
-    });
-    expect(r.finalStatus).toBe('PUBLISHED');
-
-    const initBody = JSON.parse(fetchMock.mock.calls[0][1].body as string);
-    expect(String(fetchMock.mock.calls[0][0])).toMatch(/post\/publish\/video\/init/);
-    expect(initBody.post_info.title).toBe('hello');
-    expect(initBody.post_info.video_cover_timestamp_ms).toBe(23500);
-    expect(initBody.post_info.privacy_level).toBe('PUBLIC_TO_EVERYONE');
-    expect(initBody.source_info.source).toBe('FILE_UPLOAD');
-  });
-
-  it('direct mode PUBLISH_COMPLETE returns postUrls built from publicaly_available_post_id', async () => {
+  it('maps publicaly_available_post_id onto postUrls when TikTok reports one', async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(jsonResponse({ data: { publish_id: 'p3', upload_url: 'https://upload.example/u' } }))
       .mockResolvedValueOnce(new Response('', { status: 201 }))
@@ -89,7 +65,7 @@ describe('publishVideo', () => {
       accessToken: 'at',
       mp4Path: mp4Path(),
       caption: 'hello',
-      mode: 'direct',
+      mode: 'inbox',
       pollIntervalMs: 1,
       pollTimeoutMs: 5000,
     });
@@ -147,5 +123,35 @@ describe('publishVideo', () => {
       accessToken: 'at', mp4Path: mp4Path(), caption: '', mode: 'inbox',
       pollIntervalMs: 1, pollTimeoutMs: 5000,
     })).rejects.toBeInstanceOf(TikTokPublishFailedError);
+  });
+});
+
+describe('publishVideo never posts publicly', () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  it('fills the inbox and sends no privacy_level, whatever mode it is handed', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ data: { publish_id: 'p1', upload_url: 'https://upload.example/u' } }))
+      .mockResolvedValueOnce(new Response('', { status: 201 }))
+      .mockResolvedValueOnce(jsonResponse({ data: { status: 'SEND_TO_USER_INBOX' } }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await publishVideo({
+      accessToken: 'at',
+      mp4Path: mp4Path(),
+      caption: 'une légende',
+      // Direct mode was retired: visibility is the operator's choice on
+      // /studio/tiktok, never a CLI default.
+      // @ts-expect-error retired mode, kept here to prove it cannot post
+      mode: 'direct',
+      pollIntervalMs: 1,
+      pollTimeoutMs: 5000,
+    });
+
+    const [initUrl, initCall] = fetchMock.mock.calls[0];
+    expect(String(initUrl)).toContain('/inbox/video/init/');
+    const initBody = JSON.parse(String(initCall.body));
+    expect(initBody.post_info).toBeUndefined();
+    expect(JSON.stringify(initBody)).not.toContain('privacy_level');
   });
 });

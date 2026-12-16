@@ -8,7 +8,6 @@ import {
   TikTokPublishFailedError,
   TikTokStatusTimeoutError,
 } from './types.ts';
-import { CHOREO_TOTAL_MS } from '../render/scrollChoreo.ts';
 
 // TikTok handle the bootstrap signs in as. The Content Posting API returns
 // raw post IDs in `publicaly_available_post_id`; the public video URL is
@@ -19,7 +18,7 @@ export interface PublishOpts {
   accessToken: string;
   mp4Path: string;
   caption: string;
-  mode: 'inbox' | 'direct';
+  mode: 'inbox';
   pollIntervalMs?: number;
   pollTimeoutMs?: number;
 }
@@ -27,9 +26,8 @@ export interface PublishOpts {
 export interface PublishResult {
   publishId: string;
   finalStatus: 'INBOX_DELIVERED' | 'PUBLISHED';
-  // Public TikTok URLs, populated only when direct-mode polling returns
-  // `publicaly_available_post_id` on PUBLISH_COMPLETE. Inbox-mode drafts
-  // have no public URL until the operator finalises the post in-app.
+  // Kept for the status shape TikTok returns; the CLI only ever fills the
+  // inbox, so a draft has no public URL until the operator finalises it.
   postUrls?: string[];
 }
 
@@ -37,34 +35,18 @@ export async function publishVideo(opts: PublishOpts): Promise<PublishResult> {
   const stats = await stat(opts.mp4Path);
   const bytes = stats.size;
 
-  // 1. init
-  const initUrl = opts.mode === 'inbox' ? TIKTOK.inboxInit : TIKTOK.directInit;
-  const initBody =
-    opts.mode === 'inbox'
-      ? {
-          source_info: {
-            source: 'FILE_UPLOAD',
-            video_size: bytes,
-            chunk_size: bytes,
-            total_chunk_count: 1,
-          },
-        }
-      : {
-          post_info: {
-            title: opts.caption,
-            privacy_level: 'PUBLIC_TO_EVERYONE',
-            disable_duet: false,
-            disable_stitch: false,
-            disable_comment: false,
-            video_cover_timestamp_ms: CHOREO_TOTAL_MS,
-          },
-          source_info: {
-            source: 'FILE_UPLOAD',
-            video_size: bytes,
-            chunk_size: bytes,
-            total_chunk_count: 1,
-          },
-        };
+  // 1. init — the inbox, always. Direct Post sets visibility, and nothing
+  // here can ask the operator what it should be: that happens on
+  // /studio/tiktok, where they see the video and choose before confirming.
+  const initUrl = TIKTOK.inboxInit;
+  const initBody = {
+    source_info: {
+      source: 'FILE_UPLOAD',
+      video_size: bytes,
+      chunk_size: bytes,
+      total_chunk_count: 1,
+    },
+  };
 
   const initRes = await fetch(initUrl, {
     method: 'POST',

@@ -110,11 +110,11 @@ async function main(): Promise<number> {
   });
   const highlights = await client.fetchTopTen(date);
   const caption = buildCaption(highlights, date);
-  if (env.PUBLISH_MODE === 'inbox') {
-    process.stdout.write('\n--- Suggested caption (paste in TikTok app) ---\n');
-    process.stdout.write(caption);
-    process.stdout.write('\n--- end caption ---\n');
-  }
+  // The CLI delivers a draft to the inbox; the caption is printed for the
+  // operator to paste, in the app or on /studio/tiktok.
+  process.stdout.write('\n--- Suggested caption (paste in TikTok app) ---\n');
+  process.stdout.write(caption);
+  process.stdout.write('\n--- end caption ---\n');
 
   // 4. dry-run short-circuit
   if (env.DRY_RUN) {
@@ -173,7 +173,7 @@ async function main(): Promise<number> {
     const r = await publishVideo({
       accessToken: access,
       mp4Path,
-      caption: env.PUBLISH_MODE === 'direct' ? caption : '',
+      caption: '',
       mode: env.PUBLISH_MODE,
     });
     logger.info(
