@@ -39,6 +39,7 @@ function statusOf(error: unknown): number | undefined {
 type CreatorInfoPayload = {
   data?: {
     creator_nickname?: string;
+    creator_username?: string;
     creator_avatar_url?: string | null;
     privacy_level_options?: unknown[];
     comment_disabled?: boolean;
@@ -86,6 +87,7 @@ export async function fetchCreatorInfo(accessToken: string): Promise<CreatorInfo
 
   return {
     nickname: data.creator_nickname,
+    username: data.creator_username ?? null,
     avatarUrl: data.creator_avatar_url ?? null,
     // A level this app cannot render is dropped rather than passed on: the
     // page would have no label for it and no way to send it back safely.

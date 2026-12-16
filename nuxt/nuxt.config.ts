@@ -81,7 +81,10 @@ export default defineNuxtConfig({
   // it, because the directory that triggers it never reaches CI.
   srcDir: '.',
 
-  devtools: { enabled: true },
+  // The floating DevTools button sits over the page and lands in any screen
+  // recording. NUXT_DEVTOOLS=false turns it off for a capture without
+  // changing anyone's ordinary dev session.
+  devtools: { enabled: process.env.NUXT_DEVTOOLS !== 'false' },
   ssr: true,
 
   devServer: devTls

@@ -72,10 +72,18 @@ async function run(step: StudioStep): Promise<void> {
     }
 
     case 'pick-date': {
-      const field = page.locator('input[type="date"]');
+      // A select, not a free date field: the page only offers days that have
+      // a render, so there is no empty state to film.
+      const field = page.locator('select');
+      await field.waitFor({ state: 'visible', timeout: 20_000 });
+      const offered = await field.locator(`option[value="${step.date}"]`).count();
+      if (offered === 0) {
+        const days = await field.locator('option').allTextContents();
+        throw new Error(`no render for ${step.date}; the page offers: ${days.join(', ') || 'none'}`);
+      }
       await humanClick(page, field);
-      await field.fill(step.date);
-      await page.waitForTimeout(1200);
+      await field.selectOption(step.date);
+      await page.waitForTimeout(1000);
       await beat(page, step.caption, 900);
       return;
     }

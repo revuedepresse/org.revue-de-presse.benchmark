@@ -4,6 +4,9 @@ import { yesterdayYmd } from '~/utils/dates';
 import {
   brandedContentBlockedReason,
   canPublish,
+  publishBlockedReason,
+  postUrlFor,
+  statusLabelFor,
   type CreatorInfo,
   type PrivacyLevel,
 } from '~/utils/tiktok';
@@ -119,6 +122,21 @@ const choices = computed(() => ({
 // Once a post is accepted the button closes: `publishing` going false must
 // not re-arm it with every choice still selected, or a second press posts the
 // same render again.
+// What is standing between the operator and the button, if anything.
+const blockedReason = computed(() => {
+  if (publishing.value) {
+    return null;
+  }
+  if (publishId.value !== null) {
+    return 'Cette journée a déjà été publiée. Choisissez-en une autre pour republier.';
+  }
+  if (videoMissing.value) {
+    return 'Aucune vidéo rendue pour cette journée : choisissez-en une autre.';
+  }
+
+  return publishBlockedReason(choices.value);
+});
+
 const ready = computed(
   () =>
     canPublish(choices.value) &&
@@ -138,19 +156,27 @@ const declaration = computed(() => {
   return 'En publiant, vous acceptez les conditions d’utilisation de la musique de TikTok.';
 });
 
-const statusLabel = computed(() => {
-  switch (publishStatus.value) {
-    case 'PROCESSING_UPLOAD':
-    case 'PROCESSING_DOWNLOAD':
-      return 'TikTok traite la vidéo…';
-    case 'PUBLISH_COMPLETE':
-      return 'Publication terminée.';
-    case 'FAILED':
-      return 'La publication a échoué.';
-    default:
-      return publishStatus.value;
-  }
-});
+const statusLabel = computed(() =>
+  publishStatus.value === null ? null : statusLabelFor(publishStatus.value),
+);
+
+// A published post, as somewhere to click rather than a number to read.
+const publishedLinks = computed(() =>
+  postIds.value.map((id) => ({ id, url: postUrlFor(creator.value?.username ?? null, id) })),
+);
+
+// Days the operator can choose between, in words.
+const dateChoices = computed(() =>
+  availableDates.value.map((value) => ({
+    value,
+    label: new Date(`${value}T12:00:00`).toLocaleDateString('fr-FR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }),
+  })),
+);
 
 async function poll(): Promise<void> {
   if (!publishId.value) {
@@ -245,7 +271,14 @@ async function publish(): Promise<void> {
         </div>
         <label class="field field--inline">
           <span class="field__label">Journée</span>
-          <input v-model="date" type="date" class="field__input" />
+          <select v-model="date" class="field__input">
+            <option v-for="choice in dateChoices" :key="choice.value" :value="choice.value">
+              {{ choice.label }}
+            </option>
+          </select>
+          <span v-if="dateChoices.length === 0" class="field__count">
+            Aucune journée rendue pour l'instant.
+          </span>
         </label>
       </section>
 
@@ -254,14 +287,14 @@ async function publish(): Promise<void> {
           Chargement du compte TikTok…
         </p>
         <p v-else-if="creatorError" class="notice notice--error">
-          Compte TikTok indisponible&nbsp;:
-          {{ creatorErrorMessage }}
+          Compte TikTok indisponible&nbsp;: {{ creatorErrorMessage.replace(/`/g, '') }}
         </p>
 
         <template v-else-if="creator">
           <TikTokCreatorCard
             :nickname="creator.nickname"
             :avatar-url="creator.avatarUrl"
+            :username="creator.username"
           />
 
           <label class="field">
@@ -321,19 +354,20 @@ async function publish(): Promise<void> {
             {{ publishing ? 'Envoi en cours…' : 'Publier sur TikTok' }}
           </button>
 
-          <p v-if="!ready && !publishing" class="studio__gate">
-            {{
-              videoMissing
-                ? 'Aucune vidéo rendue pour cette journée : choisissez-en une autre.'
-                : 'Choisissez qui peut voir la publication pour activer le bouton.'
-            }}
-          </p>
+          <p v-if="blockedReason" class="studio__gate">{{ blockedReason }}</p>
 
           <p v-if="publishStatus" class="notice">{{ statusLabel }}</p>
           <p v-if="statusNote" class="notice">{{ statusNote }}</p>
           <p v-if="failure" class="notice notice--error">{{ failure }}</p>
-          <p v-if="postIds.length" class="notice notice--done">
-            Publiée&nbsp;: {{ postIds.join(', ') }}
+          <p v-if="publishedLinks.length" class="notice notice--done">
+            En ligne sur TikTok&nbsp;:
+            <template v-for="(post, index) in publishedLinks" :key="post.id">
+              <span v-if="index > 0">, </span>
+              <a v-if="post.url" :href="post.url" target="_blank" rel="noopener noreferrer">
+                voir la publication
+              </a>
+              <span v-else>{{ post.id }}</span>
+            </template>
           </p>
         </template>
       </section>
@@ -541,5 +575,10 @@ async function publish(): Promise<void> {
 .notice--done {
   background: var(--color-vanity-metric-retweet-bg);
   color: var(--color-vanity-metric-retweet);
+}
+
+.notice--done a {
+  color: inherit;
+  font-weight: 600;
 }
 </style>

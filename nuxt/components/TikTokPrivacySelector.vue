@@ -32,7 +32,9 @@ defineEmits<{ 'update:modelValue': [PrivacyLevel] }>();
       <span class="privacy__label">{{ PRIVACY_LABELS[level] }}</span>
     </label>
 
-    <p class="privacy__hint">Aucune valeur n'est sélectionnée par défaut.</p>
+    <p v-if="modelValue === null" class="privacy__hint">
+      Aucune valeur n'est sélectionnée par défaut.
+    </p>
   </fieldset>
 </template>
 

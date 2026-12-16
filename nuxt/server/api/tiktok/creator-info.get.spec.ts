@@ -55,6 +55,7 @@ describe('GET /api/tiktok/creator-info', () => {
 
     expect(info).toEqual({
       nickname: 'Revue de presse',
+      username: 'revue_2_presse',
       avatarUrl: 'https://cdn.example.test/avatar.jpg',
       privacyLevelOptions: ['PUBLIC_TO_EVERYONE', 'FOLLOWER_OF_CREATOR', 'SELF_ONLY'],
       commentDisabled: false,

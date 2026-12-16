@@ -22,6 +22,10 @@ export function isPrivacyLevel(value: unknown): value is PrivacyLevel {
 // hardcoded list.
 export type CreatorInfo = {
   nickname: string;
+  // The account's handle, as TikTok reports it. Null when it does not: the
+  // card then shows the nickname alone rather than asserting a handle nobody
+  // confirmed.
+  username: string | null;
   avatarUrl: string | null;
   privacyLevelOptions: PrivacyLevel[];
   commentDisabled: boolean;
@@ -60,19 +64,56 @@ export function brandedContentBlockedReason(privacyLevel: PrivacyLevel | null): 
   return 'Un contenu sponsorisé ne peut pas être publié en « Moi uniquement ».';
 }
 
-// Whether the confirm action may be offered. Declaring commercial content
-// without saying which kind leaves the disclosure meaningless, so that
-// counts as unfinished rather than as a default.
-export function canPublish(choices: PublishChoices): boolean {
+// Why the confirm action is not available, in the operator's words, or null
+// when it is. One function rather than a boolean and a separate hint: a hint
+// that names a different control than the one actually blocking is worse than
+// no hint, and that is exactly what drifts when the two are written apart.
+export function publishBlockedReason(choices: PublishChoices): string | null {
   if (choices.privacyLevel === null) {
-    return false;
+    return 'Choisissez qui peut voir cette publication.';
   }
+  // Declaring commercial content without saying which kind leaves the
+  // disclosure disclosing nothing.
   if (choices.commercialContent && !choices.yourBrand && !choices.brandedContent) {
-    return false;
+    return 'Indiquez s’il s’agit de votre marque ou d’un contenu sponsorisé.';
   }
-  if (choices.brandedContent && brandedContentBlockedReason(choices.privacyLevel) !== null) {
-    return false;
+  if (choices.brandedContent) {
+    const blocked = brandedContentBlockedReason(choices.privacyLevel);
+    if (blocked !== null) {
+      return blocked;
+    }
   }
 
-  return true;
+  return null;
+}
+
+// Whether the confirm action may be offered at all.
+export function canPublish(choices: PublishChoices): boolean {
+  return publishBlockedReason(choices) === null;
+}
+
+
+// Every status TikTok reports, in words. A screen recording that shows
+// PROCESSING_UPLOAD to a reviewer is showing them the wire format; the point
+// of the page is that it speaks to the operator.
+const STATUS_LABELS: Record<string, string> = {
+  PROCESSING_UPLOAD: 'TikTok reçoit la vidéo…',
+  PROCESSING_DOWNLOAD: 'TikTok traite la vidéo…',
+  SEND_TO_USER_INBOX: 'Brouillon déposé dans votre boîte de réception TikTok.',
+  PUBLISH_COMPLETE: 'Publication terminée.',
+  FAILED: 'La publication a échoué.',
+};
+
+export function statusLabelFor(status: string): string {
+  return STATUS_LABELS[status] ?? 'Traitement en cours chez TikTok…';
+}
+
+// The public address of a published post. Null rather than a guess: a link
+// that 404s in front of a reviewer is worse than no link.
+export function postUrlFor(username: string | null, postId: string): string | null {
+  if (!username || !postId) {
+    return null;
+  }
+
+  return `https://www.tiktok.com/@${username}/video/${postId}`;
 }
