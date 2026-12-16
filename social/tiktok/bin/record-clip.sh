@@ -63,6 +63,14 @@ ffmpeg -nostdin -loglevel error -y -i "$raw" \
   -c:a aac -b:a 96k -movflags +faststart \
   "$final"
 
+# An interrupted transcode leaves a headerless file that looks like an MP4
+# and plays nowhere. Catch it here rather than at the upload form.
+if ! ffprobe -v error -show_entries format=duration -of csv=p=0 "$final" >/dev/null 2>&1; then
+  echo "transcode did not finish: $final is not playable." >&2
+  echo "the capture is kept at $raw — re-run the ffmpeg step on it." >&2
+  exit 1
+fi
+
 size=$(stat -f%z "$final")
 printf 'wrote %s (%s MB)\n' "$final" "$((size / 1024 / 1024))"
 
