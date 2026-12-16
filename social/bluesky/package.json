@@ -38,7 +38,7 @@
   "dependencies": {
     "@atproto/api": "^0.33.3",
     "@atproto/jwk-jose": "^0.2.5",
-    "@atproto/oauth-client-node": "^0.5.25",
+    "@atproto/oauth-client-node": "^0.6.0",
     "pino": "^10.4.0",
     "sharp": "^0.35.6"
   },
