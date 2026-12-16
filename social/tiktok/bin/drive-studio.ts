@@ -28,12 +28,20 @@ function arg(name: string, fallback?: string): string | undefined {
 
 const has = (name: string): boolean => process.argv.includes(`--${name}`);
 
+// How long each step is held. 1 is comfortable for a first viewing; 0.5
+// halves every pause, for a clip that has to be short. Nothing drops below
+// 120ms: faster than that and a viewer cannot see what changed.
+const pace = Math.max(0.15, Number(arg('pace', '1')) || 1);
+const at = (ms: number): number => Math.max(120, Math.round(ms * pace));
+
 const baseUrl = arg('url', process.env.STUDIO_URL ?? 'http://127.0.0.1:3001')!;
 const date = arg('date');
 const level = (arg('level', 'SELF_ONLY') as PrivacyLevel)!;
 
 if (!date) {
-  process.stderr.write('usage: tsx bin/drive-studio.ts --date YYYY-MM-DD [--level L] [--commercial] [--confirm]\n');
+  process.stderr.write(
+    'usage: tsx bin/drive-studio.ts --date YYYY-MM-DD [--level L] [--pace 0.5] [--commercial] [--confirm]\n',
+  );
   process.exit(64);
 }
 
@@ -58,7 +66,7 @@ async function run(step: StudioStep): Promise<void> {
     case 'open': {
       await page.goto(`${baseUrl}/studio/tiktok`, { waitUntil: 'networkidle' });
       await ensureCursor(page);
-      await beat(page, step.caption, 1200);
+      await beat(page, step.caption, at(1200));
       return;
     }
 
@@ -67,7 +75,7 @@ async function run(step: StudioStep): Promise<void> {
       // the page proving it read the account rather than a hardcoded list.
       await page.locator('.creator__name').waitFor({ state: 'visible', timeout: 30_000 });
       const who = await page.locator('.creator__name').innerText();
-      await beat(page, `${step.caption} — ${who}`, 1200);
+      await beat(page, `${step.caption} — ${who}`, at(1100));
       return;
     }
 
@@ -83,8 +91,8 @@ async function run(step: StudioStep): Promise<void> {
       }
       await humanClick(page, field);
       await field.selectOption(step.date);
-      await page.waitForTimeout(1000);
-      await beat(page, step.caption, 900);
+      await page.waitForTimeout(at(800));
+      await beat(page, step.caption, at(900));
       return;
     }
 
@@ -92,7 +100,7 @@ async function run(step: StudioStep): Promise<void> {
       const video = page.locator('.phone__video');
       await video.waitFor({ state: 'visible', timeout: 15_000 });
       await humanClick(page, video);
-      await beat(page, step.caption, 3200);
+      await beat(page, step.caption, at(2600));
       return;
     }
 
@@ -108,7 +116,7 @@ async function run(step: StudioStep): Promise<void> {
       if (checked !== 0) {
         throw new Error(`a visibility is preselected (${checked} checked) — TikTok requires none`);
       }
-      await beat(page, step.caption, 1800);
+      await beat(page, step.caption, at(1700));
       return;
     }
 
@@ -118,25 +126,25 @@ async function run(step: StudioStep): Promise<void> {
         throw new Error(`this account does not offer ${step.level}; pick another --level`);
       }
       await humanClick(page, radio);
-      await beat(page, step.caption, 1400);
+      await beat(page, step.caption, at(1300));
       return;
     }
 
     case 'show-interactions': {
       await page.locator('.interactions').scrollIntoViewIfNeeded();
-      await beat(page, step.caption, 1600);
+      await beat(page, step.caption, at(1500));
       return;
     }
 
     case 'disclose-commercial': {
       const toggle = page.locator('.disclosure__row input').first();
       await humanClick(page, toggle);
-      await pause(page, 600);
+      await pause(page, at(600));
       const kind = page
         .locator('.disclosure__row--nested input')
         .nth(step.brandedContent ? 1 : 0);
       await humanClick(page, kind);
-      await beat(page, step.caption, 1800);
+      await beat(page, step.caption, at(1700));
       return;
     }
 
@@ -146,7 +154,7 @@ async function run(step: StudioStep): Promise<void> {
         throw new Error('confirm is still disabled: the choices do not satisfy the page');
       }
       await humanClick(page, button);
-      await beat(page, step.caption, 1200);
+      await beat(page, step.caption, at(1100));
       return;
     }
 
@@ -156,7 +164,7 @@ async function run(step: StudioStep): Promise<void> {
         .first()
         .waitFor({ state: 'visible', timeout: 180_000 });
       const text = await page.locator('.notice--done, .notice--error').first().innerText();
-      await beat(page, `${step.caption} — ${text}`, 4000);
+      await beat(page, `${step.caption} — ${text}`, at(3500));
       return;
     }
   }
@@ -174,7 +182,7 @@ try {
 
   // Left open deliberately: a recording should end on the result, not on a
   // window vanishing.
-  await pause(page, 6000);
+  await pause(page, at(3000));
 } finally {
   await browser.close();
 }

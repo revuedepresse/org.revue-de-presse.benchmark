@@ -263,7 +263,7 @@ async function publish(): Promise<void> {
             :src="videoUrl"
             controls
             playsinline
-            preload="metadata"
+            preload="auto"
           />
           <p v-else class="phone__empty">
             Aucune vidéo rendue pour le {{ date }}.
