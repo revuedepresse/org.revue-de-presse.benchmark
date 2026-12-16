@@ -38,3 +38,41 @@ export const PRIVACY_LABELS: Record<PrivacyLevel, string> = {
   FOLLOWER_OF_CREATOR: 'Abonnés',
   SELF_ONLY: 'Moi uniquement',
 };
+
+// What the operator has decided so far. `privacyLevel` is null until they
+// choose: TikTok requires that nothing be preselected, so "unchosen" has to
+// be a state the model can hold rather than a default standing in for it.
+export type PublishChoices = {
+  privacyLevel: PrivacyLevel | null;
+  commercialContent: boolean;
+  yourBrand: boolean;
+  brandedContent: boolean;
+};
+
+// TikTok refuses branded content nobody can see. The page disables the
+// control and shows this; publish.post.ts refuses the same combination, so
+// the rule holds whether or not the page was involved.
+export function brandedContentBlockedReason(privacyLevel: PrivacyLevel | null): string | null {
+  if (privacyLevel !== 'SELF_ONLY') {
+    return null;
+  }
+
+  return 'Un contenu sponsorisé ne peut pas être publié en « Moi uniquement ».';
+}
+
+// Whether the confirm action may be offered. Declaring commercial content
+// without saying which kind leaves the disclosure meaningless, so that
+// counts as unfinished rather than as a default.
+export function canPublish(choices: PublishChoices): boolean {
+  if (choices.privacyLevel === null) {
+    return false;
+  }
+  if (choices.commercialContent && !choices.yourBrand && !choices.brandedContent) {
+    return false;
+  }
+  if (choices.brandedContent && brandedContentBlockedReason(choices.privacyLevel) !== null) {
+    return false;
+  }
+
+  return true;
+}
