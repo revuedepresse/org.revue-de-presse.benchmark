@@ -7,6 +7,11 @@ const log = logger.child({ route: '/api/tiktok/status' });
 type StatusResult = {
   status: string;
   failReason?: string;
+  // How much of the file TikTok acknowledges holding. A PROCESSING_UPLOAD
+  // that never advances means one of two very different things, and only
+  // this number tells them apart: short of the file size, the upload is at
+  // fault; equal to it, TikTok has everything and is stalling.
+  uploadedBytes?: number;
   postIds?: string[];
 };
 
@@ -37,6 +42,7 @@ export default defineEventHandler(async (event): Promise<StatusResult> => {
       status?: string;
       fail_reason?: string;
       publicaly_available_post_id?: string[];
+    uploaded_bytes?: number;
     };
     error?: { code?: string; message?: string };
   };
@@ -70,6 +76,10 @@ export default defineEventHandler(async (event): Promise<StatusResult> => {
   const result: StatusResult = { status: payload.data?.status ?? 'UNKNOWN' };
   if (payload.data?.fail_reason) {
     result.failReason = payload.data.fail_reason;
+  }
+
+  if (typeof payload.data?.uploaded_bytes === 'number') {
+    result.uploadedBytes = payload.data.uploaded_bytes;
   }
   if (payload.data?.publicaly_available_post_id?.length) {
     result.postIds = payload.data.publicaly_available_post_id;

@@ -93,3 +93,21 @@ describe('GET /api/tiktok/status — upstream HTTP failures', () => {
     await expect((await handler())({} as any)).rejects.toMatchObject({ statusCode: 502 });
   });
 });
+
+describe('GET /api/tiktok/status — enough to tell a stall from a failure', () => {
+  it('reports how many bytes TikTok has, so a stuck upload is distinguishable', async () => {
+    // PROCESSING_UPLOAD alone cannot say whether the bytes arrived. With
+    // uploaded_bytes, a stall on TikTok's side is one query away instead of
+    // a throwaway script.
+    globalThis.$fetch = vi
+      .fn()
+      .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
+      .mockResolvedValueOnce({
+        data: { status: 'PROCESSING_UPLOAD', uploaded_bytes: 9092699 },
+      });
+
+    const result = await (await handler())({} as any);
+
+    expect(result).toMatchObject({ status: 'PROCESSING_UPLOAD', uploadedBytes: 9092699 });
+  });
+});
