@@ -101,6 +101,16 @@ export default defineNuxtConfig({
   runtimeConfig: {
     apiBaseUrl: '',
     apiClientSecret: '',
+    // TikTok Direct Post, used only by server/api/tiktok/*. Deliberately
+    // outside `public`: the client key, the secret and the refresh token
+    // never reach the browser, so the studio page asks the routes to act
+    // rather than acting itself.
+    // NUXT_TIKTOK_CLIENT_KEY / NUXT_TIKTOK_CLIENT_SECRET / NUXT_TIKTOK_REFRESH_TOKEN
+    tiktokClientKey: '',
+    tiktokClientSecret: '',
+    tiktokRefreshToken: '',
+    // Where the publisher writes `<date>.mp4` (NUXT_TIKTOK_RENDER_DIR).
+    tiktokRenderDir: '',
     public: {
       // Ranking the API applies without ?ranking= (HIGHLIGHTS_DEFAULT_RANKING
       // on the API side, end-of-day in production); the ranking picker shows
