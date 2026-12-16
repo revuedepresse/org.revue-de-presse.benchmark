@@ -11,6 +11,12 @@ export const TIKTOK_ENDPOINTS = {
   publishStatus: 'https://open.tiktokapis.com/v2/post/publish/status/fetch/',
 } as const;
 
+// The same cause deserves the same answer wherever it surfaces: a 401 from a
+// Content Posting call, with a token that was just minted successfully, is a
+// grant missing the Direct Post scope.
+export const SCOPE_HINT =
+  'TikTok a refusé le jeton : cette autorisation ne couvre pas video.publish. Relancez `make tiktok-bootstrap` avec TIKTOK_SCOPES=user.info.basic,video.upload,video.publish.';
+
 export class TikTokUpstreamError extends Error {
   // The HTTP status TikTok answered with, when it answered with one. A 401
   // here is not our credentials failing — the token mint already succeeded —

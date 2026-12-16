@@ -52,6 +52,17 @@ function setBody(body: unknown): void {
   globalThis.readBody = vi.fn().mockResolvedValue(body);
 }
 
+let headers: Record<string, string> = {};
+
+function setHeaders(overrides: Record<string, string | undefined> = {}): void {
+  headers = { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' };
+  for (const [k, v] of Object.entries(overrides)) {
+    if (v === undefined) delete headers[k];
+    else headers[k] = v;
+  }
+  globalThis.getHeader = (_event: unknown, name: string) => headers[name.toLowerCase()];
+}
+
 beforeEach(() => {
   vi.resetModules();
   vi.mocked(stat).mockResolvedValue({ size: 1_048_576 } as any);
@@ -65,6 +76,7 @@ beforeEach(() => {
   globalThis.defineEventHandler = (handler: any) => handler;
   globalThis.createError = (e: any) => Object.assign(new Error(e.statusMessage ?? 'err'), e);
   setBody(VALID_BODY);
+  setHeaders();
 });
 
 afterEach(() => {
@@ -73,6 +85,7 @@ afterEach(() => {
   delete globalThis.defineEventHandler;
   delete globalThis.createError;
   delete globalThis.readBody;
+  delete globalThis.getHeader;
   delete globalThis.$fetch;
 });
 
@@ -218,6 +231,68 @@ describe('POST /api/tiktok/publish — upstream HTTP failures', () => {
     await expect((await handler())({} as any)).rejects.toMatchObject({
       statusCode: 502,
       statusMessage: expect.stringMatching(/téléversement|envoi/i),
+    });
+  });
+});
+
+describe('POST /api/tiktok/publish — who is allowed to ask', () => {
+  // The dev server holds live credentials, so any page in the operator's
+  // browser can reach this route. A form-encoded cross-origin POST needs no
+  // CORS preflight, and every gate below passes with string values
+  // (`commercialContent === true` is false for the string "true"), so without
+  // these two checks a hostile page could publish publicly with its own
+  // caption and no human ever seeing the video.
+  it('refuses a form-encoded body, the shape that crosses origins without a preflight', async () => {
+    setHeaders({ 'content-type': 'application/x-www-form-urlencoded' });
+    globalThis.$fetch = stubPipeline();
+
+    await expect((await handler())({} as any)).rejects.toMatchObject({ statusCode: 415 });
+    expect(globalThis.$fetch).not.toHaveBeenCalled();
+    expect(globalThis.readBody).not.toHaveBeenCalled();
+  });
+
+  it('refuses a request a browser marks as cross-site', async () => {
+    setHeaders({ 'sec-fetch-site': 'cross-site' });
+    globalThis.$fetch = stubPipeline();
+
+    await expect((await handler())({} as any)).rejects.toMatchObject({ statusCode: 403 });
+    expect(globalThis.$fetch).not.toHaveBeenCalled();
+  });
+
+  it('accepts the studio page itself', async () => {
+    setHeaders();
+    globalThis.$fetch = stubPipeline();
+
+    await expect((await handler())({} as any)).resolves.toEqual({ publishId: 'v_pub_id.123' });
+  });
+});
+
+describe('POST /api/tiktok/publish — every page rule enforced again', () => {
+  it('refuses commercial content with neither kind declared', async () => {
+    // canPublish() refuses this in the page; the route has to refuse it too,
+    // or a disclosure that discloses nothing reaches TikTok.
+    setBody({ ...VALID_BODY, commercialContent: true, yourBrand: false, brandedContent: false });
+    globalThis.$fetch = stubPipeline();
+
+    await expect((await handler())({} as any)).rejects.toMatchObject({
+      statusCode: 400,
+      statusMessage: expect.stringMatching(/marque|sponsoris/i),
+    });
+  });
+});
+
+describe('POST /api/tiktok/publish — the scope hint travels', () => {
+  it('answers 401 naming the missing scope, as creator-info does', async () => {
+    const upstream: any = new Error('[POST] "creator_info/query": 401');
+    upstream.statusCode = 401;
+    globalThis.$fetch = vi
+      .fn()
+      .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
+      .mockRejectedValueOnce(upstream);
+
+    await expect((await handler())({} as any)).rejects.toMatchObject({
+      statusCode: 401,
+      statusMessage: expect.stringContaining('video.publish'),
     });
   });
 });

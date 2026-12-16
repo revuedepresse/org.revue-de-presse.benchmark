@@ -78,3 +78,18 @@ describe('GET /api/tiktok/status', () => {
     });
   });
 });
+
+describe('GET /api/tiktok/status — upstream HTTP failures', () => {
+  // A 40-attempt poll runs for two minutes. One non-2xx in the middle must
+  // not read as "the post failed": the post is already accepted.
+  it('answers 502, not a bare FetchError, when status/fetch refuses', async () => {
+    const upstream: any = new Error('[POST] "status/fetch": 503');
+    upstream.statusCode = 503;
+    globalThis.$fetch = vi
+      .fn()
+      .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
+      .mockRejectedValueOnce(upstream);
+
+    await expect((await handler())({} as any)).rejects.toMatchObject({ statusCode: 502 });
+  });
+});

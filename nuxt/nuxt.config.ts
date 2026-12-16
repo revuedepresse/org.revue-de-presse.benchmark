@@ -184,6 +184,9 @@ export default defineNuxtConfig({
     // the 404 page; concrete dated URLs come from urls() below.
     // '/bluesky-callback' is the OAuth redirect target for social/bluesky; it
     // is operational plumbing, not content.
+    // '/studio/**' is the TikTok operator surface: auto-discovery would list
+    // it, and the page's own `robots: noindex` does not stop the sitemap from
+    // naming it.
     // The newsletter pages are public; they are simply not advertised through
     // the sitemap yet.
     exclude: [
@@ -192,6 +195,7 @@ export default defineNuxtConfig({
       '/[day]',
       '/[day]/**',
       '/bluesky-callback',
+      '/studio/**',
       '/lettre-quotidienne',
       '/lettre-quotidienne-coop-medias',
     ],

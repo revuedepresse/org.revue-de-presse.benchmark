@@ -33,6 +33,8 @@ const publishing = ref(false);
 const publishId = ref<string | null>(null);
 const publishStatus = ref<string | null>(null);
 const failure = ref<string | null>(null);
+// A transient reading problem, kept apart from a real failure.
+const statusNote = ref<string | null>(null);
 const postIds = ref<string[]>([]);
 
 const {
@@ -43,26 +45,53 @@ const {
 
 const videoUrl = computed(() => `/api/tiktok/render?date=${date.value}`);
 
-// Whether the chosen day has a render at all. Without this the preview is a
-// broken player and the confirm button offers a post the server would refuse
-// with a 404 — the operator learns the day is empty only after pressing it.
-const videoMissing = ref(false);
-const videoChecking = ref(false);
+// `statusMessage` is the HTTP reason phrase, which HTTP/2 does not carry — it
+// arrives as '' and `??` does not fall through an empty string, so the one
+// message that tells the operator to re-run the bootstrap would render blank.
+const creatorErrorMessage = computed(() => {
+  const error = creatorError.value as
+    | { data?: { statusMessage?: string }; statusMessage?: string; message?: string }
+    | null;
 
-async function checkRender(): Promise<void> {
-  videoChecking.value = true;
-  try {
-    await $fetch(videoUrl.value, { method: 'HEAD' });
-    videoMissing.value = false;
-  } catch {
-    videoMissing.value = true;
-  } finally {
-    videoChecking.value = false;
+  return (
+    error?.data?.statusMessage ||
+    error?.statusMessage ||
+    error?.message ||
+    'raison inconnue'
+  );
+});
+
+// Which days can be posted at all. Asked for once, rather than probed per
+// date: the render route answers GET only, so a HEAD probe reports every day
+// as missing whether or not it has a render.
+const { data: renders } = await useFetch<{ dates: string[] }>('/api/tiktok/renders', {
+  lazy: true,
+  server: false,
+});
+
+const availableDates = computed(() => renders.value?.dates ?? []);
+
+// Open on the most recent day there is something to show, so the page never
+// greets the operator with an empty frame.
+watch(renders, (listing) => {
+  const [latest] = listing?.dates ?? [];
+  if (latest && !availableDates.value.includes(date.value)) {
+    date.value = latest;
   }
-}
+});
 
-watch(date, checkRender);
-onMounted(checkRender);
+// A different day is a different post.
+watch(date, () => {
+  publishId.value = null;
+  publishStatus.value = null;
+  postIds.value = [];
+  failure.value = null;
+  statusNote.value = null;
+});
+
+const videoMissing = computed(
+  () => availableDates.value.length > 0 && !availableDates.value.includes(date.value),
+);
 
 // A level the creator loses access to must not stay selected behind the
 // operator's back.
@@ -87,7 +116,16 @@ const choices = computed(() => ({
   brandedContent: brandedContent.value,
 }));
 
-const ready = computed(() => canPublish(choices.value) && !publishing.value && !videoMissing.value);
+// Once a post is accepted the button closes: `publishing` going false must
+// not re-arm it with every choice still selected, or a second press posts the
+// same render again.
+const ready = computed(
+  () =>
+    canPublish(choices.value) &&
+    !publishing.value &&
+    !videoMissing.value &&
+    publishId.value === null,
+);
 
 const declaration = computed(() => {
   if (!commercialContent.value) {
@@ -120,22 +158,32 @@ async function poll(): Promise<void> {
   }
 
   for (let attempt = 0; attempt < 40; attempt += 1) {
-    const result = await $fetch<{ status: string; failReason?: string; postIds?: string[] }>(
-      '/api/tiktok/status',
-      { query: { publishId: publishId.value } },
-    );
-    publishStatus.value = result.status;
-    if (result.postIds) {
-      postIds.value = result.postIds;
-    }
-    if (result.status === 'PUBLISH_COMPLETE' || result.status === 'FAILED') {
-      if (result.failReason) {
-        failure.value = result.failReason;
+    try {
+      const result = await $fetch<{ status: string; failReason?: string; postIds?: string[] }>(
+        '/api/tiktok/status',
+        { query: { publishId: publishId.value } },
+      );
+      statusNote.value = null;
+      publishStatus.value = result.status;
+      if (result.postIds) {
+        postIds.value = result.postIds;
       }
-      return;
+      if (result.status === 'PUBLISH_COMPLETE' || result.status === 'FAILED') {
+        if (result.failReason) {
+          failure.value = result.failReason;
+        }
+        return;
+      }
+    } catch {
+      // The post is already accepted. Not being able to read its status says
+      // nothing about whether it published, so this keeps asking rather than
+      // telling the operator their post failed when it did not.
+      statusNote.value = 'Statut momentanément indisponible ; TikTok est toujours en train de traiter.';
     }
     await new Promise((resolve) => setTimeout(resolve, 3000));
   }
+
+  statusNote.value = 'TikTok met plus de temps que prévu. Vérifiez le compte avant de republier.';
 }
 
 async function publish(): Promise<void> {
@@ -206,14 +254,14 @@ async function publish(): Promise<void> {
           Chargement du compte TikTok…
         </p>
         <p v-else-if="creatorError" class="notice notice--error">
-          Compte TikTok indisponible&nbsp;: {{ creatorError.statusMessage ?? creatorError.message }}
+          Compte TikTok indisponible&nbsp;:
+          {{ creatorErrorMessage }}
         </p>
 
         <template v-else-if="creator">
           <TikTokCreatorCard
             :nickname="creator.nickname"
             :avatar-url="creator.avatarUrl"
-            username="revue_2_presse"
           />
 
           <label class="field">
@@ -269,8 +317,6 @@ async function publish(): Promise<void> {
             :privacy-level="privacyLevel"
           />
 
-          <p v-if="declaration" class="studio__declaration">{{ declaration }}</p>
-
           <button type="button" class="publish" :disabled="!ready" @click="publish">
             {{ publishing ? 'Envoi en cours…' : 'Publier sur TikTok' }}
           </button>
@@ -284,6 +330,7 @@ async function publish(): Promise<void> {
           </p>
 
           <p v-if="publishStatus" class="notice">{{ statusLabel }}</p>
+          <p v-if="statusNote" class="notice">{{ statusNote }}</p>
           <p v-if="failure" class="notice notice--error">{{ failure }}</p>
           <p v-if="postIds.length" class="notice notice--done">
             Publiée&nbsp;: {{ postIds.join(', ') }}

@@ -1,6 +1,6 @@
 import { stat, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { fetchCreatorInfo, TIKTOK_ENDPOINTS, TikTokUpstreamError } from '../../utils/tiktok';
+import { fetchCreatorInfo, SCOPE_HINT, TIKTOK_ENDPOINTS, TikTokUpstreamError } from '../../utils/tiktok';
 import { getTikTokAccessToken, TikTokAuthUnavailable } from '../../utils/tiktokToken';
 import { logger } from '../../utils/logger';
 import { isPrivacyLevel, type PrivacyLevel } from '../../../utils/tiktok';
@@ -25,6 +25,31 @@ type PublishBody = {
 // again here, because a page is a convenience and this is the gate: a request
 // that skipped the page gets the same answers.
 export default defineEventHandler(async (event): Promise<{ publishId: string }> => {
+  // This route holds live credentials and answers on localhost, so any page
+  // open in the operator's browser can reach it. Two checks, before the body
+  // is even read:
+  //
+  // A cross-origin form-encoded POST is a "simple request": no preflight, no
+  // readable response, and nothing stopping it. Requiring JSON forces a
+  // preflight that no permissive CORS header here will ever answer.
+  const contentType = (getHeader(event, 'content-type') ?? '').toLowerCase();
+  if (!contentType.startsWith('application/json')) {
+    throw createError({
+      statusCode: 415,
+      statusMessage: 'Cette route n’accepte que application/json.',
+    });
+  }
+
+  // And browsers label the caller. The studio page is same-origin; anything
+  // else a browser initiated is not the operator pressing the button.
+  const site = getHeader(event, 'sec-fetch-site');
+  if (site !== undefined && site !== 'same-origin') {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Publication refusée : requête hors de la page studio.',
+    });
+  }
+
   const body = (await readBody(event)) as Partial<PublishBody> | undefined;
 
   // Shape first, so a malformed request never costs a round trip to TikTok.
@@ -42,6 +67,17 @@ export default defineEventHandler(async (event): Promise<{ publishId: string }> 
   const commercial = body.commercialContent === true;
   const brandedContent = commercial && body.brandedContent === true;
   const yourBrand = commercial && body.yourBrand === true;
+
+  // Declaring commercial content without saying which kind leaves the
+  // disclosure disclosing nothing. canPublish() refuses it in the page; it is
+  // refused here too, so the page is a convenience rather than the only gate.
+  if (commercial && !brandedContent && !yourBrand) {
+    throw createError({
+      statusCode: 400,
+      statusMessage:
+        'Indiquez s’il s’agit de votre marque ou d’un contenu sponsorisé avant de publier.',
+    });
+  }
 
   // TikTok refuses branded content that nobody can see. Blocking it here, and
   // not only in the page, is what makes the page's version a convenience
@@ -72,6 +108,11 @@ export default defineEventHandler(async (event): Promise<{ publishId: string }> 
     creator = await fetchCreatorInfo(accessToken);
   } catch (error) {
     if (error instanceof TikTokUpstreamError) {
+      // Same cause, same answer as /api/tiktok/creator-info: a 401 here is a
+      // grant without video.publish, not a transient upstream fault.
+      if (error.upstreamStatus === 401) {
+        throw createError({ statusCode: 401, statusMessage: SCOPE_HINT });
+      }
       throw createError({ statusCode: 502, statusMessage: error.message });
     }
     throw error;

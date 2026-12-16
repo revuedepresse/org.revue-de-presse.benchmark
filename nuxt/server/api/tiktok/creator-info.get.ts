@@ -1,4 +1,4 @@
-import { fetchCreatorInfo, TikTokUpstreamError } from '../../utils/tiktok';
+import { fetchCreatorInfo, SCOPE_HINT, TikTokUpstreamError } from '../../utils/tiktok';
 import { getTikTokAccessToken, TikTokAuthUnavailable } from '../../utils/tiktokToken';
 import { logger } from '../../utils/logger';
 import type { CreatorInfo } from '../../../utils/tiktok';
@@ -33,11 +33,7 @@ export default defineEventHandler(async (): Promise<CreatorInfo> => {
       // missing the Direct Post scope: `video.upload` fills the inbox but
       // cannot query the creator, and only `video.publish` can.
       if (error.upstreamStatus === 401) {
-        throw createError({
-          statusCode: 401,
-          statusMessage:
-            'TikTok a refusé le jeton : cette autorisation ne couvre pas video.publish. Relancez `make tiktok-bootstrap` avec TIKTOK_SCOPES=user.info.basic,video.upload,video.publish.',
-        });
+        throw createError({ statusCode: 401, statusMessage: SCOPE_HINT });
       }
       throw createError({ statusCode: 502, statusMessage: error.message });
     }

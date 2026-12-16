@@ -63,12 +63,16 @@ ffmpeg -nostdin -loglevel error -y -i "$raw" \
   -c:a aac -b:a 96k -movflags +faststart \
   "$final"
 
-rm -f "$raw"
-
 size=$(stat -f%z "$final")
 printf 'wrote %s (%s MB)\n' "$final" "$((size / 1024 / 1024))"
 
 if (( size > max_bytes )); then
-  echo "clip exceeds 50 MB — re-record shorter, or raise -crf" >&2
+  # The capture is kept: re-encoding it at a higher -crf is the cheap remedy,
+  # and deleting the source first would leave re-recording as the only one.
+  echo "clip exceeds 50 MB. The capture is kept at $raw —" >&2
+  echo "re-encode it at a higher -crf, or re-record shorter." >&2
   exit 1
 fi
+
+# Only now is the capture redundant.
+rm -f "$raw"

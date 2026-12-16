@@ -1,0 +1,172 @@
+// Drive the Post-to-TikTok studio page in a visible browser, at a pace a
+// screen recording can be read at.
+//
+//   tsx bin/drive-studio.ts --date 2026-12-12
+//   tsx bin/drive-studio.ts --date 2026-12-12 --commercial
+//   tsx bin/drive-studio.ts --date 2026-12-12 --confirm   # posts for real
+//
+// Without --confirm nothing is published: the run stops at the enabled
+// button, which is what a rehearsal needs. The checks along the way are the
+// point as much as the pacing — if the confirm button is live before a
+// visibility has been chosen, this fails rather than filming it.
+
+import { chromium } from 'playwright';
+import {
+  assertChoreography,
+  studioChoreography,
+  type PrivacyLevel,
+  type StudioStep,
+} from '../src/studio/choreography.ts';
+import { beat, ensureCursor, humanClick, installCursor, pause } from '../src/studio/humanInput.ts';
+
+function arg(name: string, fallback?: string): string | undefined {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--')
+    ? process.argv[i + 1]
+    : fallback;
+}
+
+const has = (name: string): boolean => process.argv.includes(`--${name}`);
+
+const baseUrl = arg('url', process.env.STUDIO_URL ?? 'http://127.0.0.1:3001')!;
+const date = arg('date');
+const level = (arg('level', 'SELF_ONLY') as PrivacyLevel)!;
+
+if (!date) {
+  process.stderr.write('usage: tsx bin/drive-studio.ts --date YYYY-MM-DD [--level L] [--commercial] [--confirm]\n');
+  process.exit(64);
+}
+
+const steps = studioChoreography({
+  date,
+  level,
+  commercial: has('commercial'),
+  confirm: has('confirm'),
+});
+
+// Checked before the browser opens: a bad sequence is cheap to fix now and
+// expensive to discover in a clip.
+assertChoreography(steps);
+
+const browser = await chromium.launch({ headless: false, slowMo: 90 });
+const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const page = await context.newPage();
+await installCursor(page);
+
+async function run(step: StudioStep): Promise<void> {
+  switch (step.kind) {
+    case 'open': {
+      await page.goto(`${baseUrl}/studio/tiktok`, { waitUntil: 'networkidle' });
+      await ensureCursor(page);
+      await beat(page, step.caption, 1200);
+      return;
+    }
+
+    case 'await-creator': {
+      // The nickname only appears once creator_info has answered, so this is
+      // the page proving it read the account rather than a hardcoded list.
+      await page.locator('.creator__name').waitFor({ state: 'visible', timeout: 30_000 });
+      const who = await page.locator('.creator__name').innerText();
+      await beat(page, `${step.caption} — ${who}`, 1200);
+      return;
+    }
+
+    case 'pick-date': {
+      const field = page.locator('input[type="date"]');
+      await humanClick(page, field);
+      await field.fill(step.date);
+      await page.waitForTimeout(1200);
+      await beat(page, step.caption, 900);
+      return;
+    }
+
+    case 'play-preview': {
+      const video = page.locator('.phone__video');
+      await video.waitFor({ state: 'visible', timeout: 15_000 });
+      await humanClick(page, video);
+      await beat(page, step.caption, 3200);
+      return;
+    }
+
+    case 'show-gate': {
+      // Evidence, not decoration: nothing is preselected and the button is
+      // shut. If it is open here, the page is not compliant and the run stops.
+      const button = page.getByRole('button', { name: /Publier sur TikTok/ });
+      const disabled = await button.isDisabled();
+      if (!disabled) {
+        throw new Error('confirm button is enabled before a visibility was chosen — not filming that');
+      }
+      const checked = await page.locator('input[name="tiktok-privacy"]:checked').count();
+      if (checked !== 0) {
+        throw new Error(`a visibility is preselected (${checked} checked) — TikTok requires none`);
+      }
+      await beat(page, step.caption, 1800);
+      return;
+    }
+
+    case 'choose-privacy': {
+      const radio = page.locator(`input[name="tiktok-privacy"][value="${step.level}"]`);
+      if ((await radio.count()) === 0) {
+        throw new Error(`this account does not offer ${step.level}; pick another --level`);
+      }
+      await humanClick(page, radio);
+      await beat(page, step.caption, 1400);
+      return;
+    }
+
+    case 'show-interactions': {
+      await page.locator('.interactions').scrollIntoViewIfNeeded();
+      await beat(page, step.caption, 1600);
+      return;
+    }
+
+    case 'disclose-commercial': {
+      const toggle = page.locator('.disclosure__row input').first();
+      await humanClick(page, toggle);
+      await pause(page, 600);
+      const kind = page
+        .locator('.disclosure__row--nested input')
+        .nth(step.brandedContent ? 1 : 0);
+      await humanClick(page, kind);
+      await beat(page, step.caption, 1800);
+      return;
+    }
+
+    case 'confirm': {
+      const button = page.getByRole('button', { name: /Publier sur TikTok/ });
+      if (await button.isDisabled()) {
+        throw new Error('confirm is still disabled: the choices do not satisfy the page');
+      }
+      await humanClick(page, button);
+      await beat(page, step.caption, 1200);
+      return;
+    }
+
+    case 'await-outcome': {
+      await page
+        .locator('.notice--done, .notice--error')
+        .first()
+        .waitFor({ state: 'visible', timeout: 180_000 });
+      const text = await page.locator('.notice--done, .notice--error').first().innerText();
+      await beat(page, `${step.caption} — ${text}`, 4000);
+      return;
+    }
+  }
+}
+
+try {
+  for (const step of steps) {
+    await run(step);
+  }
+
+  if (!has('confirm')) {
+    process.stdout.write('\nRehearsal complete: the button is live and nothing was published.\n');
+    process.stdout.write('Re-run with --confirm to post, or take the mouse yourself.\n');
+  }
+
+  // Left open deliberately: a recording should end on the result, not on a
+  // window vanishing.
+  await pause(page, 6000);
+} finally {
+  await browser.close();
+}

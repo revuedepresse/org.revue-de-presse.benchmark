@@ -1,5 +1,8 @@
-import { TIKTOK_ENDPOINTS } from '../../utils/tiktok';
+import { TIKTOK_ENDPOINTS, TikTokUpstreamError } from '../../utils/tiktok';
+import { logger } from '../../utils/logger';
 import { getTikTokAccessToken, TikTokAuthUnavailable } from '../../utils/tiktokToken';
+
+const log = logger.child({ route: '/api/tiktok/status' });
 
 type StatusResult = {
   status: string;
@@ -29,21 +32,35 @@ export default defineEventHandler(async (event): Promise<StatusResult> => {
     throw error;
   }
 
-  const payload = await $fetch<{
+  type StatusPayload = {
     data?: {
       status?: string;
       fail_reason?: string;
       publicaly_available_post_id?: string[];
     };
     error?: { code?: string; message?: string };
-  }>(TIKTOK_ENDPOINTS.publishStatus, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${accessToken}`,
-      'content-type': 'application/json; charset=UTF-8',
-    },
-    body: { publish_id: publishId },
-  });
+  };
+
+  let payload: StatusPayload;
+  try {
+    payload = await $fetch<StatusPayload>(TIKTOK_ENDPOINTS.publishStatus, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+        'content-type': 'application/json; charset=UTF-8',
+      },
+      body: { publish_id: publishId },
+    });
+  } catch (error) {
+    // The post is already accepted; a failure to read its status says nothing
+    // about whether it will publish. Answering 502 lets the page keep polling
+    // instead of declaring the post lost.
+    log.warn({ err: (error as Error).message, publishId }, 'status fetch failed');
+    throw createError({
+      statusCode: 502,
+      statusMessage: `Statut indisponible pour le moment (${(error as Error).message}).`,
+    });
+  }
 
   const code = payload.error?.code;
   if (code && code !== 'ok') {

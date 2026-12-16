@@ -74,12 +74,22 @@ async function mintToken(): Promise<CachedToken> {
     refresh_token: refreshToken,
   });
 
-  // Provided by Nitro at runtime; under test, stubbed on globalThis.
-  const response = await $fetch<RefreshResponse>(TIKTOK_ENDPOINTS.oauthToken, {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: body.toString(),
-  });
+  let response: RefreshResponse;
+  try {
+    // Provided by Nitro at runtime; under test, stubbed on globalThis.
+    response = await $fetch<RefreshResponse>(TIKTOK_ENDPOINTS.oauthToken, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: body.toString(),
+    });
+  } catch (error) {
+    // TikTok answers a dead refresh token with 400, and $fetch throws on a
+    // non-2xx. Left unwrapped this reaches the page as "Bad Request" — the
+    // one message that must mention the bootstrap instead.
+    throw new TikTokAuthUnavailable(
+      `TikTok refused the refresh token (${(error as Error).message}); run \`make tiktok-bootstrap\` again`,
+    );
+  }
 
   if (response.error || !response.access_token) {
     throw new TikTokAuthUnavailable(
