@@ -11,6 +11,11 @@
 // visibility has been chosen, this fails rather than filming it.
 
 import { chromium } from 'playwright';
+import { execFile } from 'node:child_process';
+import { mkdirSync, rmSync } from 'node:fs';
+import { promisify } from 'node:util';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   assertChoreography,
   studioChoreography,
@@ -56,8 +61,31 @@ const steps = studioChoreography({
 // expensive to discover in a clip.
 assertChoreography(steps);
 
-const browser = await chromium.launch({ headless: false, slowMo: 90 });
-const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+// --record captures the page itself rather than the screen. `screencapture`
+// films the whole display, which put the operator's own browser — tabs,
+// messages, account settings — into a clip meant for a reviewer. Playwright
+// records the viewport and nothing else, so there is no desktop to leak and
+// no window-focus race to lose.
+const recordName = arg('record');
+const VIEWPORT = { width: 1280, height: 900 };
+const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
+const AUDIT_DIR = resolve(HERE, 'out', 'audit');
+const rawDir = resolve(AUDIT_DIR, '.raw');
+
+if (recordName) {
+  if (!/^[a-z0-9-]+$/.test(recordName)) {
+    throw new Error(`--record name must be lowercase letters, digits and hyphens: got '${recordName}'`);
+  }
+  mkdirSync(rawDir, { recursive: true });
+}
+
+// Recording runs headless: the video is identical, and no window appears to
+// steal focus or land in anyone's way.
+const browser = await chromium.launch({ headless: Boolean(recordName), slowMo: 90 });
+const context = await browser.newContext({
+  viewport: VIEWPORT,
+  ...(recordName ? { recordVideo: { dir: rawDir, size: VIEWPORT } } : {}),
+});
 const page = await context.newPage();
 await installCursor(page);
 
@@ -193,5 +221,23 @@ try {
   // window vanishing.
   await pause(page, at(3000));
 } finally {
+  const video = page.video();
+  await context.close();
   await browser.close();
+
+  if (recordName && video) {
+    const webm = await video.path();
+    const mp4 = resolve(AUDIT_DIR, `${recordName}.mp4`);
+    // H.264 + yuv420p + faststart: the combination every reviewer can open,
+    // and what TikTok's upload form accepts.
+    await promisify(execFile)('ffmpeg', [
+      '-nostdin', '-loglevel', 'error', '-y',
+      '-i', webm,
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '26',
+      '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+      mp4,
+    ]);
+    rmSync(rawDir, { recursive: true, force: true });
+    process.stdout.write(`\nrecorded ${mp4}\n`);
+  }
 }
