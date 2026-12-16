@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Capture one audit clip for the TikTok Direct Post review.
+#
+# TikTok reviews a screen recording of the real flow, and rejects a file it
+# cannot play or that exceeds its upload limit. Both failures are cheap to
+# catch here and expensive to discover at submission, so this script
+# transcodes to plain H.264/AAC and refuses an oversized result.
+#
+#   bin/record-clip.sh <name> [seconds]
+#
+# Recording starts immediately and stops on <seconds> (default 180) or when
+# you press ctrl-c. Nothing here captures a password: start the capture
+# after signing in.
+
+set -euo pipefail
+
+name="${1:-}"
+limit_seconds="${2:-180}"
+
+if [[ -z "$name" ]]; then
+  echo "usage: $(basename "$0") <name> [seconds]" >&2
+  echo "  names used by the audit: authorization | export-page | after-post" >&2
+  exit 64
+fi
+
+if [[ ! "$name" =~ ^[a-z0-9-]+$ ]]; then
+  echo "name must be lowercase letters, digits and hyphens: got '$name'" >&2
+  exit 64
+fi
+
+for tool in screencapture ffmpeg; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "missing required tool: $tool" >&2
+    exit 69
+  }
+done
+
+out_dir="$(cd "$(dirname "$0")/.." && pwd)/out/audit"
+mkdir -p "$out_dir"
+
+raw="$out_dir/$name.mov"
+final="$out_dir/$name.mp4"
+max_bytes=$((50 * 1024 * 1024))
+
+rm -f "$raw" "$final"
+
+echo "Recording '$name' — ctrl-c to stop, or it stops after ${limit_seconds}s."
+echo "Start the flow now."
+
+# screencapture exits non-zero when interrupted; that is the normal stop.
+screencapture -v -V "$limit_seconds" "$raw" || true
+
+[[ -s "$raw" ]] || {
+  echo "no footage captured (screen-recording permission for this terminal?)" >&2
+  exit 1
+}
+
+echo "Transcoding to H.264…"
+# yuv420p and faststart: the combination every reviewer's player can open.
+ffmpeg -nostdin -loglevel error -y -i "$raw" \
+  -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p \
+  -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" \
+  -c:a aac -b:a 96k -movflags +faststart \
+  "$final"
+
+rm -f "$raw"
+
+size=$(stat -f%z "$final")
+printf 'wrote %s (%s MB)\n' "$final" "$((size / 1024 / 1024))"
+
+if (( size > max_bytes )); then
+  echo "clip exceeds 50 MB — re-record shorter, or raise -crf" >&2
+  exit 1
+fi
