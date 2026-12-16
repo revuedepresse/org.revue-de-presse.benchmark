@@ -159,12 +159,18 @@ async function run(step: StudioStep): Promise<void> {
     }
 
     case 'await-outcome': {
-      await page
-        .locator('.notice--done, .notice--error')
-        .first()
-        .waitFor({ state: 'visible', timeout: 180_000 });
-      const text = await page.locator('.notice--done, .notice--error').first().innerText();
-      await beat(page, `${step.caption} — ${text}`, at(3500));
+      // A private post never gets a public post id, so waiting for the
+      // "en ligne" notice alone would hang until the timeout and end the
+      // clip on an exception. Any terminal wording will do.
+      const terminal = /terminée|échoué|brouillon|en ligne/i;
+      await page.waitForFunction(
+        `/terminée|échoué|brouillon|en ligne/i.test(document.querySelector('.studio__form')?.innerText || '')`,
+        undefined,
+        { timeout: 180_000 },
+      );
+      const notices = await page.locator('.notice').allInnerTexts();
+      const outcome = notices.find((t) => terminal.test(t)) ?? notices.join(' / ');
+      await beat(page, `${step.caption} — ${outcome}`, at(3500));
       return;
     }
   }

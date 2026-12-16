@@ -4,3 +4,6 @@ node_modules
 out/*
 !out/.gitkeep
 *.log
+
+# Holds the PKCE verifier between `--begin` and `--complete`.
+.bootstrap-session.json

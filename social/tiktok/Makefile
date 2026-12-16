@@ -14,6 +14,17 @@ install: ## Install Node dependencies (and seed .env.local from .env.local.dist 
 bootstrap: ## Interactive: print TikTok Login Kit auth URL, complete OAuth, persist refresh_token
 	@pnpm bootstrap
 
+bootstrap-studio: ## Interactive, with the Direct Post scope /studio/tiktok needs
+	@pnpm bootstrap:studio
+
+bootstrap-begin: ## Print the authorize URL on stdout, remember the verifier, do not prompt
+	@pnpm -s bootstrap:begin
+
+bootstrap-complete: ## Finish the exchange from CALLBACK_URL, do not prompt
+	@test -n "$(CALLBACK_URL)" || (echo "CALLBACK_URL=... is required" >&2; exit 64)
+	@pnpm -s bootstrap:complete '$(CALLBACK_URL)'
+
+
 post: ## Cron entry: render scroll capture + publish to TikTok
 	@pnpm post
 

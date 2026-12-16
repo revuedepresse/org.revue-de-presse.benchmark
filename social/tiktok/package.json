@@ -10,7 +10,10 @@
     "bootstrap": "tsx bin/bootstrap-auth.ts",
     "test": "vitest",
     "test:run": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "bootstrap:studio": "TIKTOK_SCOPES=user.info.basic,video.upload,video.publish tsx bin/bootstrap-auth.ts",
+    "bootstrap:begin": "TIKTOK_SCOPES=user.info.basic,video.upload,video.publish tsx bin/bootstrap-auth.ts --begin",
+    "bootstrap:complete": "tsx bin/bootstrap-auth.ts --complete"
   },
   "dependencies": {
     "dotenv": "^17.4.2",

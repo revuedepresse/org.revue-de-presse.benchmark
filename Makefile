@@ -131,6 +131,15 @@ tiktok-install: ## Install social/tiktok dependencies (seeds .env.local from tem
 tiktok-bootstrap: ## Run the one-time TikTok Login Kit OAuth bootstrap (interactive)
 	@$(MAKE) -C $(TIKTOK_DIR) bootstrap
 
+tiktok-bootstrap-studio: ## Bootstrap with the Direct Post scope the studio page needs
+	@$(MAKE) -C $(TIKTOK_DIR) bootstrap-studio
+
+tiktok-bootstrap-begin: ## Print the authorize URL and remember the PKCE verifier (no prompt)
+	@$(MAKE) -C $(TIKTOK_DIR) bootstrap-begin
+
+tiktok-bootstrap-complete: ## Finish the bootstrap: CALLBACK_URL=... (no prompt)
+	@$(MAKE) -C $(TIKTOK_DIR) bootstrap-complete CALLBACK_URL='$(CALLBACK_URL)'
+
 tiktok-post: ## Cron entry: render scroll capture + publish to TikTok
 	@$(MAKE) -C $(TIKTOK_DIR) post
 
