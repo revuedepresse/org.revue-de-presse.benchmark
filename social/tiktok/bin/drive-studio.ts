@@ -22,7 +22,7 @@ import {
   type PrivacyLevel,
   type StudioStep,
 } from '../src/studio/choreography.ts';
-import { beat, ensureCursor, humanClick, installCursor, pause } from '../src/studio/humanInput.ts';
+import { beat, ensureCursor, humanClick, humanType, installCursor, pause } from '../src/studio/humanInput.ts';
 
 function arg(name: string, fallback?: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -132,6 +132,15 @@ async function run(step: StudioStep): Promise<void> {
       return;
     }
 
+    case 'write-caption': {
+      const field = page.locator('textarea');
+      await field.scrollIntoViewIfNeeded();
+      await humanClick(page, field);
+      await humanType(page, field, step.text);
+      await beat(page, step.caption, at(1200));
+      return;
+    }
+
     case 'show-gate': {
       // Evidence, not decoration: nothing is preselected and the button is
       // shut. If it is open here, the page is not compliant and the run stops.
@@ -201,7 +210,13 @@ async function run(step: StudioStep): Promise<void> {
       );
       const notices = await page.locator('.notice').allInnerTexts();
       const outcome = notices.find((t) => terminal.test(t)) ?? notices.join(' / ');
-      await beat(page, `${step.caption} — ${outcome}`, at(3500));
+      // The outcome renders below the fold, so a clip that stops here ends on
+      // a spinner. Bring the result on camera and hold it.
+      await page
+        .locator('.notice--inbox, .notice--done, .notice--error, .notice')
+        .last()
+        .scrollIntoViewIfNeeded();
+      await beat(page, `${step.caption} — ${outcome}`, at(4500));
       return;
     }
   }

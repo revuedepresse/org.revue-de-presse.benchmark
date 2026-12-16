@@ -76,3 +76,31 @@ describe('assertChoreography', () => {
     expect(() => assertChoreography([open, privacy, confirm, outcome])).toThrow(/creator|compte/i);
   });
 });
+
+describe('the caption is part of what the clip has to show', () => {
+  it('writes a caption before the post is confirmed', () => {
+    const steps = studioChoreography({
+      date: '2026-12-12',
+      level: 'SELF_ONLY',
+      commercial: false,
+      confirm: true,
+    });
+
+    const caption = steps.findIndex((s) => s.kind === 'write-caption');
+    const confirm = steps.findIndex((s) => s.kind === 'confirm');
+
+    expect(caption).toBeGreaterThan(-1);
+    expect(caption).toBeLessThan(confirm);
+  });
+
+  it('refuses a choreography that confirms a post it never captioned', () => {
+    const steps = studioChoreography({
+      date: '2026-12-12',
+      level: 'SELF_ONLY',
+      commercial: false,
+      confirm: true,
+    }).filter((s) => s.kind !== 'write-caption');
+
+    expect(() => assertChoreography(steps)).toThrow(/légende/i);
+  });
+});

@@ -18,6 +18,7 @@ export type StudioStep =
   | { kind: 'await-creator'; caption: string }
   | { kind: 'pick-date'; date: string; caption: string }
   | { kind: 'play-preview'; caption: string }
+  | { kind: 'write-caption'; text: string; caption: string }
   | { kind: 'show-gate'; caption: string }
   | { kind: 'choose-privacy'; level: PrivacyLevel; caption: string }
   | { kind: 'show-interactions'; caption: string }
@@ -34,6 +35,9 @@ export type ChoreographyOptions = {
   // unless that is the clip being shot.
   confirm?: boolean;
   commercial?: boolean;
+  // What the operator types as the post's caption. A clip that leaves the
+  // field empty does not show the control working.
+  text?: string;
 };
 
 export function studioChoreography(options: ChoreographyOptions): StudioStep[] {
@@ -44,6 +48,11 @@ export function studioChoreography(options: ChoreographyOptions): StudioStep[] {
     { kind: 'await-creator', caption: 'Chargement du compte TikTok et de ses options' },
     { kind: 'pick-date', date: options.date, caption: `Journée du ${options.date}` },
     { kind: 'play-preview', caption: 'Aperçu de la vidéo à publier' },
+    {
+      kind: 'write-caption',
+      text: options.text ?? 'Les titres du jour, en une minute. #revuedepresse #presse',
+      caption: 'Rédaction de la légende',
+    },
     { kind: 'show-gate', caption: 'Aucune visibilité sélectionnée : publication impossible' },
     { kind: 'choose-privacy', level, caption: `Visibilité choisie : ${level}` },
     { kind: 'show-interactions', caption: 'Commentaires, duos et coupes' },
@@ -68,6 +77,7 @@ export function studioChoreography(options: ChoreographyOptions): StudioStep[] {
 }
 
 export function assertChoreography(steps: StudioStep[]): void {
+
   const indexOf = (kind: StudioStep['kind']): number => steps.findIndex((s) => s.kind === kind);
 
   const confirm = indexOf('confirm');
@@ -101,6 +111,14 @@ export function assertChoreography(steps: StudioStep[]): void {
   ) {
     throw new Error(
       'choreography declares contenu sponsorisé (branded content) on a SELF_ONLY post: TikTok refuses that combination',
+    );
+  }
+
+  const confirms = steps.findIndex((step) => step.kind === 'confirm');
+  const captions = steps.findIndex((step) => step.kind === 'write-caption');
+  if (confirms !== -1 && (captions === -1 || captions > confirms)) {
+    throw new Error(
+      'Une légende doit être rédigée avant la confirmation : sinon le clip ne montre pas le champ à l’œuvre.',
     );
   }
 }
