@@ -92,7 +92,11 @@ await installCursor(page);
 async function run(step: StudioStep): Promise<void> {
   switch (step.kind) {
     case 'open': {
-      await page.goto(`${baseUrl}/studio/tiktok`, { waitUntil: 'networkidle' });
+      // Not networkidle: the page preloads a 9 MB video, so the network is
+      // busy long after the page is usable, and waiting for it put ~18s of
+      // a loaded, motionless page at the head of the clip. Every step below
+      // waits for the element it needs, so the load event is enough.
+      await page.goto(`${baseUrl}/studio/tiktok`, { waitUntil: 'load' });
       await ensureCursor(page);
       await beat(page, step.caption, at(1200));
       return;
