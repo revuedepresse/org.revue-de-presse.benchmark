@@ -1,5 +1,10 @@
 <template>
-  <div class="rdp-filters-sheet" role="dialog" aria-modal="true">
+  <div
+    class="rdp-filters-sheet"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="t('filters.dialog.aria-label')"
+  >
     <div
       class="rdp-filters-sheet__scrim"
       aria-hidden="true"
@@ -29,6 +34,7 @@
 
 <script setup lang="ts">
 import SnapshotsList from "./SnapshotsList.vue";
+import { t } from "../utils/i18n";
 
 type ListItem = {
   id: string;

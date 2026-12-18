@@ -3,6 +3,7 @@
     role="dialog"
     data-testid="calendar"
     :class="`rdp-calendar rdp-calendar--${presentation ?? 'inline'}`"
+    :aria-label="t('calendar.dialog.aria-label', undefined, locale ?? 'fr-FR')"
     :aria-modal="presentation === 'sheet' ? 'true' : 'false'"
   >
     <template v-if="presentation === 'sheet'">
@@ -82,6 +83,7 @@ import MonthPicker from "./MonthPicker.vue";
 import YearPicker from "./YearPicker.vue";
 import CalendarActionBar from "./CalendarActionBar.vue";
 import CalendarMonthBar from "./CalendarMonthBar.vue";
+import { t } from "../utils/i18n";
 import type { Locale } from "../utils/i18n";
 
 type CalendarProps = {

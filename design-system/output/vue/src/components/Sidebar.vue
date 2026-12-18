@@ -1,5 +1,5 @@
 <template>
-  <aside class="rdp-sidebar">
+  <aside class="rdp-sidebar" :aria-label="t('sidebar.aria-label')">
     <Calendar
       :selectedDate="selectedDate"
       :locale="locale"
@@ -43,6 +43,7 @@
 import Calendar from "./Calendar.vue";
 import BannerAbout from "./BannerAbout.vue";
 import SnapshotsList from "./SnapshotsList.vue";
+import { t } from "../utils/i18n";
 import type { Locale } from "../utils/i18n";
 
 type ListItem = {

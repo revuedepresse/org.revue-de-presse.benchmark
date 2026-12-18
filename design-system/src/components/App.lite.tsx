@@ -228,7 +228,7 @@ export default function App(props: AppProps) {
 
       <Show when={(props.layout ?? 'desktop') === 'desktop'}>
         <div class="rdp-app__content">
-          <aside class="rdp-app__column">
+          <div class="rdp-app__column">
             <Sidebar
               lists={props.lists}
               selectedListId={props.selectedListId}
@@ -251,7 +251,7 @@ export default function App(props: AppProps) {
               onNewsletterClick={() => state.goTo('newsletter')}
               showNewsletter={props.showNewsletter}
             />
-          </aside>
+          </div>
 
           <main id="contenu-principal" tabindex="-1" class="rdp-app__main" aria-busy={props.loading ? 'true' : undefined}>
             <Show when={state.currentView !== 'main'}>

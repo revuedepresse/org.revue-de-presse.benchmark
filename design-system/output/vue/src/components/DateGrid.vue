@@ -29,7 +29,6 @@
             <td
               data-testid="calendar-date"
               :aria-current="isSelected(d) ? 'date' : undefined"
-              :aria-disabled="isDisabled(d) ? 'true' : undefined"
               :data-other-month="d.getMonth() !== month ? 'true' : undefined"
               :data-future="isDisabled(d) ? 'true' : undefined"
               :data-date="ymd(d)"

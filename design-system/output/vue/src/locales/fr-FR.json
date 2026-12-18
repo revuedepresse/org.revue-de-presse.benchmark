@@ -194,5 +194,9 @@
   "calendar.caption": "Publications de {month}",
   "actions.pick-day.aria-label-for": "{label}, sélectionner un autre jour",
   "actions.pick-month.aria-label-for": "{label}, sélectionner un autre mois",
-  "actions.pick-year.aria-label-for": "{label}, sélectionner une autre année"
+  "actions.pick-year.aria-label-for": "{label}, sélectionner une autre année",
+  "sidebar.aria-label": "Choisir un jour, une liste et un classement",
+  "calendar.dialog.aria-label": "Choisir un jour",
+  "filters.dialog.aria-label": "Filtrer les publications",
+  "snapshots-list.dialog.aria-label": "Choisir une liste"
 }

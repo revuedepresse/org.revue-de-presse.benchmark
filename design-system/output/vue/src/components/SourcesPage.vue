@@ -23,7 +23,7 @@
         <span>.</span>
       </template>
     </p>
-    <ul class="rdp-sources-page__list" role="list">
+    <ul class="rdp-sources-page__list">
       <template :key="index" v-for="(row, index) in sortedRoster">
         <li class="rdp-sources-page__item">
           <a

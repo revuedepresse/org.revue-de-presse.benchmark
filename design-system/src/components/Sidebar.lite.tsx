@@ -1,6 +1,7 @@
 import Calendar from './Calendar.lite';
 import BannerAbout from './BannerAbout.lite';
 import SnapshotsList from './SnapshotsList.lite';
+import { t } from '../utils/i18n';
 import type { Locale } from '../utils/i18n';
 
 type ListItem = { id: string; label: string };
@@ -38,7 +39,7 @@ type SidebarProps = {
 
 export default function Sidebar(props: SidebarProps) {
   return (
-    <aside class="rdp-sidebar">
+    <aside class="rdp-sidebar" aria-label={t('sidebar.aria-label')}>
       <Calendar
         selectedDate={props.selectedDate}
         locale={props.locale}

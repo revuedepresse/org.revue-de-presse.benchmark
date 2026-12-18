@@ -2,6 +2,7 @@
   <div class="rdp-metrics-bar">
     <span
       class="rdp-metrics-bar__pill rdp-metrics-bar__pill--repost"
+      role="img"
       :aria-label="
         t(
           'metrics.reposts.aria-label',
@@ -18,6 +19,7 @@
       }}</span></span
     ><span
       class="rdp-metrics-bar__pill rdp-metrics-bar__pill--like"
+      role="img"
       :aria-label="
         t(
           'metrics.likes.aria-label',

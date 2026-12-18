@@ -15,6 +15,7 @@ export default function MetricsBar(props: MetricsBarProps) {
     <div class="rdp-metrics-bar">
       <span
         class="rdp-metrics-bar__pill rdp-metrics-bar__pill--repost"
+        role="img"
         aria-label={t('metrics.reposts.aria-label', { count: props.reposts }, props.locale ?? 'fr-FR')}
       >
         <span class="rdp-metrics-bar__icon rdp-metrics-bar__icon--repost">
@@ -26,6 +27,7 @@ export default function MetricsBar(props: MetricsBarProps) {
       </span>
       <span
         class="rdp-metrics-bar__pill rdp-metrics-bar__pill--like"
+        role="img"
         aria-label={t('metrics.likes.aria-label', { count: props.likes }, props.locale ?? 'fr-FR')}
       >
         <span class="rdp-metrics-bar__icon rdp-metrics-bar__icon--like">

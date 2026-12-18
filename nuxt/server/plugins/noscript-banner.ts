@@ -26,7 +26,13 @@ export const LEGAL_DOCUMENT_PATHS = [
   '/conditions-utilisation',
 ] as const;
 
-const NOSCRIPT_BANNER_HTML = `<noscript>
+// The rules live in a <noscript> in the <head>, where the spec allows <style>
+// and <body> does not: an HTML validator reports `<style> element is not
+// permitted as content under <body>`, and criterion 8.2 counts that against
+// the page. Splitting costs nothing — <noscript> in the head is honoured the
+// same way — and the <div> still cannot go there, which is what the hook
+// comment above is about.
+const NOSCRIPT_STYLE_HTML = `<noscript>
   <style>
     body > *:not(noscript) { display: none !important; }
     .rdp-noscript-banner {
@@ -44,7 +50,12 @@ const NOSCRIPT_BANNER_HTML = `<noscript>
     }
     .rdp-noscript-banner p { margin: 0; opacity: 0.92; }
   </style>
-  <div class="rdp-noscript-banner" role="alert" aria-live="polite">
+</noscript>`;
+
+// role="alert" already implies an assertive live region, so aria-live on top
+// of it is both redundant and contradictory; the role alone is correct.
+const NOSCRIPT_BANNER_HTML = `<noscript>
+  <div class="rdp-noscript-banner" role="alert">
     <div class="rdp-noscript-banner-inner">
       <h1>JavaScript requis</h1>
       <p>Revue de presse nécessite JavaScript pour son bon fonctionnement.</p>
@@ -52,10 +63,10 @@ const NOSCRIPT_BANNER_HTML = `<noscript>
   </div>
 </noscript>`;
 
-// The banner for one request, or the empty string where the page must stay
-// readable without it. Exported on its own so the choice can be tested
-// without standing up a renderer.
-export function noscriptBannerFor(path: string): string {
+// Whether this request gets the fallback at all. Both halves ask the same
+// question: a page that took the blanking rule without the banner would go
+// blank with nothing to explain why.
+function wantsNoscriptFallback(path: string): boolean {
   // Compare the path alone: a query string belongs to the visit, not the
   // document, and a trailing slash names the same page. Matching on the raw
   // value would have let `…/mentions-legales?utm_source=tiktok` — which is
@@ -63,13 +74,18 @@ export function noscriptBannerFor(path: string): string {
   // blanking banner.
   const route = (path.split('?')[0] ?? '').replace(/\/+$/, '') || '/';
 
-  if ((LEGAL_DOCUMENT_PATHS as readonly string[]).includes(route)) {
+  return !(LEGAL_DOCUMENT_PATHS as readonly string[]).includes(route);
+}
 
-    return '';
+// The two halves of the fallback for one request, or the empty string where
+// the page must stay readable without it. Exported on their own so the choice
+// can be tested without standing up a renderer.
+export function noscriptStyleFor(path: string): string {
+  return wantsNoscriptFallback(path) ? NOSCRIPT_STYLE_HTML : '';
+}
 
-  }
-
-  return NOSCRIPT_BANNER_HTML;
+export function noscriptBannerFor(path: string): string {
+  return wantsNoscriptFallback(path) ? NOSCRIPT_BANNER_HTML : '';
 }
 
 export default defineNitroPlugin((nitroApp) => {
@@ -82,6 +98,7 @@ export default defineNitroPlugin((nitroApp) => {
 
     }
 
+    html.head.push(noscriptStyleFor(event.path));
     html.bodyAppend.push(banner);
   });
 });

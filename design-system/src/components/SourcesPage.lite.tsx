@@ -41,7 +41,7 @@ export default function SourcesPage(props: SourcesPageProps) {
         </Show>
       </p>
 
-      <ul class="rdp-sources-page__list" role="list">
+      <ul class="rdp-sources-page__list">
         <For each={state.sortedRoster}>
           {(row: SourceRow) => (
             <li class="rdp-sources-page__item">

@@ -1,4 +1,5 @@
 import SnapshotsList from './SnapshotsList.lite';
+import { t } from '../utils/i18n';
 
 type ListItem = { id: string; label: string };
 
@@ -16,7 +17,12 @@ type FiltersSheetProps = {
 // bottom dock like the calendar.
 export default function FiltersSheet(props: FiltersSheetProps) {
   return (
-    <div class="rdp-filters-sheet" role="dialog" aria-modal="true">
+    <div
+      class="rdp-filters-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('filters.dialog.aria-label')}
+    >
       <div
         class="rdp-filters-sheet__scrim"
         onClick={() => props.onDismiss?.()}

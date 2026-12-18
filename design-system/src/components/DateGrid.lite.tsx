@@ -105,7 +105,6 @@ export default function DateGrid(props: DateGridProps) {
                 {(d) => (
                   <td
                     aria-current={state.isSelected(d) ? 'date' : undefined}
-                    aria-disabled={state.isDisabled(d) ? 'true' : undefined}
                     data-other-month={d.getMonth() !== props.month ? 'true' : undefined}
                     data-future={state.isDisabled(d) ? 'true' : undefined}
                     data-testid="calendar-date"

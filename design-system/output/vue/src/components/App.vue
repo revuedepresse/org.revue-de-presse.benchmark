@@ -21,7 +21,7 @@
 
     <template v-if="(layout ?? 'desktop') === 'desktop'">
       <div class="rdp-app__content">
-        <aside class="rdp-app__column">
+        <div class="rdp-app__column">
           <Sidebar
             :lists="lists"
             :selectedListId="selectedListId"
@@ -44,7 +44,7 @@
             :onNewsletterClick="(event) => goTo('newsletter')"
             :showNewsletter="showNewsletter"
           ></Sidebar>
-        </aside>
+        </div>
         <main
           id="contenu-principal"
           tabindex="-1"
