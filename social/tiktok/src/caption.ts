@@ -1,6 +1,7 @@
 import type { Highlight } from './types.ts';
 import { handleToDisplayName } from './displayNames.ts';
 import { handleToHashtag } from './handleToHashtag.ts';
+import { TIKTOK_ACCOUNTS, mentionFor, type TikTokAccount } from './tiktokMentions.ts';
 
 const STATIC_HASHTAGS = ['#RevueDePresse', '#Médias', '#Bluesky', '#Actu', '#Presse', '#Journalisme'];
 const WEBSITE_URL = 'revue-de-presse.org';
@@ -48,12 +49,17 @@ export function buildCaption(
   highlights: Highlight[],
   isoDate: string,
   list: PublisherList = 'fr',
+  accounts: Record<string, TikTokAccount> = TIKTOK_ACCOUNTS,
 ): string {
   if (highlights.length === 0) {
     throw new Error('buildCaption: no highlights to render');
   }
   const sources = uniqueInOrder(highlights.map((h) => h.screenName));
-  const sourceList = sources.map(handleToDisplayName).join(' · ');
+  // An outlet with a confirmed account is tagged, so the mention reaches it;
+  // every other outlet is named in words.
+  const sourceList = sources
+    .map((handle) => mentionFor(handle, accounts) ?? handleToDisplayName(handle))
+    .join(' · ');
   const sourceHashtags = uniqueInOrder(sources.map(handleToHashtag));
   const staticTags = STATIC_HASHTAGS.filter((t) => !sourceHashtags.includes(t));
   const hashtags = [...sourceHashtags, ...staticTags].join(' ');

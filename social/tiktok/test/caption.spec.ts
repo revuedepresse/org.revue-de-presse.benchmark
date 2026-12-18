@@ -81,3 +81,23 @@ describe('buildCaption — the lead line each list gets', () => {
     expect(caption).toContain('le jeudi 14 mai 2026');
   });
 });
+
+describe('buildCaption — naming the outlets', () => {
+  const accounts = {
+    'lemonde.fr': { username: 'lemonde', verified: true },
+    'mediapart.fr': { username: 'mediapart', verified: false },
+  };
+
+  it('tags an outlet whose account was confirmed', () => {
+    const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', accounts);
+
+    expect(caption).toContain('@lemonde');
+  });
+
+  it('writes an unconfirmed outlet by name rather than tagging it', () => {
+    const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', accounts);
+
+    expect(caption).toContain('Mediapart');
+    expect(caption).not.toContain('@mediapart');
+  });
+});
