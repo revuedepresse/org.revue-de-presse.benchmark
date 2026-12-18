@@ -21,8 +21,8 @@ importers:
         specifier: ^0.33.3
         version: 0.33.3
       '@atproto/jwk-jose':
-        specifier: ^0.2.5
-        version: 0.2.5
+        specifier: ^0.3.0
+        version: 0.3.0
       '@atproto/oauth-client-node':
         specifier: ^0.5.25
         version: 0.5.25
@@ -101,6 +101,10 @@ packages:
 
   '@atproto/jwk-jose@0.2.5':
     resolution: {integrity: sha512-bCOPGbvSS9jwCL1mBaA2qhy4oJhJSo29iXEIgbTZP2nb+1C3hneoFtK9tWsYVhtCEzpZ5yQ/Z3QszOLZ2mTDvg==}
+    engines: {node: '>=22'}
+
+  '@atproto/jwk-jose@0.3.0':
+    resolution: {integrity: sha512-gb/IhX9KEv2Un7otYGFxeNBLteJPHkReNf0elCkyvZ3seZFDF1xcE8sq4cAzruP6cWAWPhun8OQHcQjnOOQ21g==}
     engines: {node: '>=22'}
 
   '@atproto/jwk-webcrypto@0.3.5':
@@ -1187,6 +1191,11 @@ snapshots:
   '@atproto/jwk-jose@0.2.5':
     dependencies:
       '@atproto/jwk': 0.8.0
+      jose: 5.10.0
+
+  '@atproto/jwk-jose@0.3.0':
+    dependencies:
+      '@atproto/jwk': 0.9.0
       jose: 5.10.0
 
   '@atproto/jwk-webcrypto@0.3.5':
