@@ -106,12 +106,22 @@ describe('buildCaption — where a reader can go next', () => {
   const fr = buildCaption(highlights20260501, '2026-12-17', 'fr');
   const coop = buildCaption(highlights20260501, '2026-12-17', 'coop-medias');
 
-  it('points at the very day the video covers, not just the site', () => {
-    expect(fr).toContain('revue-de-presse.org/2026-12-17');
+  it('points at the day\u2019s canonical address, the one the page declares', () => {
+    expect(fr).toContain('revue-de-presse.org/2026-12-17/actualites-du-jeudi-17-decembre-2026');
   });
 
   it('points a Coop-médias video at that list for that day', () => {
-    expect(coop).toContain('revue-de-presse.org/2026-12-17?liste=coop-medias');
+    expect(coop).toContain(
+      'revue-de-presse.org/2026-12-17/actualites-du-jeudi-17-decembre-2026?liste=coop-medias',
+    );
+  });
+
+  it('writes the first of the month as the site does, without an ordinal', () => {
+    // The site's slug says "1", the prose says "1er". Building the address
+    // here rather than from the prose is what keeps the link alive.
+    expect(buildCaption(highlights20260501, '2026-08-01', 'fr')).toContain(
+      '/2026-08-01/actualites-du-samedi-1-aout-2026',
+    );
   });
 
   it('credits the Coop-médias members page on the Coop-médias video', () => {

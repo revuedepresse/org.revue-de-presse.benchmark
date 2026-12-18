@@ -2,6 +2,11 @@ import type { Highlight, PublisherList } from './types.ts';
 import { handleToDisplayName } from './displayNames.ts';
 import { handleToHashtag } from './handleToHashtag.ts';
 import { TIKTOK_ACCOUNTS, mentionFor, type TikTokAccount } from './tiktokMentions.ts';
+// The site's own address builder, which exists so that every consumer of a
+// day's URL agrees. Deriving the slug here instead would be a second source
+// of truth, and it would already be wrong: the site writes the first of the
+// month as "1", while French prose writes "1er".
+import { htmlUrlFor } from '../../../nuxt/utils/addresses.ts';
 
 const STATIC_HASHTAGS = ['#RevueDePresse', '#Médias', '#Bluesky', '#Actu', '#Presse', '#Journalisme'];
 const WEBSITE_URL = 'revue-de-presse.org';
@@ -10,11 +15,14 @@ const WEBSITE_URL = 'revue-de-presse.org';
 // torn off the address and posted as a tag of its own.
 const COOP_MEMBERS_URL = 'coop-medias.org/les-medias-independants/';
 
-/** The page this very video was captured from, so a reader lands on the day. */
+/**
+ * The canonical page for this video's day and list, as the site declares it.
+ *
+ * The scheme is dropped because a TikTok caption renders a URL as plain
+ * text — nobody taps it, somebody types it.
+ */
 function dayUrl(isoDate: string, list: PublisherList): string {
-  const day = `${WEBSITE_URL}/${isoDate}`;
-
-  return list === 'fr' ? day : `${day}?liste=${list}`;
+  return htmlUrlFor({ day: isoDate, list }).replace(/^https:\/\//, '');
 }
 const PLAY_STORE_URL = 'play.google.com/store/apps/details?id=org.revue_2_presse';
 
