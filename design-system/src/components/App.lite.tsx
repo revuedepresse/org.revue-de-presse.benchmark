@@ -13,6 +13,7 @@ import TermsOfServicePage from './TermsOfServicePage.lite';
 import ContactPage from './ContactPage.lite';
 import SupportPage from './SupportPage.lite';
 import SourcesPage from './SourcesPage.lite';
+import AccessibilityPage from './AccessibilityPage.lite';
 import FiltersSheet from './FiltersSheet.lite';
 import NewsletterPage from './NewsletterPage.lite';
 import IntroCard from './IntroCard.lite';
@@ -29,6 +30,7 @@ type ViewKey =
   | 'contact'
   | 'support'
   | 'sources'
+  | 'accessibility'
   | 'newsletter'
   | 'newsletter-coop-medias';
 
@@ -248,6 +250,7 @@ export default function App(props: AppProps) {
               onContactClick={() => state.goTo('contact')}
               onSupportClick={() => state.goTo('support')}
               onSourcesClick={() => state.goTo('sources')}
+              onAccessibilityClick={() => state.goTo('accessibility')}
               onNewsletterClick={() => state.goTo('newsletter')}
               showNewsletter={props.showNewsletter}
             />
@@ -303,6 +306,9 @@ export default function App(props: AppProps) {
             </Show>
             <Show when={state.currentView === 'sources'}>
               <SourcesPage listId={props.selectedListId} />
+            </Show>
+            <Show when={state.currentView === 'accessibility'}>
+              <AccessibilityPage />
             </Show>
             <Show when={state.currentView === 'newsletter'}>
               <NewsletterPage
@@ -373,6 +379,9 @@ export default function App(props: AppProps) {
           <Show when={state.currentView === 'sources'}>
             <SourcesPage listId={props.selectedListId} />
           </Show>
+          <Show when={state.currentView === 'accessibility'}>
+            <AccessibilityPage />
+          </Show>
           <Show when={state.currentView === 'newsletter'}>
             <NewsletterPage
               edition="both"
@@ -392,6 +401,7 @@ export default function App(props: AppProps) {
             onContactClick={() => state.goTo('contact')}
             onSupportClick={() => state.goTo('support')}
             onSourcesClick={() => state.goTo('sources')}
+            onAccessibilityClick={() => state.goTo('accessibility')}
             onNewsletterClick={() => state.goTo('newsletter')}
             showNewsletter={props.showNewsletter}
           />

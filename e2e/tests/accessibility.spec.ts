@@ -20,6 +20,7 @@ const RGAA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const ROUTES = [
   { id: 'home', path: '/' },
   { id: 'sources', path: '/sources' },
+  { id: 'accessibility', path: '/accessibilite' },
   { id: 'legal', path: '/mentions-legales' },
   { id: 'terms', path: '/conditions-utilisation' },
   { id: 'contact', path: '/nous-contacter' },

@@ -41,6 +41,7 @@
             :onContactClick="(event) => goTo('contact')"
             :onSupportClick="(event) => goTo('support')"
             :onSourcesClick="(event) => goTo('sources')"
+            :onAccessibilityClick="(event) => goTo('accessibility')"
             :onNewsletterClick="(event) => goTo('newsletter')"
             :showNewsletter="showNewsletter"
           ></Sidebar>
@@ -135,6 +136,10 @@
 
           <template v-if="currentView === 'sources'">
             <SourcesPage :listId="selectedListId"></SourcesPage>
+          </template>
+
+          <template v-if="currentView === 'accessibility'">
+            <AccessibilityPage></AccessibilityPage>
           </template>
 
           <template v-if="currentView === 'newsletter'">
@@ -246,6 +251,10 @@
           <SourcesPage :listId="selectedListId"></SourcesPage>
         </template>
 
+        <template v-if="currentView === 'accessibility'">
+          <AccessibilityPage></AccessibilityPage>
+        </template>
+
         <template v-if="currentView === 'newsletter'">
           <NewsletterPage
             edition="both"
@@ -267,6 +276,7 @@
           :onContactClick="(event) => goTo('contact')"
           :onSupportClick="(event) => goTo('support')"
           :onSourcesClick="(event) => goTo('sources')"
+          :onAccessibilityClick="(event) => goTo('accessibility')"
           :onNewsletterClick="(event) => goTo('newsletter')"
           :showNewsletter="showNewsletter"
         ></BannerAbout>
@@ -345,6 +355,7 @@ import TermsOfServicePage from "./TermsOfServicePage.vue";
 import ContactPage from "./ContactPage.vue";
 import SupportPage from "./SupportPage.vue";
 import SourcesPage from "./SourcesPage.vue";
+import AccessibilityPage from "./AccessibilityPage.vue";
 import FiltersSheet from "./FiltersSheet.vue";
 import NewsletterPage from "./NewsletterPage.vue";
 import IntroCard from "./IntroCard.vue";
@@ -363,6 +374,7 @@ type ViewKey =
   | "contact"
   | "support"
   | "sources"
+  | "accessibility"
   | "newsletter"
   | "newsletter-coop-medias";
 type AppProps = {

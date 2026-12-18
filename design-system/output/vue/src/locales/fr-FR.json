@@ -198,5 +198,6 @@
   "sidebar.aria-label": "Choisir un jour, une liste et un classement",
   "calendar.dialog.aria-label": "Choisir un jour",
   "filters.dialog.aria-label": "Filtrer les publications",
-  "snapshots-list.dialog.aria-label": "Choisir une liste"
+  "snapshots-list.dialog.aria-label": "Choisir une liste",
+  "footer.about.accessibility": "Accessibilité"
 }

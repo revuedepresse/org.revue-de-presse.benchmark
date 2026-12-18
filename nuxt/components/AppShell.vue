@@ -172,6 +172,7 @@ function urlForView(view: ViewKey): string {
     case 'contact': return '/nous-contacter';
     case 'support': return '/nous-soutenir';
     case 'sources': return '/sources';
+    case 'accessibility': return '/accessibilite';
     case 'newsletter': return '/lettre-quotidienne';
     case 'newsletter-coop-medias': return '/lettre-quotidienne-coop-medias';
     case 'main':

@@ -8,6 +8,7 @@ type BannerAboutProps = {
   contactHref?: string;
   supportHref?: string;
   sourcesHref?: string;
+  accessibilityHref?: string;
   subscribeHref?: string;
   newsletterHref?: string;
   /** The invitation to the newsletter under the Google Play badge, only shown when true (until its release). */
@@ -17,6 +18,7 @@ type BannerAboutProps = {
   onContactClick?: (event?: Event) => void;
   onSupportClick?: (event?: Event) => void;
   onSourcesClick?: (event?: Event) => void;
+  onAccessibilityClick?: (event?: Event) => void;
   onNewsletterClick?: (event?: Event) => void;
 };
 
@@ -53,6 +55,12 @@ export default function BannerAbout(props: BannerAboutProps) {
       if (props.onSourcesClick) {
         event.preventDefault();
         props.onSourcesClick();
+      }
+    },
+    handleAccessibilityClick(event: any) {
+      if (props.onAccessibilityClick) {
+        event.preventDefault();
+        props.onAccessibilityClick();
       }
     },
     handleNewsletterClick(event: any) {
@@ -165,6 +173,16 @@ export default function BannerAbout(props: BannerAboutProps) {
           data-view="sources"
         >
           {t('footer.about.sources')}
+        </a>
+        <br />
+        <a
+          class="rdp-banner-about__outer-link"
+          href={props.accessibilityHref ?? '/accessibilite'}
+          onClick={(event: any) => state.handleAccessibilityClick(event)}
+          data-testid="view-button"
+          data-view="accessibility"
+        >
+          {t('footer.about.accessibility')}
         </a>
         <br />
       </p>

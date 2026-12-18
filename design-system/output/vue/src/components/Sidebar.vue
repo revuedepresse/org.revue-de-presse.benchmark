@@ -32,6 +32,7 @@
       :onContactClick="(event) => onContactClick?.()"
       :onSupportClick="(event) => onSupportClick?.()"
       :onSourcesClick="(event) => onSourcesClick?.()"
+      :onAccessibilityClick="(event) => onAccessibilityClick?.()"
       :onNewsletterClick="(event) => onNewsletterClick?.()"
       :showNewsletter="showNewsletter"
     ></BannerAbout
@@ -70,6 +71,7 @@ type SidebarProps = {
   onContactClick?: (event?: Event) => void;
   onSupportClick?: (event?: Event) => void;
   onSourcesClick?: (event?: Event) => void;
+  onAccessibilityClick?: (event?: Event) => void;
   onNewsletterClick?: (event?: Event) => void;
   showNewsletter?: boolean;
   // The day the site considers current. The calendar gates which days can be

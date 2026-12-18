@@ -27,6 +27,7 @@ const validator = new HtmlValidate({
 const ROUTES = [
   '/',
   '/sources',
+  '/accessibilite',
   '/mentions-legales',
   '/conditions-utilisation',
   '/nous-contacter',

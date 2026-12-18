@@ -198,5 +198,6 @@
   "sidebar.aria-label": "Choose a day, a list and a ranking",
   "calendar.dialog.aria-label": "Choose a day",
   "filters.dialog.aria-label": "Filter the posts",
-  "snapshots-list.dialog.aria-label": "Choose a list"
+  "snapshots-list.dialog.aria-label": "Choose a list",
+  "footer.about.accessibility": "Accessibility"
 }
