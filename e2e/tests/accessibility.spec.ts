@@ -102,3 +102,70 @@ test('every interactive element keeps a visible focus indicator', async ({ page 
 
   expect(bare, `focusable elements with nothing to see them by:\n  ${bare.join('\n  ')}`).toEqual([]);
 });
+
+// Criterion 10.x / WCAG 1.4.10: content reflows to a 320px-wide viewport
+// without a second scrollbar. Two-dimensional scrolling is the failure this
+// catches — a sidebar that keeps its 336px while the viewport shrinks past
+// it, most obviously.
+test('reflows to 320px without scrolling sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await expect(appShell(page)).toBeVisible();
+  await page.waitForLoadState('networkidle');
+
+  const overflow = await page.evaluate(() => {
+    const doc = document.documentElement;
+    const offenders: string[] = [];
+    // 1px of slack: sub-pixel layout rounds against us otherwise.
+    if (doc.scrollWidth > doc.clientWidth + 1) {
+      for (const el of Array.from(document.body.querySelectorAll<HTMLElement>('*'))) {
+        const box = el.getBoundingClientRect();
+        if (box.width > 0 && box.right > doc.clientWidth + 1) {
+          offenders.push(
+            `${el.tagName.toLowerCase()}.${(el.className || el.id || '').toString().slice(0, 50)} ` +
+              `(right ${Math.round(box.right)} > ${doc.clientWidth})`,
+          );
+        }
+      }
+    }
+    return { scrollWidth: doc.scrollWidth, clientWidth: doc.clientWidth, offenders: offenders.slice(0, 10) };
+  });
+
+  expect(
+    overflow.scrollWidth,
+    `the page is ${overflow.scrollWidth}px wide in a ${overflow.clientWidth}px viewport. Widest offenders:\n  ${overflow.offenders.join('\n  ')}`,
+  ).toBeLessThanOrEqual(overflow.clientWidth + 1);
+});
+
+// WCAG 1.4.4: text scales to 200% without loss. 400% at 1280px is the same
+// condition as a 320px viewport, so this covers the text-only half: zoom the
+// root font size and check nothing is clipped away.
+test('survives text scaled to 200% without clipping content away', async ({ page }) => {
+  await page.goto('/');
+  await expect(appShell(page)).toBeVisible();
+
+  const clipped = await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+    const offenders: string[] = [];
+    const carriesText = (el: HTMLElement) =>
+      Array.from(el.childNodes).some(
+        (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim().length > 0,
+      );
+    for (const el of Array.from(
+      document.querySelectorAll<HTMLElement>('p, h1, h2, h3, li, a, button, label, span'),
+    )) {
+      if (!carriesText(el)) continue;
+      const style = getComputedStyle(el);
+      if (style.overflow === 'hidden' && el.scrollHeight > el.clientHeight + 2 && el.clientHeight > 0) {
+        offenders.push(
+          `${el.tagName.toLowerCase()}.${(el.className || '').toString().slice(0, 40)} ` +
+            `(${el.scrollHeight} clipped to ${el.clientHeight})`,
+        );
+      }
+    }
+    document.documentElement.style.fontSize = '';
+    return offenders.slice(0, 10);
+  });
+
+  expect(clipped, `text clipped by an overflow:hidden box at 200%:\n  ${clipped.join('\n  ')}`).toEqual([]);
+});

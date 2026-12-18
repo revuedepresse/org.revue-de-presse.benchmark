@@ -112,3 +112,31 @@ describe('the calendar claims only the semantics it implements', () => {
     expect(source).toMatch(/<caption/);
   });
 });
+
+describe('the snapshot lists claim only the semantics they implement', () => {
+  // `role="listbox"` with `role="option"` promises arrow keys, Home/End and a
+  // single tab stop. What was implemented was a tab stop per item with
+  // Enter/Space handlers — operable, so never blocking, but not the contract
+  // the role announces (criteria 7.1 and 7.3). Each entry is a real button
+  // now: keyboard-correct without a roving-focus implementation to maintain,
+  // and the chosen one says so with aria-current.
+  it('declares no listbox it has no keyboard contract for', () => {
+    const source = read('SnapshotsList');
+    expect(source).not.toMatch(/role="listbox"/);
+    expect(source).not.toMatch(/role="option"/);
+  });
+
+  it('makes each entry a button rather than a focusable list item', () => {
+    const source = read('SnapshotsList');
+    expect(source).toMatch(/<button[\s\S]*?class="rdp-snapshots-list__item/);
+    expect(source).not.toMatch(/tabindex="0"/);
+  });
+
+  it('marks the chosen entry with aria-current', () => {
+    expect(read('SnapshotsList')).toMatch(/aria-current=/);
+  });
+
+  it('still names the group the entries belong to', () => {
+    expect(read('SnapshotsList')).toMatch(/aria-labelledby=|aria-label=/);
+  });
+});

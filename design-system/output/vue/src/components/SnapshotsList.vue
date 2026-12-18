@@ -24,33 +24,26 @@
       <template v-if="items.length > 0">
         <ol
           class="rdp-snapshots-list__items"
-          role="listbox"
           :aria-label="t(headingKey ?? 'snapshots-list.heading')"
         >
           <template :key="index" v-for="(item, index) in items">
-            <li
-              role="option"
-              tabindex="0"
-              :aria-selected="item.id === selectedId ? 'true' : 'false'"
-              :class="`rdp-snapshots-list__item${
-                item.id === selectedId
-                  ? ' rdp-snapshots-list__item--selected'
-                  : ''
-              }`"
-              @click="async (event) => onSelect?.(item.id)"
-              @keydown="
-                async (event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    onSelect?.(item.id);
-                  }
-                }
-              "
-            >
-              <span class="rdp-snapshots-list__item-rank">{{ index + 1 }}.</span
-              ><span class="rdp-snapshots-list__item-label">{{
-                item.label
-              }}</span>
+            <li class="rdp-snapshots-list__row">
+              <button
+                type="button"
+                :aria-current="item.id === selectedId ? 'true' : undefined"
+                :class="`rdp-snapshots-list__item${
+                  item.id === selectedId
+                    ? ' rdp-snapshots-list__item--selected'
+                    : ''
+                }`"
+                @click="async (event) => onSelect?.(item.id)"
+              >
+                <span class="rdp-snapshots-list__item-rank"
+                  >{{ index + 1 }}.</span
+                ><span class="rdp-snapshots-list__item-label">{{
+                  item.label
+                }}</span>
+              </button>
             </li>
           </template>
         </ol>

@@ -34,26 +34,20 @@ export default function SnapshotsList(props: SnapshotsListProps) {
         <Show when={props.items.length > 0}>
           <ol
             class="rdp-snapshots-list__items"
-            role="listbox"
             aria-label={t(props.headingKey ?? 'snapshots-list.heading')}
           >
             <For each={props.items}>
               {(item, index) => (
-                <li
-                  role="option"
-                  tabindex="0"
-                  aria-selected={item.id === props.selectedId ? 'true' : 'false'}
-                  class={`rdp-snapshots-list__item${item.id === props.selectedId ? ' rdp-snapshots-list__item--selected' : ''}`}
-                  onClick={() => props.onSelect?.(item.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      props.onSelect?.(item.id);
-                    }
-                  }}
-                >
-                  <span class="rdp-snapshots-list__item-rank">{index + 1}.</span>
-                  <span class="rdp-snapshots-list__item-label">{item.label}</span>
+                <li class="rdp-snapshots-list__row">
+                  <button
+                    type="button"
+                    aria-current={item.id === props.selectedId ? 'true' : undefined}
+                    class={`rdp-snapshots-list__item${item.id === props.selectedId ? ' rdp-snapshots-list__item--selected' : ''}`}
+                    onClick={() => props.onSelect?.(item.id)}
+                  >
+                    <span class="rdp-snapshots-list__item-rank">{index + 1}.</span>
+                    <span class="rdp-snapshots-list__item-label">{item.label}</span>
+                  </button>
                 </li>
               )}
             </For>
@@ -85,13 +79,21 @@ export default function SnapshotsList(props: SnapshotsListProps) {
           padding: 0;
           font-size: var(--font-size-content);
         }
+        .rdp-snapshots-list__row { display: block; }
         .rdp-snapshots-list__item {
           display: flex;
+          width: 100%;
+          box-sizing: border-box;
           gap: var(--separation-1);
           padding: var(--separation-1) var(--separation-2);
+          border: none;
           border-bottom: 1px solid var(--color-border);
+          background: transparent;
           color: var(--color-content-text);
           cursor: pointer;
+          font-family: Roboto, sans-serif;
+          font-size: var(--font-size-content);
+          text-align: left;
         }
         .rdp-snapshots-list__item-rank {
           color: var(--color-brand);
@@ -106,7 +108,7 @@ export default function SnapshotsList(props: SnapshotsListProps) {
           outline-offset: -2px;
         }
         .rdp-snapshots-list__item-label { flex: 1; }
-        .rdp-snapshots-list__item:last-child { border-bottom: none; }
+        .rdp-snapshots-list__row:last-child .rdp-snapshots-list__item { border-bottom: none; }
         .rdp-snapshots-list__item--selected {
           background: var(--color-brand);
           color: var(--color-white);

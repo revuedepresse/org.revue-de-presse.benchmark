@@ -6,8 +6,11 @@ import { appShell, postCards } from '../support/selectors';
 const DAY = '/2026-05-01/actualites-du-vendredi-1-mai-2026';
 const LABELS = ['Médias français', 'Coop-médias', 'Médias français + Coop-médias'];
 
+// The entries are buttons, not listbox options: the listbox role promised
+// arrow keys that were never implemented, so it went rather than gaining a
+// roving-focus implementation to maintain. Choosing a list behaves as before.
 const listOption = (page: Page, label: string) =>
-  page.getByRole('option').filter({
+  page.getByRole('button').filter({
     has: page.locator('.rdp-snapshots-list__item-label', { hasText: new RegExp(`^${label.replace(/\+/g, '\\+')}$`) }),
   });
 
@@ -31,7 +34,7 @@ test('offers both lists together and asks the API for list=fr-coop-medias', asyn
   await expect(page).toHaveURL(/[?&]liste=fr-coop-medias/);
 
   await openLists();
-  await expect(listOption(page, 'Médias français + Coop-médias')).toHaveAttribute('aria-selected', 'true');
+  await expect(listOption(page, 'Médias français + Coop-médias')).toHaveAttribute('aria-current', 'true');
 });
 
 test('the server renders the list ?liste= asks for, on the very first visit', async ({ request }) => {
@@ -57,5 +60,5 @@ test('the posts and their sources follow the selected list', async ({ page, isMo
   await expect(appShell(page)).toBeVisible();
   await expect(postCards(page).first()).toContainText('[liste coop-medias]');
   if (isMobile) await page.locator('.rdp-calendar-action-bar__filters').click();
-  await expect(listOption(page, 'Coop-médias')).toHaveAttribute('aria-selected', 'true');
+  await expect(listOption(page, 'Coop-médias')).toHaveAttribute('aria-current', 'true');
 });
