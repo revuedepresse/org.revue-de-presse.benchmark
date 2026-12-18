@@ -101,3 +101,40 @@ describe('buildCaption — naming the outlets', () => {
     expect(caption).not.toContain('@mediapart');
   });
 });
+
+describe('buildCaption — where a reader can go next', () => {
+  const fr = buildCaption(highlights20260501, '2026-12-17', 'fr');
+  const coop = buildCaption(highlights20260501, '2026-12-17', 'coop-medias');
+
+  it('points at the very day the video covers, not just the site', () => {
+    expect(fr).toContain('revue-de-presse.org/2026-12-17');
+  });
+
+  it('points a Coop-médias video at that list for that day', () => {
+    expect(coop).toContain('revue-de-presse.org/2026-12-17?liste=coop-medias');
+  });
+
+  it('credits the Coop-médias members page on the Coop-médias video', () => {
+    expect(coop).toContain('coop-medias.org/les-medias-independants/');
+  });
+
+  it('leaves the Coop-médias page off the press video, which is not about them', () => {
+    expect(fr).not.toContain('coop-medias.org');
+  });
+
+  it('carries no # outside the hashtag line, so no URL is eaten as a tag', () => {
+    // TikTok matches a # run delimited by spaces. A URL fragment such as
+    // #liste-medias-societaires would become a hashtag, mangling the link
+    // and inventing a tag nobody meant to use.
+    for (const caption of [fr, coop]) {
+      const lines = caption.split('\n');
+      const body = lines.slice(0, -1).join('\n');
+
+      expect(body).not.toContain('#');
+    }
+  });
+
+  it('stays well inside the caption limit with the links added', () => {
+    expect(coop.length).toBeLessThanOrEqual(2200);
+  });
+});

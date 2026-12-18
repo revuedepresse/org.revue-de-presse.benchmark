@@ -5,6 +5,17 @@ import { TIKTOK_ACCOUNTS, mentionFor, type TikTokAccount } from './tiktokMention
 
 const STATIC_HASHTAGS = ['#RevueDePresse', '#Médias', '#Bluesky', '#Actu', '#Presse', '#Journalisme'];
 const WEBSITE_URL = 'revue-de-presse.org';
+// The members page, deliberately without its #liste-medias-societaires
+// fragment: TikTok reads a # run as a hashtag, so the fragment would be
+// torn off the address and posted as a tag of its own.
+const COOP_MEMBERS_URL = 'coop-medias.org/les-medias-independants/';
+
+/** The page this very video was captured from, so a reader lands on the day. */
+function dayUrl(isoDate: string, list: PublisherList): string {
+  const day = `${WEBSITE_URL}/${isoDate}`;
+
+  return list === 'fr' ? day : `${day}?liste=${list}`;
+}
 const PLAY_STORE_URL = 'play.google.com/store/apps/details?id=org.revue_2_presse';
 
 function uniqueInOrder<T>(xs: T[]): T[] {
@@ -68,7 +79,8 @@ export function buildCaption(
     '',
     `Au programme : ${sourceList}`,
     '',
-    `🔗 ${WEBSITE_URL}`,
+    `🔗 ${dayUrl(isoDate, list)}`,
+    ...(list === 'coop-medias' ? [`🤝 ${COOP_MEMBERS_URL}`] : []),
     `📱 ${PLAY_STORE_URL}`,
     '',
     hashtags,
