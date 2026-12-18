@@ -24,8 +24,8 @@ importers:
         specifier: ^0.3.0
         version: 0.3.0
       '@atproto/oauth-client-node':
-        specifier: ^0.5.25
-        version: 0.5.25
+        specifier: ^0.6.0
+        version: 0.6.1
       pino:
         specifier: ^10.4.0
         version: 10.4.0
@@ -95,24 +95,20 @@ packages:
     resolution: {integrity: sha512-2LRiXX6NNamK4CJY5AUabO5jp5V1Azs2ICoiQF7lzHv5ZidSiL0bypxpQlWyQ584xTJF0358RrFNCH35Mdfxfg==}
     engines: {node: '>=22'}
 
-  '@atproto/did@0.5.7':
-    resolution: {integrity: sha512-guqMl4uhhKOiw7qVdmqzg9bGr3Fh/Sp62TIpAgEr8RaNRDW3Zlca+KdOezBLDcZRuF5esbJpHs8ZRBpJ25Kd9Q==}
+  '@atproto/common-web@0.5.23':
+    resolution: {integrity: sha512-fp4pvdIpxwxe0f2Hyl+Mh3U6A20lDA0jTmkn2e+3KplwA6V0mbYL3bBLhQjyudKDnV24v3uAcZh1rYwof7jeug==}
     engines: {node: '>=22'}
 
-  '@atproto/jwk-jose@0.2.5':
-    resolution: {integrity: sha512-bCOPGbvSS9jwCL1mBaA2qhy4oJhJSo29iXEIgbTZP2nb+1C3hneoFtK9tWsYVhtCEzpZ5yQ/Z3QszOLZ2mTDvg==}
+  '@atproto/did@0.5.7':
+    resolution: {integrity: sha512-guqMl4uhhKOiw7qVdmqzg9bGr3Fh/Sp62TIpAgEr8RaNRDW3Zlca+KdOezBLDcZRuF5esbJpHs8ZRBpJ25Kd9Q==}
     engines: {node: '>=22'}
 
   '@atproto/jwk-jose@0.3.0':
     resolution: {integrity: sha512-gb/IhX9KEv2Un7otYGFxeNBLteJPHkReNf0elCkyvZ3seZFDF1xcE8sq4cAzruP6cWAWPhun8OQHcQjnOOQ21g==}
     engines: {node: '>=22'}
 
-  '@atproto/jwk-webcrypto@0.3.5':
-    resolution: {integrity: sha512-GxTnVmUFrWu4HJf3qcDtX2MVgftHc4NFrdRJz5T+Zi4s8j5IB83fEBpIWc9ys/Qmh0bJjFiWkOXZmkdjtfiUIA==}
-    engines: {node: '>=22'}
-
-  '@atproto/jwk@0.8.0':
-    resolution: {integrity: sha512-3K7Aq1V3asM7cWwmAzsP4PjoD+EGkCQcf8bBJnwlYtqDpdisn4GNQc7fHUbnT8zczvGbxCCjcndWRlS4iBdH+A==}
+  '@atproto/jwk-webcrypto@0.4.0':
+    resolution: {integrity: sha512-XVvik78jhwNA6krfYsu8RFxqirJR3XcK2hN3CI5CMkvzeNRTH739LZWyeFgPyEyoYyBxG6NxcAmhq+9TXI3WjA==}
     engines: {node: '>=22'}
 
   '@atproto/jwk@0.9.0':
@@ -123,24 +119,36 @@ packages:
     resolution: {integrity: sha512-6YZEBboH173tn2drWhiTMe1q5bCrkEJXwFOOLWQW0+7RqRn3qdMlo3YzorLE2rBNSkcezXNKGqCaBq+xn5Ylsg==}
     engines: {node: '>=22'}
 
+  '@atproto/lex-data@0.1.13':
+    resolution: {integrity: sha512-UBcGlNgrAJZ+5QCD5VqwMZAI39ApBuLCtCb2pdWpbHeu3saOuN07xLgRNAeG0I+N0E4mG5gOc7Wb017iUp2bcQ==}
+    engines: {node: '>=22'}
+
   '@atproto/lex-json@0.2.0':
     resolution: {integrity: sha512-Qel0Q7/Ujy8FogJz6uKpGGL6tX7X/4rfjdlUTEQEr3t8qrQqi9PhZh3DBkKwltjE6rzXbqBUD0sROjBgc3TqVQ==}
+    engines: {node: '>=22'}
+
+  '@atproto/lex-json@0.2.1':
+    resolution: {integrity: sha512-6xM2Acdh0jzTwf/dd9dL1wDxd1lbkO62Kxl578nOgEzrku3G/6+QKV+gN6mkCYearvEDZbibVVcDnHIsCMBN8Q==}
     engines: {node: '>=22'}
 
   '@atproto/lexicon@0.7.24':
     resolution: {integrity: sha512-Rbyaj3MHsMNOGdnOXapQT1rMYcRfIBv7d05WU+AMnwN9MTZCez3rCD0ZdLJsqkK5qEeKqWZmt1DBn1EGkoLbFA==}
     engines: {node: '>=22'}
 
-  '@atproto/oauth-client-node@0.5.25':
-    resolution: {integrity: sha512-6KagRap4cXMWJsnbpmiHQ62A6kSPlUwLPA7u4wYi6unwf6VWgZCbMXMDHErQCeAmtjFBhDJupJGZ4aVdHtwomw==}
+  '@atproto/lexicon@0.7.25':
+    resolution: {integrity: sha512-4pj6sAnpQNWWXQske/4GNRSj3NOfnoDSZ7LtbrM/K1Hv023QqpBP8z3J3PraMJnITj8lCQpBlSMDHIfK6WntHA==}
     engines: {node: '>=22'}
 
-  '@atproto/oauth-client@0.10.2':
-    resolution: {integrity: sha512-dElXjxTybxE6bcyDy/2EQEny03oQh2hdSbyLLt94GPmEvYXfOchxkzPTgorSCjJTAB7gPiihhuxaMBQa4jQdOA==}
+  '@atproto/oauth-client-node@0.6.1':
+    resolution: {integrity: sha512-6fr+yt72mAV8V858jwt/f+2ABnyveD7TWnvGhRHxr6btiHlaEyrm6GA5by41GB8wRl/SUHuLz01C6vkRya0YHA==}
     engines: {node: '>=22'}
 
-  '@atproto/oauth-resolver@0.0.7':
-    resolution: {integrity: sha512-YO/UAtG5+HZUuweZ/1gCzK06SzXa1K71NLIcoqVZUsTq8bWP626kWKSWu4NNg4KvWQ4hYy7yD8PswmtEI8XR/Q==}
+  '@atproto/oauth-client@0.11.1':
+    resolution: {integrity: sha512-8srmqn/4MtEqW2zO9i8bXxJxlSlcnEKGAJ9iId7mknBMlW0B67i2+UKL/g0fEODTu4I7Pz2QfYaHfGeoA/1btg==}
+    engines: {node: '>=22'}
+
+  '@atproto/oauth-resolver@0.0.8':
+    resolution: {integrity: sha512-XrOdivijg+g4G2NDDbQBasHhnqUkD/15BVuFu9eCv7VWuSXvsGCrQJdhf7DEddwoSsDqv79Msia1hLFPhADhnQ==}
     engines: {node: '>=22'}
 
   '@atproto/oauth-types@0.9.1':
@@ -151,12 +159,12 @@ packages:
     resolution: {integrity: sha512-CSpz8dMBY3dRiIPHtsrT6252dfn4AAHFynqhQqQoqKwht++ZD7PbGgrwfbxB5TgkkfeTz0IEOLmNh/gEgkSWDA==}
     engines: {node: '>=22'}
 
-  '@atproto/xrpc@0.8.23':
-    resolution: {integrity: sha512-L1i+bL3anuIh6xcbN1KJod6EGXnVYsOlnAA1j365F2cDC7HVQF2jihmOPTias3R9V03qTqE4vXNfkB0wCMKuFQ==}
-    engines: {node: '>=22'}
-
   '@atproto/xrpc@0.9.0':
     resolution: {integrity: sha512-KlPpGKalbV0RiPmBRP0m+1sX1AnKSx9ilt8/5nMsvFZpnbQbSt83Cm67/0K6jk1NIH0MiOuHFlaZ22CHhNRdHg==}
+    engines: {node: '>=22'}
+
+  '@atproto/xrpc@0.9.1':
+    resolution: {integrity: sha512-450CTirNAcHBuOvIwYCR8dM6TvyoIIhrdpi0XjlJ3fi+Lieyxf8Dsy2vd313cTwsa6uniVnTvepj3WZZF06eog==}
     engines: {node: '>=22'}
 
   '@emnapi/runtime@1.11.3':
@@ -1030,6 +1038,9 @@ packages:
   unicode-segmenter@0.14.5:
     resolution: {integrity: sha512-jHGmj2LUuqDcX3hqY12Ql+uhUTn8huuxNZGq7GvtF6bSybzH3aFgedYu/KTzQStEgt1Ra2F3HxadNXsNjb3m3g==}
 
+  unicode-segmenter@0.17.3:
+    resolution: {integrity: sha512-hKZwqBjJDmqNrq1+LjDxck1qLzJFcLLJM2Xq92ORRHOuau6GSHeELmn+uyk6zNH1CK9mogrUJGP9WJCJUQXMAw==}
+
   vite@7.3.8:
     resolution: {integrity: sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -1191,30 +1202,26 @@ snapshots:
       '@atproto/syntax': 0.8.0
       zod: 4.6.7
 
+  '@atproto/common-web@0.5.23':
+    dependencies:
+      '@atproto/lex-data': 0.1.13
+      '@atproto/lex-json': 0.2.1
+      '@atproto/syntax': 0.8.0
+      zod: 4.6.7
+
   '@atproto/did@0.5.7':
     dependencies:
       zod: 4.6.7
-
-  '@atproto/jwk-jose@0.2.5':
-    dependencies:
-      '@atproto/jwk': 0.8.0
-      jose: 5.10.0
 
   '@atproto/jwk-jose@0.3.0':
     dependencies:
       '@atproto/jwk': 0.9.0
       jose: 5.10.0
 
-  '@atproto/jwk-webcrypto@0.3.5':
+  '@atproto/jwk-webcrypto@0.4.0':
     dependencies:
-      '@atproto/jwk': 0.8.0
-      '@atproto/jwk-jose': 0.2.5
-      zod: 4.6.7
-
-  '@atproto/jwk@0.8.0':
-    dependencies:
-      multiformats: 13.4.2
-      zod: 4.6.7
+      '@atproto/jwk': 0.9.0
+      '@atproto/jwk-jose': 0.3.0
 
   '@atproto/jwk@0.9.0':
     dependencies:
@@ -1226,9 +1233,20 @@ snapshots:
       tslib: 2.9.1
       unicode-segmenter: 0.14.5
 
+  '@atproto/lex-data@0.1.13':
+    dependencies:
+      multiformats: 13.4.2
+      tslib: 2.9.1
+      unicode-segmenter: 0.17.3
+
   '@atproto/lex-json@0.2.0':
     dependencies:
       '@atproto/lex-data': 0.1.12
+      tslib: 2.9.1
+
+  '@atproto/lex-json@0.2.1':
+    dependencies:
+      '@atproto/lex-data': 0.1.13
       tslib: 2.9.1
 
   '@atproto/lexicon@0.7.24':
@@ -1240,19 +1258,28 @@ snapshots:
       multiformats: 13.4.2
       zod: 4.6.7
 
-  '@atproto/oauth-client-node@0.5.25':
+  '@atproto/lexicon@0.7.25':
+    dependencies:
+      '@atproto/common-web': 0.5.23
+      '@atproto/lex-data': 0.1.13
+      '@atproto/lex-json': 0.2.1
+      '@atproto/syntax': 0.8.0
+      multiformats: 13.4.2
+      zod: 4.6.7
+
+  '@atproto/oauth-client-node@0.6.1':
     dependencies:
       '@atproto-labs/did-resolver': 0.4.1
       '@atproto-labs/handle-resolver-node': 0.2.22
       '@atproto-labs/simple-store': 0.5.2
       '@atproto/did': 0.5.7
-      '@atproto/jwk': 0.8.0
-      '@atproto/jwk-jose': 0.2.5
-      '@atproto/jwk-webcrypto': 0.3.5
-      '@atproto/oauth-client': 0.10.2
+      '@atproto/jwk': 0.9.0
+      '@atproto/jwk-jose': 0.3.0
+      '@atproto/jwk-webcrypto': 0.4.0
+      '@atproto/oauth-client': 0.11.1
       '@atproto/oauth-types': 0.9.1
 
-  '@atproto/oauth-client@0.10.2':
+  '@atproto/oauth-client@0.11.1':
     dependencies:
       '@atproto-labs/did-resolver': 0.4.1
       '@atproto-labs/fetch': 0.5.1
@@ -1261,14 +1288,14 @@ snapshots:
       '@atproto-labs/simple-store': 0.5.2
       '@atproto-labs/simple-store-memory': 0.2.7
       '@atproto/did': 0.5.7
-      '@atproto/jwk': 0.8.0
-      '@atproto/oauth-resolver': 0.0.7
+      '@atproto/jwk': 0.9.0
+      '@atproto/oauth-resolver': 0.0.8
       '@atproto/oauth-types': 0.9.1
-      '@atproto/xrpc': 0.8.23
+      '@atproto/xrpc': 0.9.1
       multiformats: 13.4.2
       zod: 4.6.7
 
-  '@atproto/oauth-resolver@0.0.7':
+  '@atproto/oauth-resolver@0.0.8':
     dependencies:
       '@atproto-labs/fetch': 0.5.1
       '@atproto-labs/identity-resolver': 0.5.1
@@ -1289,14 +1316,14 @@ snapshots:
       iso-datestring-validator: 2.2.2
       tslib: 2.9.1
 
-  '@atproto/xrpc@0.8.23':
+  '@atproto/xrpc@0.9.0':
     dependencies:
       '@atproto/lexicon': 0.7.24
       zod: 4.6.7
 
-  '@atproto/xrpc@0.9.0':
+  '@atproto/xrpc@0.9.1':
     dependencies:
-      '@atproto/lexicon': 0.7.24
+      '@atproto/lexicon': 0.7.25
       zod: 4.6.7
 
   '@emnapi/runtime@1.11.3':
@@ -1959,6 +1986,8 @@ snapshots:
   undici@8.14.1: {}
 
   unicode-segmenter@0.14.5: {}
+
+  unicode-segmenter@0.17.3: {}
 
   vite@7.3.8(@types/node@26.6.11)(tsx@4.23.16):
     dependencies:
