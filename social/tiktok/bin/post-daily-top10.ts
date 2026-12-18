@@ -7,7 +7,6 @@ import pino from 'pino';
 
 import { loadEnv } from '../src/env.ts';
 import {
-  DEFAULT_ITEM_LIMIT as ITEMS_PER_VIDEO,
   recordScroll,
   RenderInvariantError,
   RenderNavigationError,
@@ -78,7 +77,7 @@ async function main(): Promise<number> {
       baseUrl: env.NUXT_CAPTURE_URL,
       date,
       list,
-      itemLimit: ITEMS_PER_VIDEO,
+      itemLimit: env.ITEMS_PER_VIDEO,
       outDir: OUT_DIR,
       fileBase,
     }));
@@ -104,7 +103,7 @@ async function main(): Promise<number> {
     baseUrl: env.API_BASE_URL,
     clientSecret: env.API_CLIENT_SECRET,
   });
-  const highlights = await client.fetchTop(date, { list, limit: ITEMS_PER_VIDEO });
+  const highlights = await client.fetchTop(date, { list, limit: env.ITEMS_PER_VIDEO });
   const caption = buildCaption(highlights, date, list);
   process.stdout.write('\n--- Suggested caption (paste in TikTok app) ---\n');
   process.stdout.write(caption);

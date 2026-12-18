@@ -109,7 +109,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { displayUrl } from "../utils/display-url";
+import { displayUrl, isTruncatedUrl } from "../utils/display-url";
 import { t } from "../utils/i18n";
 import { formatDate, formatTime } from "../utils/intl";
 import MetricsBar from "./MetricsBar.vue";
@@ -185,6 +185,12 @@ const bodySegments = computed(() => {
           href: "",
         });
       }
+    } else if (isTruncatedUrl(matched)) {
+      out.push({
+        kind: "text",
+        value: matched,
+        href: "",
+      });
     } else if (matched.charAt(0) === "h") {
       const trimmed = matched.replace(/[.,;:!?)]+$/, "");
       const trailing = matched.length - trimmed.length;

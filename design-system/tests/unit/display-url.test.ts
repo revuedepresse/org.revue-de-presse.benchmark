@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { URL_DISPLAY_MAX, displayUrl } from '../../src/utils/display-url';
+import { URL_DISPLAY_MAX, displayUrl, isTruncatedUrl } from '../../src/utils/display-url';
 
 describe('displayUrl', () => {
   it('shows a short address whole, without scheme or www', () => {
@@ -56,5 +56,25 @@ describe('displayUrl', () => {
     );
     expect(css).toMatch(/rdp-bsky-post__body \{[^}]*overflow-wrap:\s*anywhere/);
     expect(lite).toMatch(/overflow-wrap:\s*anywhere/);
+  });
+});
+
+describe('isTruncatedUrl', () => {
+  it('recognises an address Bluesky shortened for display', () => {
+    expect(isTruncatedUrl('www.youtube.com/watch?v=X0HY...')).toBe(true);
+    expect(isTruncatedUrl('https://disclose.ngo/fr/article/d…')).toBe(true);
+  });
+
+  it('leaves a whole address alone', () => {
+    expect(isTruncatedUrl('https://reporterre.net/Le-glyphosate-reautorise')).toBe(false);
+    expect(isTruncatedUrl('www.politis.fr/boutique/')).toBe(false);
+  });
+
+  it('is not fooled by a sentence that ends on an address', () => {
+    expect(isTruncatedUrl('https://vert.eco/articles/le-sujet.')).toBe(false);
+  });
+
+  it('only counts an ellipsis that ends the address', () => {
+    expect(isTruncatedUrl('https://example.org/a...b')).toBe(false);
   });
 });
