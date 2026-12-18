@@ -69,6 +69,12 @@ export function buildCaption(
   isoDate: string,
   list: PublisherList = 'fr',
   accounts: Record<string, TikTokAccount> = TIKTOK_ACCOUNTS,
+  /**
+   * When the caption is written. Whether an account counts as dormant is
+   * judged against this, not against the day the video covers: a backfilled
+   * video posted today still puts its tags in front of today's readers.
+   */
+  asOf: Date = new Date(),
 ): string {
   if (highlights.length === 0) {
     throw new Error('buildCaption: no highlights to render');
@@ -81,7 +87,7 @@ export function buildCaption(
   const sourceList = sources
     .map(
       (handle) =>
-        mentionFor(handle, accounts) ?? websiteFor(handle) ?? handleToDisplayName(handle),
+        mentionFor(handle, accounts, asOf) ?? websiteFor(handle) ?? handleToDisplayName(handle),
     )
     .join(' · ');
   const sourceHashtags = uniqueInOrder(sources.map(handleToHashtag));

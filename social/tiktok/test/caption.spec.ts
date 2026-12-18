@@ -3,17 +3,21 @@ import { highlights20260501 } from './fixtures/highlights-2026-05-01.ts';
 import { buildCaption } from '../src/caption.ts';
 
 describe('buildCaption', () => {
-  const caption = buildCaption(highlights20260501, '2026-05-01');
+  // Pinned: these outlets' tags depend on how recently they posted, so an
+  // unpinned clock would quietly change this block's result over time.
+  const writtenOn = new Date('2026-12-18T12:00:00Z');
+  const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', undefined, writtenOn);
 
   it('opens on the day it covers, written out in French', () => {
     expect(caption).toMatch(/^Top 3 des publications .* le vendredi 1er mai 2026\./);
   });
 
   it('credits each source once, separated by interpunct', () => {
-    // Untagged outlets are credited by their own domain, which is what the
-    // Bluesky handle already is.
-    expect(caption).toContain('lemonde.fr · mediapart.fr · franceculture.fr');
-    expect(caption.match(/lemonde\.fr/g)?.length).toBe(1);
+    // All three accounts were corroborated and are posting, so each is tagged.
+    // An outlet without a confirmed account is credited by its own domain
+    // instead, which is what the Bluesky handle already is.
+    expect(caption).toContain('@lemondefr · @mediapartfr · @franceculture');
+    expect(caption.match(/@lemondefr/g)?.length).toBe(1);
     expect(caption).toContain('#LeMonde');
   });
 
@@ -86,12 +90,12 @@ describe('buildCaption — the lead line each list gets', () => {
 
 describe('buildCaption — naming the outlets', () => {
   const accounts = {
-    'lemonde.fr': { username: 'lemonde', verified: true },
+    'lemonde.fr': { username: 'lemonde', verified: true, lastPostedOn: '2026-05-01' },
     'mediapart.fr': { username: 'mediapart', verified: false },
   };
 
   it('tags an outlet whose account was confirmed', () => {
-    const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', accounts);
+    const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', accounts, new Date('2026-05-02T12:00:00Z'));
 
     expect(caption).toContain('@lemonde');
   });
@@ -160,8 +164,8 @@ describe('buildCaption — crediting an outlet with no TikTok account', () => {
 
   it('prefers the tag when the account is confirmed', () => {
     const caption = buildCaption(highlights20260501, '2026-12-17', 'fr', {
-      'mediapart.fr': { username: 'mediapart', verified: true },
-    });
+      'mediapart.fr': { username: 'mediapart', verified: true, lastPostedOn: '2026-12-17' },
+    }, new Date('2026-12-18T12:00:00Z'));
 
     expect(caption).toContain('@mediapart');
   });
@@ -173,5 +177,33 @@ describe('buildCaption — crediting an outlet with no TikTok account', () => {
 
     expect(caption).not.toContain('bsky.social');
     expect(caption).toContain('artefr');
+  });
+});
+
+describe('buildCaption — when the caption is written decides who is alive', () => {
+  // Whether an account is dormant depends on the day the caption goes out,
+  // not the day the video covers: a backfilled video posted today still puts
+  // its tags in front of today's readers. The clock is therefore the right
+  // reference, and an explicit one keeps this suite from drifting.
+  const accounts = {
+    'lemonde.fr': {
+      username: 'lemondefr',
+      verified: true,
+      evidence: 'https://www.lemonde.fr/',
+      lastPostedOn: '2026-05-01',
+    },
+  };
+
+  it('tags an outlet still posting when the caption is written', () => {
+    const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', accounts, new Date('2026-05-02T12:00:00Z'));
+
+    expect(caption).toContain('@lemondefr');
+  });
+
+  it('drops the tag once that account has gone quiet', () => {
+    const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', accounts, new Date('2026-12-18T12:00:00Z'));
+
+    expect(caption).not.toContain('@lemondefr');
+    expect(caption).toContain('lemonde.fr');
   });
 });
