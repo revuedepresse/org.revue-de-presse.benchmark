@@ -81,7 +81,7 @@ export default defineNuxtConfig({
   // it, because the directory that triggers it never reaches CI.
   srcDir: '.',
 
-  devtools: { enabled: true },
+  devtools: { enabled: process.env.NUXT_DEVTOOLS !== 'false' },
   ssr: true,
 
   devServer: devTls
@@ -101,6 +101,10 @@ export default defineNuxtConfig({
   runtimeConfig: {
     apiBaseUrl: '',
     apiClientSecret: '',
+    tiktokClientKey: '',
+    tiktokClientSecret: '',
+    tiktokRefreshToken: '',
+    tiktokRenderDir: '',
     public: {
       // Ranking the API applies without ?ranking= (HIGHLIGHTS_DEFAULT_RANKING
       // on the API side, end-of-day in production); the ranking picker shows
@@ -182,6 +186,7 @@ export default defineNuxtConfig({
       '/[day]',
       '/[day]/**',
       '/bluesky-callback',
+      '/studio/**',
       '/lettre-quotidienne',
       '/lettre-quotidienne-coop-medias',
     ],

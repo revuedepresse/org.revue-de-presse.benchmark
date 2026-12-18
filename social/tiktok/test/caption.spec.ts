@@ -1,0 +1,198 @@
+import { describe, expect, it } from 'vitest';
+import { highlights20260501 } from './fixtures/highlights-2026-05-01.ts';
+import { buildCaption } from '../src/caption.ts';
+
+describe('buildCaption', () => {
+  const writtenOn = new Date('2026-12-18T12:00:00Z');
+  const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', undefined, writtenOn);
+
+  it('opens on the day it covers, written out in French', () => {
+    expect(caption).toMatch(/^Top 3 des publications .* le vendredi 1er mai 2026\./);
+  });
+
+  it('credits each source once, separated by interpunct', () => {
+    expect(caption).toContain('@lemondefr · @mediapartfr · @franceculture');
+    expect(caption.match(/@lemondefr/g)?.length).toBe(1);
+    expect(caption).toContain('#LeMonde');
+  });
+
+  it('includes the website and Play Store URLs without https://', () => {
+    expect(caption).toContain('🔗 revue-de-presse.org');
+    expect(caption).toContain('📱 play.google.com/store/apps/details?id=org.revue_2_presse');
+    expect(caption).not.toContain('https://');
+  });
+
+  it('lists derived source hashtags before static ones', () => {
+    expect(caption).toMatch(/#LeMonde[\s\S]*#RevueDePresse/);
+  });
+
+  it('includes every static hashtag', () => {
+    for (const tag of ['#RevueDePresse', '#Médias', '#Bluesky', '#Actu', '#Presse', '#Journalisme']) {
+      expect(caption).toContain(tag);
+    }
+  });
+
+  it('stays within TikTok caption hard cap (2200 chars)', () => {
+    expect(caption.length).toBeLessThanOrEqual(2200);
+  });
+
+  it('emits no more than 30 hashtags', () => {
+    const tags = caption.match(/#[\p{L}\p{N}_]+/gu) ?? [];
+    expect(tags.length).toBeLessThanOrEqual(30);
+  });
+
+  it('all hashtags match the allowed regex', () => {
+    const tags = caption.match(/#\S+/g) ?? [];
+    for (const t of tags) expect(t).toMatch(/^#[\p{L}\p{N}_]+$/u);
+  });
+
+  it('throws if the highlights array is empty', () => {
+    expect(() => buildCaption([], '2026-05-01')).toThrow();
+  });
+});
+
+describe('buildCaption — the lead line each list gets', () => {
+  it('names the press for the French media list', () => {
+    const caption = buildCaption(highlights20260501, '2026-05-01', 'fr');
+
+    expect(caption).toMatch(
+      /^Top 3 des publications de presse parmi les plus relayées sur Bluesky le vendredi 1er mai 2026\b/,
+    );
+  });
+
+  it('names Coop-médias for the Coop-médias list', () => {
+    const caption = buildCaption(highlights20260501, '2026-05-01', 'coop-medias');
+
+    expect(caption).toMatch(
+      /^Top 3 des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le vendredi 1er mai 2026\b/,
+    );
+  });
+
+  it('treats the French media list as the default', () => {
+    expect(buildCaption(highlights20260501, '2026-05-01')).toBe(
+      buildCaption(highlights20260501, '2026-05-01', 'fr'),
+    );
+  });
+
+  it('writes an ordinary day without the ordinal suffix', () => {
+    const caption = buildCaption(highlights20260501, '2026-05-14', 'fr');
+
+    expect(caption).toContain('le jeudi 14 mai 2026');
+  });
+});
+
+describe('buildCaption — naming the outlets', () => {
+  const accounts = {
+    'lemonde.fr': { username: 'lemonde', verified: true, lastPostedOn: '2026-05-01' },
+    'mediapart.fr': { username: 'mediapart', verified: false },
+  };
+
+  it('tags an outlet whose account was confirmed', () => {
+    const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', accounts, new Date('2026-05-02T12:00:00Z'));
+
+    expect(caption).toContain('@lemonde');
+  });
+
+  it('writes an unconfirmed outlet by name rather than tagging it', () => {
+    const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', accounts);
+
+    expect(caption).toContain('Mediapart');
+    expect(caption).not.toContain('@mediapart');
+  });
+});
+
+describe('buildCaption — where a reader can go next', () => {
+  const fr = buildCaption(highlights20260501, '2026-12-17', 'fr');
+  const coop = buildCaption(highlights20260501, '2026-12-17', 'coop-medias');
+
+  it('points at the day\u2019s canonical address, the one the page declares', () => {
+    expect(fr).toContain('revue-de-presse.org/2026-12-17/actualites-du-jeudi-17-decembre-2026');
+  });
+
+  it('points a Coop-médias video at that list for that day', () => {
+    expect(coop).toContain(
+      'revue-de-presse.org/2026-12-17/actualites-du-jeudi-17-decembre-2026?liste=coop-medias',
+    );
+  });
+
+  it('writes the first of the month as the site does, without an ordinal', () => {
+    expect(buildCaption(highlights20260501, '2026-08-01', 'fr')).toContain(
+      '/2026-08-01/actualites-du-samedi-1-aout-2026',
+    );
+  });
+
+  it('credits the Coop-médias members page on the Coop-médias video', () => {
+    expect(coop).toContain('coop-medias.org/les-medias-independants/');
+  });
+
+  it('marks that link as a list of titles, not as a partnership', () => {
+    expect(coop).toContain('📰 coop-medias.org/les-medias-independants/');
+    expect(coop).not.toContain('🤝');
+  });
+
+  it('leaves the Coop-médias page off the press video, which is not about them', () => {
+    expect(fr).not.toContain('coop-medias.org');
+  });
+
+  it('carries no # outside the hashtag line, so no URL is eaten as a tag', () => {
+    for (const caption of [fr, coop]) {
+      const lines = caption.split('\n');
+      const body = lines.slice(0, -1).join('\n');
+
+      expect(body).not.toContain('#');
+    }
+  });
+
+  it('stays well inside the caption limit with the links added', () => {
+    expect(coop.length).toBeLessThanOrEqual(2200);
+  });
+});
+
+describe('buildCaption — crediting an outlet with no TikTok account', () => {
+  it('points at the outlet’s own site when it cannot be tagged', () => {
+    const caption = buildCaption(highlights20260501, '2026-12-17', 'fr', {});
+
+    expect(caption).toContain('mediapart.fr');
+  });
+
+  it('prefers the tag when the account is confirmed', () => {
+    const caption = buildCaption(highlights20260501, '2026-12-17', 'fr', {
+      'mediapart.fr': { username: 'mediapart', verified: true, lastPostedOn: '2026-12-17' },
+    }, new Date('2026-12-18T12:00:00Z'));
+
+    expect(caption).toContain('@mediapart');
+  });
+
+  it('falls back to the outlet’s name when Bluesky lends it the handle', () => {
+    const lent = [{ ...highlights20260501[0]!, screenName: 'artefr.bsky.social' }];
+    const caption = buildCaption(lent, '2026-12-17', 'fr', {});
+
+    expect(caption).not.toContain('bsky.social');
+    expect(caption).toContain('ARTE');
+    expect(caption).not.toContain('artefr.bsky');
+  });
+});
+
+describe('buildCaption — when the caption is written decides who is alive', () => {
+  const accounts = {
+    'lemonde.fr': {
+      username: 'lemondefr',
+      verified: true,
+      evidence: 'https://www.lemonde.fr/',
+      lastPostedOn: '2026-05-01',
+    },
+  };
+
+  it('tags an outlet still posting when the caption is written', () => {
+    const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', accounts, new Date('2026-05-02T12:00:00Z'));
+
+    expect(caption).toContain('@lemondefr');
+  });
+
+  it('drops the tag once that account has gone quiet', () => {
+    const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', accounts, new Date('2026-12-18T12:00:00Z'));
+
+    expect(caption).not.toContain('@lemondefr');
+    expect(caption).toContain('lemonde.fr');
+  });
+});
