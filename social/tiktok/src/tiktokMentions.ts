@@ -15,6 +15,13 @@ export type TikTokAccount = {
   verified: boolean;
   /** Where the candidate came from, for whoever checks it. */
   note?: string;
+  /**
+   * The URL that establishes the account is the outlet's own — normally a
+   * page on the outlet's own domain linking to the TikTok profile. Required
+   * whenever `verified` is true: a claim nobody can re-check is how a
+   * copycat survives the next review.
+   */
+  evidence?: string;
 };
 
 export const TIKTOK_ACCOUNTS: Record<string, TikTokAccount> = {

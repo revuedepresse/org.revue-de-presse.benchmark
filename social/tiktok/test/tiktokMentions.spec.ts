@@ -31,3 +31,24 @@ describe('mentionFor', () => {
     expect(TIKTOK_ACCOUNTS['mediapart.fr']?.username).toBeNull();
   });
 });
+
+describe('TIKTOK_ACCOUNTS — a verified claim must be checkable', () => {
+  it('cites evidence for every account it calls verified', () => {
+    // "Verified" means someone followed a link from the outlet's own site to
+    // that profile. Without the link recorded, the claim cannot be re-checked
+    // later, and an unre-checkable claim is how a copycat survives a review.
+    const unevidenced = Object.entries(TIKTOK_ACCOUNTS)
+      .filter(([, account]) => account.verified && !account.evidence)
+      .map(([handle]) => handle);
+
+    expect(unevidenced).toEqual([]);
+  });
+
+  it('never calls an account verified without naming it', () => {
+    const nameless = Object.entries(TIKTOK_ACCOUNTS)
+      .filter(([, account]) => account.verified && !account.username)
+      .map(([handle]) => handle);
+
+    expect(nameless).toEqual([]);
+  });
+});
