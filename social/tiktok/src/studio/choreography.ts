@@ -1,11 +1,3 @@
-// The order of events in an audit clip, as data.
-//
-// TikTok's reviewer watches for specific things: that no visibility was
-// preselected, that the creator's own options were loaded before the operator
-// chose, that the commercial disclosure was offered, and that a human pressed
-// confirm. A clip that shows those in the wrong order proves the opposite of
-// what it is submitted to prove, and a clip is expensive to re-shoot — so the
-// sequence is checked before the browser opens, not after the upload.
 
 export type PrivacyLevel =
   | 'PUBLIC_TO_EVERYONE'
@@ -28,15 +20,9 @@ export type StudioStep =
 
 export type ChoreographyOptions = {
   date: string;
-  // Visibility is the operator's choice; the clip records one being made, and
-  // SELF_ONLY is the one that is easiest to undo after filming.
   level?: PrivacyLevel;
-  // Off by default: driving the browser should never post to a live account
-  // unless that is the clip being shot.
   confirm?: boolean;
   commercial?: boolean;
-  // What the operator types as the post's caption. A clip that leaves the
-  // field empty does not show the control working.
   text?: string;
 };
 
@@ -61,8 +47,6 @@ export function studioChoreography(options: ChoreographyOptions): StudioStep[] {
   if (options.commercial) {
     steps.push({
       kind: 'disclose-commercial',
-      // Branded content is refused on a post nobody can see, so the clip
-      // declares the operator's own promotion instead.
       brandedContent: level !== 'SELF_ONLY',
       caption: 'Déclaration de contenu commercial',
     });

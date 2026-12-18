@@ -64,7 +64,6 @@ describe('GET /api/tiktok/status', () => {
   });
 
   it('returns publicaly_available_post_id as postIds', async () => {
-    // TikTok's own spelling of the field; the app does not repeat it.
     globalThis.$fetch = stubFetch({
       data: {
         status: 'PUBLISH_COMPLETE',
@@ -80,8 +79,6 @@ describe('GET /api/tiktok/status', () => {
 });
 
 describe('GET /api/tiktok/status — upstream HTTP failures', () => {
-  // A 40-attempt poll runs for two minutes. One non-2xx in the middle must
-  // not read as "the post failed": the post is already accepted.
   it('answers 502, not a bare FetchError, when status/fetch refuses', async () => {
     const upstream: any = new Error('[POST] "status/fetch": 503');
     upstream.statusCode = 503;
@@ -96,9 +93,6 @@ describe('GET /api/tiktok/status — upstream HTTP failures', () => {
 
 describe('GET /api/tiktok/status — enough to tell a stall from a failure', () => {
   it('reports how many bytes TikTok has, so a stuck upload is distinguishable', async () => {
-    // PROCESSING_UPLOAD alone cannot say whether the bytes arrived. With
-    // uploaded_bytes, a stall on TikTok's side is one query away instead of
-    // a throwaway script.
     globalThis.$fetch = vi
       .fn()
       .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })

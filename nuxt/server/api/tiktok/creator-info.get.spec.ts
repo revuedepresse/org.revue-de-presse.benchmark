@@ -33,8 +33,6 @@ afterEach(() => {
   delete globalThis.$fetch;
 });
 
-// Both the token mint and the creator-info query go through $fetch; the mint
-// is always first, so the queue mirrors that order.
 function stubFetch(creatorInfoResult: any): any {
   return vi
     .fn()
@@ -123,9 +121,6 @@ describe('GET /api/tiktok/creator-info', () => {
 });
 
 describe('GET /api/tiktok/creator-info — upstream HTTP failures', () => {
-  // $fetch throws on a non-2xx, so these never reach the `error` object the
-  // tests above cover. An operator who sees the raw FetchError learns
-  // nothing; these are the messages that tell them what to do.
   function rejectCreatorInfo(status: number): any {
     const error: any = new Error(`[POST] "creator_info/query": ${status}`);
     error.statusCode = status;

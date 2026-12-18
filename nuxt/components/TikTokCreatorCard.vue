@@ -1,6 +1,4 @@
 <script setup lang="ts">
-// Who the post will appear as. TikTok requires the creator be shown before
-// publishing, so the operator can never post to an account they did not mean.
 defineProps<{
   nickname: string;
   avatarUrl: string | null;

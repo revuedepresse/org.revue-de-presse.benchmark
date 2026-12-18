@@ -9,9 +9,6 @@ import {
   TikTokStatusTimeoutError,
 } from './types.ts';
 
-// TikTok handle the bootstrap signs in as. The Content Posting API returns
-// raw post IDs in `publicaly_available_post_id`; the public video URL is
-// reconstructed as `https://www.tiktok.com/@<handle>/video/<id>`.
 const TIKTOK_HANDLE = 'revue_2_presse';
 
 export interface PublishOpts {
@@ -26,8 +23,6 @@ export interface PublishOpts {
 export interface PublishResult {
   publishId: string;
   finalStatus: 'INBOX_DELIVERED' | 'PUBLISHED';
-  // Kept for the status shape TikTok returns; the CLI only ever fills the
-  // inbox, so a draft has no public URL until the operator finalises it.
   postUrls?: string[];
 }
 
@@ -35,9 +30,6 @@ export async function publishVideo(opts: PublishOpts): Promise<PublishResult> {
   const stats = await stat(opts.mp4Path);
   const bytes = stats.size;
 
-  // 1. init — the inbox, always. Direct Post sets visibility, and nothing
-  // here can ask the operator what it should be: that happens on
-  // /studio/tiktok, where they see the video and choose before confirming.
   const initUrl = TIKTOK.inboxInit;
   const initBody = {
     source_info: {
@@ -63,7 +55,6 @@ export async function publishVideo(opts: PublishOpts): Promise<PublishResult> {
   const init = InitResponseSchema.parse(JSON.parse(initText));
   const { publish_id, upload_url } = init.data;
 
-  // 2. upload
   const mp4 = await readFile(opts.mp4Path);
   const upRes = await fetch(upload_url, {
     method: 'PUT',
@@ -77,7 +68,6 @@ export async function publishVideo(opts: PublishOpts): Promise<PublishResult> {
     throw new TikTokUploadError(`upload ${upRes.status}: ${await upRes.text()}`);
   }
 
-  // 3. poll
   const interval = opts.pollIntervalMs ?? 3000;
   const timeout = opts.pollTimeoutMs ?? 90_000;
   const deadline = Date.now() + timeout;

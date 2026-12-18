@@ -21,19 +21,9 @@ type PublishBody = {
   brandedContent: boolean;
 };
 
-// Direct Post. Every rule the studio page enforces in the browser is enforced
-// again here, because a page is a convenience and this is the gate: a request
-// that skipped the page gets the same answers.
 type PublishResult = { publishId: string; mode: 'direct' | 'inbox' };
 
 export default defineEventHandler(async (event): Promise<PublishResult> => {
-  // This route holds live credentials and answers on localhost, so any page
-  // open in the operator's browser can reach it. Two checks, before the body
-  // is even read:
-  //
-  // A cross-origin form-encoded POST is a "simple request": no preflight, no
-  // readable response, and nothing stopping it. Requiring JSON forces a
-  // preflight that no permissive CORS header here will ever answer.
   const contentType = (getHeader(event, 'content-type') ?? '').toLowerCase();
   if (!contentType.startsWith('application/json')) {
     throw createError({
@@ -42,8 +32,6 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
     });
   }
 
-  // And browsers label the caller. The studio page is same-origin; anything
-  // else a browser initiated is not the operator pressing the button.
   const site = getHeader(event, 'sec-fetch-site');
   if (site !== undefined && site !== 'same-origin') {
     throw createError({
@@ -54,14 +42,12 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
 
   const body = (await readBody(event)) as Partial<PublishBody> | undefined;
 
-  // Shape first, so a malformed request never costs a round trip to TikTok.
   if (!body || !isPrivacyLevel(body.privacyLevel)) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Choisissez qui peut voir cette publication avant de publier.',
     });
   }
-  // The date names a file, so it is checked before it reaches a path.
   if (typeof body.date !== 'string' || !DATE_PATTERN.test(body.date)) {
     throw createError({ statusCode: 400, statusMessage: 'Date attendue au format AAAA-MM-JJ.' });
   }
@@ -70,9 +56,6 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
   const brandedContent = commercial && body.brandedContent === true;
   const yourBrand = commercial && body.yourBrand === true;
 
-  // Declaring commercial content without saying which kind leaves the
-  // disclosure disclosing nothing. canPublish() refuses it in the page; it is
-  // refused here too, so the page is a convenience rather than the only gate.
   if (commercial && !brandedContent && !yourBrand) {
     throw createError({
       statusCode: 400,
@@ -81,9 +64,6 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
     });
   }
 
-  // TikTok refuses branded content that nobody can see. Blocking it here, and
-  // not only in the page, is what makes the page's version a convenience
-  // rather than the only thing standing between us and a rejected post.
   if (brandedContent && body.privacyLevel === 'SELF_ONLY') {
     throw createError({
       statusCode: 400,
@@ -110,8 +90,6 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
     creator = await fetchCreatorInfo(accessToken);
   } catch (error) {
     if (error instanceof TikTokUpstreamError) {
-      // Same cause, same answer as /api/tiktok/creator-info: a 401 here is a
-      // grant without video.publish, not a transient upstream fault.
       if (error.upstreamStatus === 401) {
         throw createError({ statusCode: 401, statusMessage: SCOPE_HINT });
       }
@@ -120,7 +98,6 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
     throw error;
   }
 
-  // The creator's own options are the authority, not the list the page drew.
   if (!creator.privacyLevelOptions.includes(body.privacyLevel)) {
     throw createError({
       statusCode: 400,
@@ -144,8 +121,6 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
   const postInfo = {
     title: body.caption ?? '',
     privacy_level: body.privacyLevel,
-    // An interaction the creator has switched off stays off whatever the
-    // request asked for.
     disable_comment: body.disableComment === true || creator.commentDisabled,
     disable_duet: body.disableDuet === true || creator.duetDisabled,
     disable_stitch: body.disableStitch === true || creator.stitchDisabled,
@@ -177,19 +152,9 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
       },
     });
   } catch (error) {
-    // Nothing was uploaded, so the post did not go out. Saying so plainly
-    // matters more than the status code: the operator needs to know whether
-    // to press the button again. TikTok names the reason in the body, and a
-    // bare "403" cannot be acted on, so the code travels with the message.
     const upstream = (error as { data?: { error?: { code?: string; message?: string } } }).data;
     const code = upstream?.error?.code;
 
-    // Direct Post is refused for an unaudited app posting to a public
-    // account, and a Business account cannot be made private. The inbox
-    // still takes the video, so the operator gets a draft to finish in the
-    // TikTok app instead of a dead end. The page says this happened: the
-    // choices they made here are applied when they finish the post, so a
-    // silent fallback would misrepresent what was done with them.
     if (code === 'unaudited_client_can_only_post_to_private_accounts') {
       log.warn({ date: body.date }, 'direct post not permitted; delivering to inbox');
 
@@ -212,8 +177,6 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
     });
   }
 
-  // The post is initialised; if the bytes do not land, TikTok holds a
-  // publish_id that will never complete.
   await uploadVideo(init.data.upload_url, videoPath, size);
 
   log.info({ publishId: init.data.publish_id, date: body.date }, 'submitted to tiktok');
@@ -221,9 +184,6 @@ export default defineEventHandler(async (event): Promise<PublishResult> => {
   return { publishId: init.data.publish_id, mode: 'direct' };
 });
 
-// The inbox takes the file and nothing else: there is no post_info, because
-// the operator finishes the post in the TikTok app, where they set the same
-// options again.
 async function deliverToInbox(
   accessToken: string,
   videoPath: string,
@@ -259,8 +219,6 @@ async function deliverToInbox(
 
   await uploadVideo(init.data.upload_url, videoPath, size);
 
-  // Without this the id of a delivered draft exists only in the browser tab
-  // that asked for it, and there is no way to ask TikTok what became of it.
   log.info({ publishId: init.data.publish_id }, 'delivered to tiktok inbox');
 
   return { publishId: init.data.publish_id, mode: 'inbox' };

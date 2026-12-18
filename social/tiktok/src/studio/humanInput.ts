@@ -1,14 +1,5 @@
 import type { Locator, Page } from 'playwright';
 
-// Playwright clicks through CDP: the OS cursor never moves, so a screen
-// recording of a driven run shows controls responding with no pointer in
-// sight. These helpers put a pointer back on screen and give every action a
-// human cadence, so a clip is legible rather than uncanny.
-//
-// The pointer is drawn, not real. That is fine for rehearsal and for proving
-// the flow works; a clip submitted as evidence that a person made the choices
-// should have a person making them.
-
 const CURSOR_SCRIPT = `
   (() => {
     if (window.__studioCursor) return;
@@ -56,8 +47,6 @@ export async function installCursor(page: Page): Promise<void> {
   await page.addInitScript(CURSOR_SCRIPT);
 }
 
-// Re-injected after a navigation, since addInitScript only covers documents
-// created after it is registered.
 export async function ensureCursor(page: Page): Promise<void> {
   await page.evaluate(CURSOR_SCRIPT);
 }
@@ -74,7 +63,6 @@ async function glideTo(page: Page, x: number, y: number, ms = 520): Promise<void
   await page.mouse.move(x, y, { steps: 12 });
 }
 
-// Move, settle, then click — the order a person's hand takes.
 export async function humanClick(page: Page, target: Locator): Promise<void> {
   await target.scrollIntoViewIfNeeded();
   const box = await target.boundingBox();
@@ -92,14 +80,12 @@ export async function humanClick(page: Page, target: Locator): Promise<void> {
   await pause(page, 320);
 }
 
-// Typing at a readable rate, after the field has been clicked into.
 export async function humanType(page: Page, target: Locator, text: string): Promise<void> {
   await humanClick(page, target);
   await target.pressSequentially(text, { delay: 55 });
   await pause(page, 280);
 }
 
-// Let the viewer read the page before the next action.
 export async function beat(page: Page, label: string, ms = 900): Promise<void> {
   process.stdout.write(`  · ${label}\n`);
   await pause(page, ms);

@@ -41,7 +41,6 @@ describe('createRevueDePresseClient', () => {
       date: '2026-05-21',
     });
 
-    // Token call uses Basic auth with empty user + secret:
     const tokenInit = fetchMock.mock.calls[0][1];
     expect(String(fetchMock.mock.calls[0][0])).toContain('/api/token');
     expect(tokenInit.method).toBe('POST');
@@ -49,7 +48,6 @@ describe('createRevueDePresseClient', () => {
     expect(Buffer.from(tokenInit.headers.authorization.slice(6), 'base64').toString())
       .toBe(':apisec');
 
-    // Highlights call uses bearer + Hydra Accept + the canonical filters.
     const highlightsUrl = new URL(String(fetchMock.mock.calls[1][0]));
     expect(highlightsUrl.pathname).toBe('/api/highlights');
     expect(highlightsUrl.searchParams.get('startDate')).toBe('2026-05-21');

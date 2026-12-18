@@ -44,10 +44,6 @@ describe('loadEnv', () => {
     expect(() => loadEnv()).toThrow(/TIKTOK_REFRESH_TOKEN/);
   });
 
-  // A dry run renders the video and stops before the publish step, so it
-  // never reads a TikTok credential. Demanding all three anyway made the
-  // one mode that needs no account the hardest to run: re-rendering a day
-  // meant holding the publishing secrets first.
   it('lets a dry run proceed without any TikTok credential', () => {
     stubAll({
       DRY_RUN: 'true',
@@ -76,7 +72,6 @@ describe('loadEnv', () => {
     stubAll({ PUBLISH_MODE: 'draft' });
     expect(() => loadEnv()).toThrow(/PUBLISH_MODE/);
   });
-
 
   it('coerces DRY_RUN=true', () => {
     stubAll({ DRY_RUN: 'true' });
@@ -110,9 +105,6 @@ describe('loadEnv', () => {
 });
 
 describe('loadEnv with an application selected', () => {
-  // A sandbox run that reported "TIKTOK_CLIENT_KEY required" would send the
-  // reader to a variable that is already filled, and never name the one
-  // that is missing.
   it('names the missing variable under the suffix the reader must set', () => {
     const previous = { ...process.env };
     process.env.TIKTOK_APP = 'sandbox';

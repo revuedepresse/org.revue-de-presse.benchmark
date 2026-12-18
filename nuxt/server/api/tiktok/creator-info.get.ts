@@ -5,10 +5,6 @@ import type { CreatorInfo } from '../../../utils/tiktok';
 
 const log = logger.child({ route: '/api/tiktok/creator-info' });
 
-// What the studio page renders its choices from. Nothing here is hardcoded:
-// the privacy levels, and which interactions are even available, are the
-// account's own, so a page that offers something TikTok would refuse is not
-// possible.
 export default defineEventHandler(async (): Promise<CreatorInfo> => {
   let accessToken: string;
   try {
@@ -29,9 +25,6 @@ export default defineEventHandler(async (): Promise<CreatorInfo> => {
   } catch (error) {
     if (error instanceof TikTokUpstreamError) {
       log.warn({ err: error.message, upstream: error.upstreamStatus }, 'creator_info refused');
-      // A 401 from TikTok with a freshly minted token means the grant is
-      // missing the Direct Post scope: `video.upload` fills the inbox but
-      // cannot query the creator, and only `video.publish` can.
       if (error.upstreamStatus === 401) {
         throw createError({ statusCode: 401, statusMessage: SCOPE_HINT });
       }

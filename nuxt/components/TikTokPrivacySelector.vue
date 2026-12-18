@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { PRIVACY_LABELS, type PrivacyLevel } from '~/utils/tiktok';
 
-// A native radio group with no default: TikTok requires that no visibility be
-// preselected, and `modelValue` stays null until the operator picks one. The
-// options are the creator's own, never a hardcoded list.
 defineProps<{
   options: PrivacyLevel[];
   modelValue: PrivacyLevel | null;

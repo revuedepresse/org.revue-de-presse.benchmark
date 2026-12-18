@@ -11,8 +11,6 @@ describe('studioChoreography', () => {
   });
 
   it('shows the confirm button disabled before any visibility is chosen', () => {
-    // The reviewer has to see that nothing was preselected. If the clip picks
-    // a visibility before showing the closed gate, it proves nothing.
     const steps = studioChoreography({ date: '2026-12-12' });
     const gate = steps.findIndex((s) => s.kind === 'show-gate');
     const choice = steps.findIndex((s) => s.kind === 'choose-privacy');
@@ -58,8 +56,6 @@ describe('assertChoreography', () => {
   });
 
   it('rejects branded content on a post nobody can see', () => {
-    // TikTok refuses the combination, so a clip showing it accepted would
-    // film the app doing something the app must not do.
     const steps: StudioStep[] = [
       open,
       creator,

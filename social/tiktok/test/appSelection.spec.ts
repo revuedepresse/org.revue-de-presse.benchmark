@@ -17,9 +17,6 @@ describe('parseApp', () => {
     expect(parseApp('sandbox')).toBe('sandbox');
   });
 
-  // A typo that fell through to production would authorise the wrong
-  // application, and the only sign would be a refresh token that fails
-  // weeks later under an error naming neither app.
   it('refuses anything else rather than falling back', () => {
     expect(() => parseApp('Sandbox')).toThrow(/TIKTOK_APP/);
     expect(() => parseApp('staging')).toThrow(/production, sandbox/);
@@ -65,9 +62,6 @@ describe('withSelectedApp', () => {
     expect(selected.TIKTOK_REFRESH_TOKEN).toBe('sbaw-token');
   });
 
-  // The failure this module exists to prevent: a sandbox run that quietly
-  // posts through the production application because its own credentials
-  // were missing.
   it('does not fall back to production when a sandbox credential is absent', () => {
     const selected = withSelectedApp({
       TIKTOK_CLIENT_KEY: 'prod-key',

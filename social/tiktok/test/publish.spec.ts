@@ -45,12 +45,10 @@ describe('publishVideo', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(String(fetchMock.mock.calls[0][0])).toMatch(/inbox\/video\/init/);
 
-    // Init body has source_info but no post_info in inbox mode.
     const initBody = JSON.parse(fetchMock.mock.calls[0][1].body as string);
     expect(initBody.source_info.source).toBe('FILE_UPLOAD');
     expect(initBody.post_info).toBeUndefined();
   });
-
 
   it('maps publicaly_available_post_id onto postUrls when TikTok reports one', async () => {
     const fetchMock = vi.fn()
@@ -140,8 +138,6 @@ describe('publishVideo never posts publicly', () => {
       accessToken: 'at',
       mp4Path: mp4Path(),
       caption: 'une légende',
-      // Direct mode was retired: visibility is the operator's choice on
-      // /studio/tiktok, never a CLI default.
       // @ts-expect-error retired mode, kept here to prove it cannot post
       mode: 'direct',
       pollIntervalMs: 1,

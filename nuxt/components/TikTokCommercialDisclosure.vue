@@ -2,10 +2,6 @@
 import { computed } from 'vue';
 import { brandedContentBlockedReason, type PrivacyLevel } from '~/utils/tiktok';
 
-// Commercial content disclosure. The two kinds stay hidden until disclosure
-// is switched on, and branded content is refused while the post is private —
-// the same rule publish.post.ts applies, shown here with its reason so the
-// operator is not left guessing why a control will not move.
 const props = defineProps<{
   enabled: boolean;
   yourBrand: boolean;

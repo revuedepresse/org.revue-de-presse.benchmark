@@ -23,8 +23,6 @@ describe('buildSteps', () => {
   });
 
   it('caps the longest day a capture can run', () => {
-    // The ceiling for a day long enough to hit MAX_SCROLL_MS, not the length
-    // of a typical video — a top-3 day runs well under a third of this.
     expect(CHOREO_TOTAL_MS).toBe(HOLD_TOP_MS + SCROLL_MS + HOLD_END_MS);
     expect(CHOREO_TOTAL_MS).toBe(22_800);
   });
@@ -68,11 +66,6 @@ describe('buildSteps', () => {
 });
 
 describe('scrollTargetFor', () => {
-  // The date bar is pinned to the bottom of the viewport and paints over the
-  // content rather than displacing it, so a target that only brings the last
-  // post's bottom edge to the bottom of the viewport leaves that post cut off
-  // behind the bar — through the whole closing hold, which is the frame a
-  // reader is left looking at.
   it('clears the bar the page keeps pinned over its own content', () => {
     const target = scrollTargetFor({
       lastItemBottom: 9000,
@@ -97,8 +90,6 @@ describe('scrollTargetFor', () => {
 });
 
 describe('scroll duration follows the distance', () => {
-  // A fixed 20s scroll meant three posts crawled and ten raced. Holding the
-  // speed constant instead is what makes a top 3 and a top 10 feel alike.
   it('takes twice as long to travel twice as far', () => {
     expect(scrollMsFor(2000)).toBeCloseTo(2 * scrollMsFor(1000), 5);
   });
@@ -125,9 +116,6 @@ describe('scroll duration follows the distance', () => {
 });
 
 describe('every post gets time to be read', () => {
-  // Distance alone is the wrong unit: three dense cards occupy barely more
-  // than a viewport, so a pixel-paced scroll was over before they could be
-  // read. What a reader needs is seconds per post.
   it('gives three posts at least three seconds each', () => {
     expect(scrollMsFor(500, 3)).toBeGreaterThanOrEqual(3 * MS_PER_POST);
   });
@@ -142,11 +130,6 @@ describe('every post gets time to be read', () => {
 });
 
 describe('a top-3 video should move', () => {
-  // A three-post day is the shape every video now has, and it scrolls roughly
-  // 1500px. The reading floor used to decide that duration on its own, which
-  // put the whole video at 12.5s with 3.5s of it held still at either end —
-  // a crawl. These bounds are the band between "nothing is happening" and
-  // "nobody can read it"; both failures have shipped, so both are pinned.
   const TYPICAL_SCROLL_PX = 1_500;
   const TYPICAL_POSTS = 3;
 
@@ -159,8 +142,6 @@ describe('a top-3 video should move', () => {
   });
 
   it('spends most of its time moving, not held still', () => {
-    // The opening and closing holds are dead air. They earn their place by
-    // framing the first and last post, not by padding the runtime.
     const moving = scrollMsFor(TYPICAL_SCROLL_PX, TYPICAL_POSTS);
     const held = totalMsFor(TYPICAL_SCROLL_PX, TYPICAL_POSTS) - moving;
 

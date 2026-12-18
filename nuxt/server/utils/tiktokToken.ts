@@ -1,16 +1,5 @@
 import { TIKTOK_ENDPOINTS } from './tiktok';
 
-// Access tokens for the studio routes, minted from the long-lived refresh
-// token the bootstrap persisted. Mirrors apiToken.ts: cached in module scope,
-// renewed a minute before expiry, one in-flight mint shared by concurrent
-// callers.
-//
-// The refresh token is the one credential the operator can invalidate by
-// doing nothing (TikTok expires it), so an unusable one is a named failure
-// rather than a generic one: the routes turn it into a 401 that tells the
-// operator to run the bootstrap again, instead of a 500 that tells them
-// nothing.
-
 type CachedToken = { value: string; expiresAt: number };
 
 let cached: CachedToken | null = null;
@@ -41,7 +30,6 @@ export async function getTikTokAccessToken(): Promise<string> {
   return cached.value;
 }
 
-// Test-only hook to clear module state between specs.
 export function __resetTikTokTokenForTesting(): void {
   cached = null;
   inFlight = null;
@@ -55,7 +43,6 @@ type RefreshResponse = {
 };
 
 async function mintToken(): Promise<CachedToken> {
-  // Provided by Nitro at runtime; under test, stubbed on globalThis.
   const config = useRuntimeConfig();
   const clientKey = config.tiktokClientKey as string;
   const clientSecret = config.tiktokClientSecret as string;
@@ -76,16 +63,12 @@ async function mintToken(): Promise<CachedToken> {
 
   let response: RefreshResponse;
   try {
-    // Provided by Nitro at runtime; under test, stubbed on globalThis.
     response = await $fetch<RefreshResponse>(TIKTOK_ENDPOINTS.oauthToken, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: body.toString(),
     });
   } catch (error) {
-    // TikTok answers a dead refresh token with 400, and $fetch throws on a
-    // non-2xx. Left unwrapped this reaches the page as "Bad Request" — the
-    // one message that must mention the bootstrap instead.
     throw new TikTokAuthUnavailable(
       `TikTok refused the refresh token (${(error as Error).message}); run \`make tiktok-bootstrap\` again`,
     );

@@ -24,7 +24,6 @@ type HydraCollection = {
   member?: HydraHighlight[];
 };
 
-/** How many items a video shows, and which list it draws them from. */
 export const DEFAULT_LIMIT = 3;
 
 export type TopQuery = {
@@ -81,8 +80,6 @@ export function createRevueDePresseClient(opts: {
     url.searchParams.set('startDate', isoDate);
     url.searchParams.set('endDate', isoDate);
     url.searchParams.set('itemsPerPage', String(query.limit ?? DEFAULT_LIMIT));
-    // The French media are what the API ranks when no list is named, and
-    // the site's own client omits it the same way.
     if (query.list && query.list !== 'fr') {
       url.searchParams.set('list', query.list);
     }

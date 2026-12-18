@@ -7,8 +7,6 @@ describe('websiteFor', () => {
   });
 
   it('drops a subdomain to reach the outlet itself', () => {
-    // The AFP's fact-checking desk posts as factuel.afp.com; the outlet is
-    // afp.com.
     expect(websiteFor('factuel.afp.com')).toBe('afp.com');
   });
 
@@ -17,8 +15,6 @@ describe('websiteFor', () => {
   });
 
   it('has no site to offer for a handle hosted by Bluesky', () => {
-    // bsky.social is Bluesky's domain, not the account holder's. Printing it
-    // would credit the wrong organisation.
     expect(websiteFor('artefr.bsky.social')).toBeNull();
     expect(websiteFor('camillepolloni.bsky.social')).toBeNull();
   });

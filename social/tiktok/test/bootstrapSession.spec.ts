@@ -35,8 +35,6 @@ describe('bootstrap session', () => {
   });
 
   it('refuses a callback whose state does not match the one it issued', () => {
-    // `state` is the CSRF defence of the whole OAuth exchange; accepting a
-    // mismatch non-interactively would quietly throw it away.
     saveSession(path, { state: 'st-1', codeVerifier: 'ver-1' });
 
     expect(() => loadSession(path, 'other')).toThrow(/state/i);

@@ -36,15 +36,11 @@ const VALID_BODY = {
 function stubPipeline(options: { creatorInfo?: any } = {}): any {
   return vi
     .fn()
-    // 1. token mint
     .mockResolvedValueOnce({ access_token: 'act.granted', expires_in: 3600 })
-    // 2. creator info
     .mockResolvedValueOnce(options.creatorInfo ?? CREATOR_INFO)
-    // 3. direct init
     .mockResolvedValueOnce({
       data: { publish_id: 'v_pub_id.123', upload_url: 'https://upload.example.test/v1' },
     })
-    // 4. upload
     .mockResolvedValueOnce({});
 }
 
@@ -103,7 +99,6 @@ describe('POST /api/tiktok/publish', () => {
   });
 
   it('rejects a date that is not a plain calendar date', async () => {
-    // The date names a file on disk, so anything else must not reach a path.
     setBody({ ...VALID_BODY, date: '../../etc/passwd' });
     globalThis.$fetch = stubPipeline();
 
@@ -199,9 +194,6 @@ describe('POST /api/tiktok/publish', () => {
 });
 
 describe('POST /api/tiktok/publish — upstream HTTP failures', () => {
-  // $fetch throws on a non-2xx. Left unwrapped these surface as a 500 with a
-  // FetchError string, which tells the operator nothing about whether the
-  // post went out.
   function failingAt(step: 'init' | 'upload'): any {
     const error: any = new Error('upstream refused');
     error.statusCode = 500;
@@ -239,12 +231,6 @@ describe('POST /api/tiktok/publish — upstream HTTP failures', () => {
 });
 
 describe('POST /api/tiktok/publish — who is allowed to ask', () => {
-  // The dev server holds live credentials, so any page in the operator's
-  // browser can reach this route. A form-encoded cross-origin POST needs no
-  // CORS preflight, and every gate below passes with string values
-  // (`commercialContent === true` is false for the string "true"), so without
-  // these two checks a hostile page could publish publicly with its own
-  // caption and no human ever seeing the video.
   it('refuses a form-encoded body, the shape that crosses origins without a preflight', async () => {
     setHeaders({ 'content-type': 'application/x-www-form-urlencoded' });
     globalThis.$fetch = stubPipeline();
@@ -275,8 +261,6 @@ describe('POST /api/tiktok/publish — who is allowed to ask', () => {
 
 describe('POST /api/tiktok/publish — every page rule enforced again', () => {
   it('refuses commercial content with neither kind declared', async () => {
-    // canPublish() refuses this in the page; the route has to refuse it too,
-    // or a disclosure that discloses nothing reaches TikTok.
     setBody({ ...VALID_BODY, commercialContent: true, yourBrand: false, brandedContent: false });
     globalThis.$fetch = stubPipeline();
 
@@ -305,9 +289,6 @@ describe('POST /api/tiktok/publish — the scope hint travels', () => {
 
 describe('POST /api/tiktok/publish — what TikTok actually said', () => {
   it('carries TikTok’s own error code, not just the HTTP status', async () => {
-    // A bare "403" cannot be acted on. TikTok names the reason in the body,
-    // and that name is the difference between "wait for the audit" and
-    // "fix the request".
     const upstream: any = new Error('[POST] "video/init/": 403');
     upstream.statusCode = 403;
     upstream.data = {
@@ -327,10 +308,6 @@ describe('POST /api/tiktok/publish — what TikTok actually said', () => {
 });
 
 describe('POST /api/tiktok/publish — when Direct Post is not yet permitted', () => {
-  // TikTok refuses Direct Post from an unaudited app to a public account,
-  // and a Business account cannot be made private. The inbox still accepts
-  // the video, so the operator gets a draft to finish in the app rather than
-  // a dead end — announced, never silently.
   function unaudited(): any {
     const refusal: any = new Error('[POST] "video/init/": 403');
     refusal.statusCode = 403;

@@ -57,8 +57,6 @@ async function handler() {
 
 describe('GET /api/tiktok/render', () => {
   it('advertises range support, so a video element can start before the file ends', async () => {
-    // Without this the browser must buffer all 9 MB before the first frame,
-    // and seeking does nothing.
     await (await handler())({} as any);
 
     expect(setHeaders['accept-ranges']).toBe('bytes');

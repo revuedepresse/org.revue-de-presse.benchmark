@@ -100,7 +100,6 @@ describe('statusLabelFor', () => {
   });
 
   it('never shows a raw enum for a status it has no words for', () => {
-    // A reviewer watching the clip must not see SOMETHING_NEW on screen.
     expect(statusLabelFor('SOMETHING_NEW')).not.toContain('SOMETHING_NEW');
     expect(statusLabelFor('')).toBeTruthy();
   });
@@ -114,7 +113,6 @@ describe('postUrlFor', () => {
   });
 
   it('offers no link when the account handle is unknown', () => {
-    // Better no link than a guessed one that 404s in front of a reviewer.
     expect(postUrlFor(null, '7301234567890123456')).toBeNull();
     expect(postUrlFor('revue_2_presse', '')).toBeNull();
   });
@@ -130,8 +128,6 @@ describe('publishBlockedReason', () => {
   });
 
   it('names the missing commercial kind, not the visibility', () => {
-    // The old hint said "choose who can see this" while a visibility was
-    // already chosen — it pointed at the wrong control, on camera.
     const reason = publishBlockedReason({ ...CHOSEN, commercialContent: true });
 
     expect(reason).toMatch(/marque|sponsoris/i);

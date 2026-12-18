@@ -3,10 +3,6 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { htmlUrlFor } from '../src/siteAddresses.ts';
 
-// src/siteAddresses.ts is a copy of the site's nuxt/utils/addresses.ts, kept
-// so this publisher can be released on its own. A copy drifts unless
-// something checks, and this is that check — in the monorepo it compares the
-// two; released on its own, there is nothing to compare and it says so.
 const SITE_MODULE = fileURLToPath(new URL('../../../nuxt/utils/addresses.ts', import.meta.url));
 const inMonorepo = existsSync(SITE_MODULE);
 

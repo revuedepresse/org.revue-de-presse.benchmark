@@ -3,8 +3,6 @@ import { handleToDisplayName } from '../src/displayNames.ts';
 
 describe('handleToDisplayName — a handle Bluesky lends is not a domain', () => {
   it('drops the whole lent suffix, not just its last label', () => {
-    // Stripping one label left "streetpress.bsky" in a published caption:
-    // a domain that does not exist, presented as the outlet's own.
     expect(handleToDisplayName('streetpress.bsky.social')).toBe('StreetPress');
   });
 

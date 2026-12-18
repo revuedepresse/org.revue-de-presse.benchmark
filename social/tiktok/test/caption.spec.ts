@@ -3,8 +3,6 @@ import { highlights20260501 } from './fixtures/highlights-2026-05-01.ts';
 import { buildCaption } from '../src/caption.ts';
 
 describe('buildCaption', () => {
-  // Pinned: these outlets' tags depend on how recently they posted, so an
-  // unpinned clock would quietly change this block's result over time.
   const writtenOn = new Date('2026-12-18T12:00:00Z');
   const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', undefined, writtenOn);
 
@@ -13,9 +11,6 @@ describe('buildCaption', () => {
   });
 
   it('credits each source once, separated by interpunct', () => {
-    // All three accounts were corroborated and are posting, so each is tagged.
-    // An outlet without a confirmed account is credited by its own domain
-    // instead, which is what the Bluesky handle already is.
     expect(caption).toContain('@lemondefr · @mediapartfr · @franceculture');
     expect(caption.match(/@lemondefr/g)?.length).toBe(1);
     expect(caption).toContain('#LeMonde');
@@ -57,8 +52,6 @@ describe('buildCaption', () => {
 });
 
 describe('buildCaption — the lead line each list gets', () => {
-  // The wording mirrors what the same day's post says on Bluesky, so a reader
-  // meeting both sees one voice rather than two.
   it('names the press for the French media list', () => {
     const caption = buildCaption(highlights20260501, '2026-05-01', 'fr');
 
@@ -123,8 +116,6 @@ describe('buildCaption — where a reader can go next', () => {
   });
 
   it('writes the first of the month as the site does, without an ordinal', () => {
-    // The site's slug says "1", the prose says "1er". Building the address
-    // here rather than from the prose is what keeps the link alive.
     expect(buildCaption(highlights20260501, '2026-08-01', 'fr')).toContain(
       '/2026-08-01/actualites-du-samedi-1-aout-2026',
     );
@@ -135,9 +126,6 @@ describe('buildCaption — where a reader can go next', () => {
   });
 
   it('marks that link as a list of titles, not as a partnership', () => {
-    // It was a handshake. The page is a list of newspapers and magazines, and
-    // a handshake beside a link reads as a sponsor or a paid tie-up — a
-    // commercial relationship we would be implying and do not have.
     expect(coop).toContain('📰 coop-medias.org/les-medias-independants/');
     expect(coop).not.toContain('🤝');
   });
@@ -147,9 +135,6 @@ describe('buildCaption — where a reader can go next', () => {
   });
 
   it('carries no # outside the hashtag line, so no URL is eaten as a tag', () => {
-    // TikTok matches a # run delimited by spaces. A URL fragment such as
-    // #liste-medias-societaires would become a hashtag, mangling the link
-    // and inventing a tag nobody meant to use.
     for (const caption of [fr, coop]) {
       const lines = caption.split('\n');
       const body = lines.slice(0, -1).join('\n');
@@ -179,23 +164,16 @@ describe('buildCaption — crediting an outlet with no TikTok account', () => {
   });
 
   it('falls back to the outlet’s name when Bluesky lends it the handle', () => {
-    // No domain of its own to credit, so the name is all that is left.
     const lent = [{ ...highlights20260501[0]!, screenName: 'artefr.bsky.social' }];
     const caption = buildCaption(lent, '2026-12-17', 'fr', {});
 
     expect(caption).not.toContain('bsky.social');
-    // Was toContain('artefr'), which "artefr.bsky" also satisfied — so this
-    // test passed while captions credited outlets by a truncated domain.
     expect(caption).toContain('ARTE');
     expect(caption).not.toContain('artefr.bsky');
   });
 });
 
 describe('buildCaption — when the caption is written decides who is alive', () => {
-  // Whether an account is dormant depends on the day the caption goes out,
-  // not the day the video covers: a backfilled video posted today still puts
-  // its tags in front of today's readers. The clock is therefore the right
-  // reference, and an explicit one keeps this suite from drifting.
   const accounts = {
     'lemonde.fr': {
       username: 'lemondefr',

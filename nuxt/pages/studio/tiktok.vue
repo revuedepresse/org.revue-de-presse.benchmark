@@ -11,8 +11,6 @@ import {
   type PrivacyLevel,
 } from '~/utils/tiktok';
 
-// The operator's own screen: not part of the public site, so it renders
-// itself rather than going through AppShell's calendar-and-sidebar chrome.
 definePageMeta({ layout: false });
 
 useHead({
@@ -36,11 +34,7 @@ const publishing = ref(false);
 const publishId = ref<string | null>(null);
 const publishStatus = ref<string | null>(null);
 const failure = ref<string | null>(null);
-// A transient reading problem, kept apart from a real failure.
 const statusNote = ref<string | null>(null);
-// Which path the video actually took. Direct Post is refused while TikTok has
-// not audited the app, and the operator must be told that their choices now
-// have to be made again in the TikTok app.
 const publishMode = ref<'direct' | 'inbox' | null>(null);
 const postIds = ref<string[]>([]);
 
@@ -52,9 +46,6 @@ const {
 
 const videoUrl = computed(() => `/api/tiktok/render?date=${date.value}`);
 
-// `statusMessage` is the HTTP reason phrase, which HTTP/2 does not carry — it
-// arrives as '' and `??` does not fall through an empty string, so the one
-// message that tells the operator to re-run the bootstrap would render blank.
 const creatorErrorMessage = computed(() => {
   const error = creatorError.value as
     | { data?: { statusMessage?: string }; statusMessage?: string; message?: string }
@@ -68,9 +59,6 @@ const creatorErrorMessage = computed(() => {
   );
 });
 
-// Which days can be posted at all. Asked for once, rather than probed per
-// date: the render route answers GET only, so a HEAD probe reports every day
-// as missing whether or not it has a render.
 const { data: renders } = await useFetch<{ dates: string[] }>('/api/tiktok/renders', {
   lazy: true,
   server: false,
@@ -78,8 +66,6 @@ const { data: renders } = await useFetch<{ dates: string[] }>('/api/tiktok/rende
 
 const availableDates = computed(() => renders.value?.dates ?? []);
 
-// Open on the most recent day there is something to show, so the page never
-// greets the operator with an empty frame.
 watch(renders, (listing) => {
   const [latest] = listing?.dates ?? [];
   if (latest && !availableDates.value.includes(date.value)) {
@@ -87,7 +73,6 @@ watch(renders, (listing) => {
   }
 });
 
-// A different day is a different post.
 watch(date, () => {
   publishId.value = null;
   publishStatus.value = null;
@@ -101,16 +86,12 @@ const videoMissing = computed(
   () => availableDates.value.length > 0 && !availableDates.value.includes(date.value),
 );
 
-// A level the creator loses access to must not stay selected behind the
-// operator's back.
 watch(creator, (info) => {
   if (info && privacyLevel.value && !info.privacyLevelOptions.includes(privacyLevel.value)) {
     privacyLevel.value = null;
   }
 });
 
-// Turning the post private takes branded content with it, rather than
-// leaving a checked box the server would refuse.
 watch(privacyLevel, (level) => {
   if (brandedContentBlockedReason(level) !== null) {
     brandedContent.value = false;
@@ -124,10 +105,6 @@ const choices = computed(() => ({
   brandedContent: brandedContent.value,
 }));
 
-// Once a post is accepted the button closes: `publishing` going false must
-// not re-arm it with every choice still selected, or a second press posts the
-// same render again.
-// What is standing between the operator and the button, if anything.
 const blockedReason = computed(() => {
   if (publishing.value) {
     return null;
@@ -165,10 +142,6 @@ const statusLabel = computed(() =>
   publishStatus.value === null ? null : statusLabelFor(publishStatus.value),
 );
 
-// A published post, as somewhere to click rather than a number to read.
-// Once TikTok has the video the button must stop saying it is sending it:
-// beside a notice announcing the draft, 'Envoi en cours…' reads as a page
-// that does not know what it just did.
 const publishLabel = computed(() => {
   if (publishId.value !== null) {
     return publishMode.value === 'inbox' ? 'Brouillon envoyé à TikTok' : 'Publication envoyée';
@@ -181,7 +154,6 @@ const publishedLinks = computed(() =>
   postIds.value.map((id) => ({ id, url: postUrlFor(creator.value?.username ?? null, id) })),
 );
 
-// Days the operator can choose between, in words.
 const dateChoices = computed(() =>
   availableDates.value.map((value) => ({
     value,
@@ -217,9 +189,6 @@ async function poll(): Promise<void> {
         return;
       }
     } catch {
-      // The post is already accepted. Not being able to read its status says
-      // nothing about whether it published, so this keeps asking rather than
-      // telling the operator their post failed when it did not.
       statusNote.value = 'Statut momentanément indisponible ; TikTok est toujours en train de traiter.';
     }
     await new Promise((resolve) => setTimeout(resolve, 3000));

@@ -4,15 +4,6 @@ import { join } from 'node:path';
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const RANGE_PATTERN = /^bytes=(\d*)-(\d*)$/;
 
-// The day's rendered video, so the studio page can show what is about to be
-// published. The renders live outside public/ — they are build output of the
-// publisher, not site assets — so they are served deliberately, by date, and
-// by nothing else.
-//
-// Range requests are answered properly: a <video> asks for a small range
-// first and starts playing from it, so without this the browser has to buffer
-// the whole file (9 MB for a typical day) before the first frame appears, and
-// seeking does nothing at all.
 export default defineEventHandler(async (event): Promise<Buffer> => {
   const date = (getQuery(event).date as string | undefined) ?? '';
   if (!DATE_PATTERN.test(date)) {
@@ -69,14 +60,11 @@ function parseRange(header: string | undefined, size: number): Range | 'unsatisf
 
   const match = RANGE_PATTERN.exec(header.trim());
   if (!match) {
-    // A multi-range or malformed header: answering with the whole file is
-    // what the spec allows, and is what every player copes with.
     return null;
   }
 
   const [, rawStart, rawEnd] = match;
 
-  // `bytes=-500` means the last 500 bytes.
   if (rawStart === '') {
     const suffix = Number(rawEnd);
     if (!rawEnd || suffix <= 0) {

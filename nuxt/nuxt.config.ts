@@ -81,9 +81,6 @@ export default defineNuxtConfig({
   // it, because the directory that triggers it never reaches CI.
   srcDir: '.',
 
-  // The floating DevTools button sits over the page and lands in any screen
-  // recording. NUXT_DEVTOOLS=false turns it off for a capture without
-  // changing anyone's ordinary dev session.
   devtools: { enabled: process.env.NUXT_DEVTOOLS !== 'false' },
   ssr: true,
 
@@ -104,15 +101,9 @@ export default defineNuxtConfig({
   runtimeConfig: {
     apiBaseUrl: '',
     apiClientSecret: '',
-    // TikTok Direct Post, used only by server/api/tiktok/*. Deliberately
-    // outside `public`: the client key, the secret and the refresh token
-    // never reach the browser, so the studio page asks the routes to act
-    // rather than acting itself.
-    // NUXT_TIKTOK_CLIENT_KEY / NUXT_TIKTOK_CLIENT_SECRET / NUXT_TIKTOK_REFRESH_TOKEN
     tiktokClientKey: '',
     tiktokClientSecret: '',
     tiktokRefreshToken: '',
-    // Where the publisher writes `<date>.mp4` (NUXT_TIKTOK_RENDER_DIR).
     tiktokRenderDir: '',
     public: {
       // Ranking the API applies without ?ranking= (HIGHLIGHTS_DEFAULT_RANKING
@@ -187,9 +178,6 @@ export default defineNuxtConfig({
     // the 404 page; concrete dated URLs come from urls() below.
     // '/bluesky-callback' is the OAuth redirect target for social/bluesky; it
     // is operational plumbing, not content.
-    // '/studio/**' is the TikTok operator surface: auto-discovery would list
-    // it, and the page's own `robots: noindex` does not stop the sitemap from
-    // naming it.
     // The newsletter pages are public; they are simply not advertised through
     // the sitemap yet.
     exclude: [

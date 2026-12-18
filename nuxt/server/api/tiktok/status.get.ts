@@ -7,17 +7,10 @@ const log = logger.child({ route: '/api/tiktok/status' });
 type StatusResult = {
   status: string;
   failReason?: string;
-  // How much of the file TikTok acknowledges holding. A PROCESSING_UPLOAD
-  // that never advances means one of two very different things, and only
-  // this number tells them apart: short of the file size, the upload is at
-  // fault; equal to it, TikTok has everything and is stalling.
   uploadedBytes?: number;
   postIds?: string[];
 };
 
-// What became of a submitted post. The studio page polls this between
-// "envoi" and the outcome, so the operator sees the post land rather than
-// being told it probably did.
 export default defineEventHandler(async (event): Promise<StatusResult> => {
   const publishId = (getQuery(event).publishId as string | undefined) ?? '';
   if (!publishId) {
@@ -58,9 +51,6 @@ export default defineEventHandler(async (event): Promise<StatusResult> => {
       body: { publish_id: publishId },
     });
   } catch (error) {
-    // The post is already accepted; a failure to read its status says nothing
-    // about whether it will publish. Answering 502 lets the page keep polling
-    // instead of declaring the post lost.
     log.warn({ err: (error as Error).message, publishId }, 'status fetch failed');
     throw createError({
       statusCode: 502,

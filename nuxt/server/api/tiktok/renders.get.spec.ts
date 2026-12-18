@@ -32,8 +32,6 @@ describe('GET /api/tiktok/renders', () => {
   });
 
   it('ignores variant renders the publish route would never find', async () => {
-    // publish.post.ts opens `<date>.mp4` exactly; offering -framed or -sound
-    // would offer a day it cannot post.
     vi.mocked(readdir).mockResolvedValue([
       '2026-12-12.mp4',
       '2026-12-12-framed.mp4',

@@ -1,14 +1,3 @@
-// Drive the Post-to-TikTok studio page in a visible browser, at a pace a
-// screen recording can be read at.
-//
-//   tsx bin/drive-studio.ts --date 2026-12-12
-//   tsx bin/drive-studio.ts --date 2026-12-12 --commercial
-//   tsx bin/drive-studio.ts --date 2026-12-12 --confirm   # posts for real
-//
-// Without --confirm nothing is published: the run stops at the enabled
-// button, which is what a rehearsal needs. The checks along the way are the
-// point as much as the pacing — if the confirm button is live before a
-// visibility has been chosen, this fails rather than filming it.
 
 import { chromium } from 'playwright';
 import { execFile } from 'node:child_process';
@@ -33,9 +22,6 @@ function arg(name: string, fallback?: string): string | undefined {
 
 const has = (name: string): boolean => process.argv.includes(`--${name}`);
 
-// How long each step is held. 1 is comfortable for a first viewing; 0.5
-// halves every pause, for a clip that has to be short. Nothing drops below
-// 120ms: faster than that and a viewer cannot see what changed.
 const pace = Math.max(0.15, Number(arg('pace', '1')) || 1);
 const at = (ms: number): number => Math.max(120, Math.round(ms * pace));
 
@@ -57,15 +43,8 @@ const steps = studioChoreography({
   confirm: has('confirm'),
 });
 
-// Checked before the browser opens: a bad sequence is cheap to fix now and
-// expensive to discover in a clip.
 assertChoreography(steps);
 
-// --record captures the page itself rather than the screen. `screencapture`
-// films the whole display, which put the operator's own browser — tabs,
-// messages, account settings — into a clip meant for a reviewer. Playwright
-// records the viewport and nothing else, so there is no desktop to leak and
-// no window-focus race to lose.
 const recordName = arg('record');
 const VIEWPORT = { width: 1280, height: 900 };
 const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
@@ -79,8 +58,6 @@ if (recordName) {
   mkdirSync(rawDir, { recursive: true });
 }
 
-// Recording runs headless: the video is identical, and no window appears to
-// steal focus or land in anyone's way.
 const browser = await chromium.launch({ headless: Boolean(recordName), slowMo: 90 });
 const context = await browser.newContext({
   viewport: VIEWPORT,
@@ -92,10 +69,6 @@ await installCursor(page);
 async function run(step: StudioStep): Promise<void> {
   switch (step.kind) {
     case 'open': {
-      // Not networkidle: the page preloads a 9 MB video, so the network is
-      // busy long after the page is usable, and waiting for it put ~18s of
-      // a loaded, motionless page at the head of the clip. Every step below
-      // waits for the element it needs, so the load event is enough.
       await page.goto(`${baseUrl}/studio/tiktok`, { waitUntil: 'load' });
       await ensureCursor(page);
       await beat(page, step.caption, at(1200));
@@ -103,8 +76,6 @@ async function run(step: StudioStep): Promise<void> {
     }
 
     case 'await-creator': {
-      // The nickname only appears once creator_info has answered, so this is
-      // the page proving it read the account rather than a hardcoded list.
       await page.locator('.creator__name').waitFor({ state: 'visible', timeout: 30_000 });
       const who = await page.locator('.creator__name').innerText();
       await beat(page, `${step.caption} — ${who}`, at(1100));
@@ -112,8 +83,6 @@ async function run(step: StudioStep): Promise<void> {
     }
 
     case 'pick-date': {
-      // A select, not a free date field: the page only offers days that have
-      // a render, so there is no empty state to film.
       const field = page.locator('select');
       await field.waitFor({ state: 'visible', timeout: 20_000 });
       const offered = await field.locator(`option[value="${step.date}"]`).count();
@@ -146,8 +115,6 @@ async function run(step: StudioStep): Promise<void> {
     }
 
     case 'show-gate': {
-      // Evidence, not decoration: nothing is preselected and the button is
-      // shut. If it is open here, the page is not compliant and the run stops.
       const button = page.getByRole('button', { name: /Publier sur TikTok/ });
       const disabled = await button.isDisabled();
       if (!disabled) {
@@ -200,11 +167,6 @@ async function run(step: StudioStep): Promise<void> {
     }
 
     case 'await-outcome': {
-      // A private post never gets a public post id, so waiting for the
-      // "en ligne" notice alone would hang until the timeout and end the
-      // clip on an exception. Any terminal wording will do.
-      // An error notice is terminal too. Matching on wording alone meant a
-      // refusal sat on screen while this waited out the full timeout.
       const terminal = /terminée|échoué|brouillon|en ligne/i;
       await page.waitForFunction(
         `!!document.querySelector('.notice--error, .notice--done')
@@ -214,8 +176,6 @@ async function run(step: StudioStep): Promise<void> {
       );
       const notices = await page.locator('.notice').allInnerTexts();
       const outcome = notices.find((t) => terminal.test(t)) ?? notices.join(' / ');
-      // The outcome renders below the fold, so a clip that stops here ends on
-      // a spinner. Bring the result on camera and hold it.
       await page
         .locator('.notice--inbox, .notice--done, .notice--error, .notice')
         .last()
@@ -236,8 +196,6 @@ try {
     process.stdout.write('Re-run with --confirm to post, or take the mouse yourself.\n');
   }
 
-  // Left open deliberately: a recording should end on the result, not on a
-  // window vanishing.
   await pause(page, at(3000));
 } finally {
   const video = page.video();
@@ -247,8 +205,6 @@ try {
   if (recordName && video) {
     const webm = await video.path();
     const mp4 = resolve(AUDIT_DIR, `${recordName}.mp4`);
-    // H.264 + yuv420p + faststart: the combination every reviewer can open,
-    // and what TikTok's upload form accepts.
     await promisify(execFile)('ffmpeg', [
       '-nostdin', '-loglevel', 'error', '-y',
       '-i', webm,

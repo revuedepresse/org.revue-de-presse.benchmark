@@ -13,29 +13,11 @@ import { TIKTOK_APPS, variableNameFor, withSelectedApp } from '../src/tiktok/app
 
 const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
 const ENV_PATH = resolve(HERE, '.env.local');
-// Where --begin leaves the PKCE verifier for --complete to pick up.
 const SESSION_PATH = resolve(HERE, '.bootstrap-session.json');
-// TikTok's Login Kit portal requires an https:// Redirect URI on a public
-// domain (it rejects http://, http://localhost, and https://localhost).
-// The API exposes a public landing page at this exact path that renders
-// the incoming `code` + `state` so the maintainer can paste them back in.
-// MUST match the Redirect URI registered in the TikTok dev portal under
-// Login Kit -> Redirect URI, and the API's `app_tiktok_oauth_callback` route.
 const REDIRECT_URI = 'https://api.revue-de-presse.org/api/tiktok/oauth/callback';
-// `video.publish` (Direct Post) is only grantable once TikTok has approved
-// the app; before that, requesting it makes TikTok reject the whole `scope`
-// param on the consent page, so it is not the default here. The CLI only
-// fills the inbox and needs no more than `video.upload`.
-//
-// The studio page (/studio/tiktok) does need it: `creator_info/query` answers
-// 401 without it. `make tiktok-bootstrap-studio` requests the full set.
 const SCOPES = process.env.TIKTOK_SCOPES ?? 'user.info.basic,video.upload';
 
 const EnvSchema = z.object({
-  // The sandbox is a separate application with its own credentials, so a
-  // bootstrap run authorises one app or the other -- never both. The token
-  // it writes is stored beside the credentials that minted it, because a
-  // refresh token does not work under any other app.
   TIKTOK_APP:           z.enum(TIKTOK_APPS).default('production'),
   TIKTOK_CLIENT_KEY:    z.string().min(1),
   TIKTOK_CLIENT_SECRET: z.string().min(1),
@@ -95,7 +77,6 @@ async function describeUpstreamFailure(res: Response): Promise<string> {
       const parts = [problem.title, problem.detail].filter((s): s is string => Boolean(s));
       if (parts.length > 0) return parts.join(': ');
     } catch {
-      // fall through to raw body
     }
   }
   return text;
@@ -141,11 +122,6 @@ async function exchangeViaApi(
   return TokenResponseSchema.parse(await res.json());
 }
 
-// `--begin` prints the authorize URL and remembers the verifier;
-// `--complete <callback-url>` finishes the exchange. Neither blocks on a
-// prompt, so the consent step can be performed by a person, a script or a
-// screen recording without a process waiting on stdin. With no flag the
-// original interactive run is unchanged.
 function modeFromArgv(): { mode: 'interactive' | 'begin' | 'complete'; callback?: string } {
   const argv = process.argv.slice(2);
   if (argv.includes('--begin')) {
@@ -189,8 +165,6 @@ async function persist(env: z.infer<typeof EnvSchema>, token: TokenResponse): Pr
 }
 
 async function main(): Promise<void> {
-  // quiet: --begin writes the authorize URL to stdout and nothing else,
-  // so a caller can read it without parsing around dotenv's banner.
   dotenvConfig({ path: ENV_PATH, quiet: true });
   const env = EnvSchema.parse(withSelectedApp(process.env));
   const { mode, callback } = modeFromArgv();
@@ -231,7 +205,6 @@ async function main(): Promise<void> {
   );
   if (mode === 'begin') {
     saveSession(SESSION_PATH, { state, codeVerifier });
-    // Last line, and nothing after it: a caller can read the URL off stdout.
     process.stdout.write(`${authUrl.toString()}\n`);
 
     return;

@@ -91,10 +91,6 @@ describe('getTikTokAccessToken', () => {
 });
 
 describe('getTikTokAccessToken — TikTok answers non-2xx', () => {
-  // $fetch throws on a non-2xx, and this repo already knows the token
-  // endpoint answers 400 for a dead refresh token (social/tiktok oauth.ts
-  // special-cases it). Unwrapped, that reaches the page as "Bad Request"
-  // with no mention of the bootstrap — the one thing the operator must read.
   it('names the bootstrap when the refresh token is rejected over HTTP', async () => {
     const upstream: any = new Error('[POST] "oauth/token": 400');
     upstream.statusCode = 400;

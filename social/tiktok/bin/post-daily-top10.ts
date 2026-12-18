@@ -34,10 +34,6 @@ const ENV_PATH = resolve(HERE, '.env.local');
 const OUT_DIR = resolve(HERE, 'out');
 
 function yesterdayParis(): string {
-  // The Revue de presse top-10 for a given Paris day publishes at the end of
-  // that day, well after this CLI typically runs. Targeting yesterday's date
-  // by default guarantees the page is populated. Operators backfill or
-  // re-render a specific day via DATE_OVERRIDE.
   const fmt = new Intl.DateTimeFormat('fr-CA', {
     timeZone: 'Europe/Paris',
     year:  'numeric',
@@ -46,9 +42,6 @@ function yesterdayParis(): string {
   });
   const todayInParis = fmt.format(new Date());
   const [y, m, d] = todayInParis.split('-').map(Number);
-  // Date.UTC normalises d-1 across month/year boundaries; the Paris
-  // formatter then renders the corresponding calendar date, which is
-  // unambiguous because UTC midnight is mid-day in Paris regardless of DST.
   return fmt.format(new Date(Date.UTC(y, m - 1, d - 1)));
 }
 
@@ -73,7 +66,6 @@ async function main(): Promise<number> {
 
   await mkdir(OUT_DIR, { recursive: true });
 
-  // 1. render
   let webmPath: string;
   let leadingMs: number;
   const fileBase = env.OUT_VARIANT
@@ -99,9 +91,6 @@ async function main(): Promise<number> {
     return 1;
   }
 
-  // 2. transcode — drop the blank window Playwright captured between
-  // page creation and the first choreo tick so the video opens on
-  // already-rendered content rather than the browser's white default.
   const mp4Path = webmPath.replace(/\.webm$/, '.mp4');
   try {
     await transcode(webmPath, mp4Path, { trimStartSec: leadingMs / 1000 });
@@ -111,33 +100,24 @@ async function main(): Promise<number> {
     return 13;
   }
 
-  // 3. caption (always generated)
   const client = createRevueDePresseClient({
     baseUrl: env.API_BASE_URL,
     clientSecret: env.API_CLIENT_SECRET,
   });
   const highlights = await client.fetchTop(date, { list, limit: ITEMS_PER_VIDEO });
   const caption = buildCaption(highlights, date, list);
-  // The CLI delivers a draft to the inbox; the caption is printed for the
-  // operator to paste, in the app or on /studio/tiktok.
   process.stdout.write('\n--- Suggested caption (paste in TikTok app) ---\n');
   process.stdout.write(caption);
   process.stdout.write('\n--- end caption ---\n');
 
-  // 4. dry-run short-circuit
   if (env.DRY_RUN) {
     logger.info('DRY_RUN=true; skipping TikTok publish');
     return 0;
   }
 
-  // 5. OAuth -> rotate -> publish
   let access: string;
   let newRefresh: string;
   try {
-    // Non-null, and checked rather than asserted: loadEnv() demands all
-    // three of any run that reaches this far (they are optional only for a
-    // dry run, which returned above), so this is a guard against that rule
-    // being loosened later, not against today's input.
     if (
       env.TIKTOK_CLIENT_KEY === undefined ||
       env.TIKTOK_CLIENT_SECRET === undefined ||
@@ -164,7 +144,6 @@ async function main(): Promise<number> {
     return 1;
   }
 
-  // Persist BEFORE upload - if upload fails later, we don't lose the rotation.
   try {
     await persistRefreshToken(newRefresh, { envFilePath: ENV_PATH, pat: env.TIKTOK_SECRET_ROTATOR_PAT });
     logger.info('refresh_token rotated');
