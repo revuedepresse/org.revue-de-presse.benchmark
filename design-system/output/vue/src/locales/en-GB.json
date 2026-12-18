@@ -191,5 +191,8 @@
   "header.wordmark": "Revue de presse",
   "app.skip-to-content": "Skip to main content",
   "footer.about.nav-label": "About this site",
-  "calendar.caption": "Publications for {month}"
+  "calendar.caption": "Publications for {month}",
+  "actions.pick-day.aria-label-for": "{label}, select another day",
+  "actions.pick-month.aria-label-for": "{label}, select another month",
+  "actions.pick-year.aria-label-for": "{label}, select another year"
 }

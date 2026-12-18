@@ -22,7 +22,11 @@
       </template>
 
       <template v-if="items.length > 0">
-        <ol class="rdp-snapshots-list__items" role="listbox">
+        <ol
+          class="rdp-snapshots-list__items"
+          role="listbox"
+          :aria-label="t(headingKey ?? 'snapshots-list.heading')"
+        >
           <template :key="index" v-for="(item, index) in items">
             <li
               role="option"

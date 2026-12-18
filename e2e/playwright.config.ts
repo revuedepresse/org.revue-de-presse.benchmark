@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const NUXT_PORT = 3001;
+// Overridable so the suite can run while a preview server from another
+// checkout holds 3001: `reuseExistingServer` would otherwise hand the tests
+// that server's build, and they would be reporting on somebody else's code.
+const NUXT_PORT = Number(process.env.E2E_NUXT_PORT ?? 3001);
 const NUXT_URL = `http://localhost:${NUXT_PORT}`;
 
 // Lighthouse needs a Chrome whose DevTools `/json/*` HTTP API is exposed;

@@ -32,8 +32,8 @@ export default function CalendarMonthBar(props: CalendarMonthBarProps) {
     },
     get titleAriaKey(): string {
       const m: ViewMode = props.viewMode ?? 'day';
-      if (m === 'day') return 'actions.pick-month.aria-label';
-      if (m === 'month') return 'actions.pick-year.aria-label';
+      if (m === 'day') return 'actions.pick-month.aria-label-for';
+      if (m === 'month') return 'actions.pick-year.aria-label-for';
       return 'calendar.year-picker.heading';
     },
     get prevAriaKey(): string {
@@ -51,7 +51,7 @@ export default function CalendarMonthBar(props: CalendarMonthBarProps) {
       <button
         type="button"
         class="rdp-calendar-month-bar__pill"
-        aria-label={t(state.titleAriaKey, undefined, props.locale ?? 'fr-FR')}
+        aria-label={t(state.titleAriaKey, { label: state.title }, props.locale ?? 'fr-FR')}
         onClick={() => props.onTitleClick?.()}
       >
         <Icon name="pick-item" size={16} decorative={true} />

@@ -8,7 +8,13 @@
       type="button"
       class="rdp-calendar-action-bar__pill"
       :aria-label="
-        t('actions.pick-month.aria-label', undefined, locale ?? 'fr-FR')
+        t(
+          'actions.pick-day.aria-label-for',
+          {
+            label: formatLegacyShortDay(date, locale ?? 'fr-FR'),
+          },
+          locale ?? 'fr-FR'
+        )
       "
       @click="async (event) => onPillClick?.()"
     >

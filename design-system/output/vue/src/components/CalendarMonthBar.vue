@@ -3,7 +3,15 @@
     <button
       type="button"
       class="rdp-calendar-month-bar__pill"
-      :aria-label="t(titleAriaKey, undefined, locale ?? 'fr-FR')"
+      :aria-label="
+        t(
+          titleAriaKey,
+          {
+            label: title,
+          },
+          locale ?? 'fr-FR'
+        )
+      "
       @click="async (event) => onTitleClick?.()"
     >
       <Icon name="pick-item" :size="16" :decorative="true"></Icon
@@ -99,8 +107,8 @@ const title = computed(() => {
 });
 const titleAriaKey = computed(() => {
   const m: ViewMode = props.viewMode ?? "day";
-  if (m === "day") return "actions.pick-month.aria-label";
-  if (m === "month") return "actions.pick-year.aria-label";
+  if (m === "day") return "actions.pick-month.aria-label-for";
+  if (m === "month") return "actions.pick-year.aria-label-for";
   return "calendar.year-picker.heading";
 });
 const prevAriaKey = computed(() => {

@@ -363,6 +363,17 @@
           margin: auto;
           margin-bottom: var(--separation-2);
         }
+        /* Criterion 10.13 (new in RGAA 5): an interactive target is at
+           least 24x24px. These five are a list of destinations rather than
+           links inside a sentence, so the inline exception does not cover
+           them — at 14px on a 1.4 line they measured about 20px tall. The
+           links in the prose above keep the exception and are left alone. */
+        .rdp-banner-about__nav .rdp-banner-about__outer-link {
+          display: inline-flex;
+          align-items: center;
+          min-height: 24px;
+          padding: 2px 0;
+        }
         .rdp-banner-about__copyright .rdp-banner-about__outer-link,
         .rdp-banner-about__copyright-footer .rdp-banner-about__outer-link {
           display: inline-flex;

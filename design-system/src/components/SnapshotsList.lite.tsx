@@ -32,7 +32,11 @@ export default function SnapshotsList(props: SnapshotsListProps) {
           <p class="rdp-snapshots-list__empty">{t('snapshots-list.empty')}</p>
         </Show>
         <Show when={props.items.length > 0}>
-          <ol class="rdp-snapshots-list__items" role="listbox">
+          <ol
+            class="rdp-snapshots-list__items"
+            role="listbox"
+            aria-label={t(props.headingKey ?? 'snapshots-list.heading')}
+          >
             <For each={props.items}>
               {(item, index) => (
                 <li
