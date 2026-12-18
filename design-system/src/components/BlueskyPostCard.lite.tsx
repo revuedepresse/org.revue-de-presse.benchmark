@@ -118,7 +118,14 @@ export default function BlueskyPostCard(props: BlueskyPostCardProps) {
             target="_blank"
           >
             <Show when={!!props.post.authorAvatarUrl}>
-              <img src={props.post.authorAvatarUrl} alt="" />
+              <img
+                src={props.post.authorAvatarUrl}
+                alt=""
+                width="48"
+                height="48"
+                loading="lazy"
+                decoding="async"
+              />
             </Show>
           </a>
           <a
