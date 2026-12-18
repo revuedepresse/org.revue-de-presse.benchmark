@@ -29,8 +29,8 @@ Daily 9:16 scroll capture of the Revue de presse top-10 publications, auto-poste
      The bootstrap doesn't talk to TikTok's token endpoint directly anymore (the
      API server does), but `TIKTOK_CLIENT_SECRET` is still needed locally for
      the daily refresh-token rotation in `make tiktok-post`.
-   - `API_CLIENT_SECRET` — same value as the Nuxt/Next/linkedin workspaces use to mint
-     upstream tokens. Required by the bootstrap to call the API's
+   - `API_CLIENT_SECRET` — the client secret the upstream API issues for minting
+     tokens. Required by the bootstrap to call the API's
      `app_tiktok_oauth_exchange` route, which sits behind `ROLE_USER`.
 4. Run the interactive OAuth bootstrap to obtain the long-lived refresh token:
    ```

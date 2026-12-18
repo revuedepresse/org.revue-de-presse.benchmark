@@ -1,7 +1,12 @@
 {
   "name": "@revue-de-presse/social-tiktok",
   "version": "0.0.0",
-  "private": true,
+  "description": "Renders a daily scroll capture of revue-de-presse.org and publishes it to TikTok.",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
   "type": "module",
   "packageManager": "pnpm@11.20.0",
   "scripts": {

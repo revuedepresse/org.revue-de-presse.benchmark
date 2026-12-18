@@ -3,11 +3,11 @@ import { handleToDisplayName } from './displayNames.ts';
 import { handleToHashtag } from './handleToHashtag.ts';
 import { websiteFor } from './websiteFor.ts';
 import { TIKTOK_ACCOUNTS, mentionFor, type TikTokAccount } from './tiktokMentions.ts';
-// The site's own address builder, which exists so that every consumer of a
-// day's URL agrees. Deriving the slug here instead would be a second source
-// of truth, and it would already be wrong: the site writes the first of the
-// month as "1", while French prose writes "1er".
-import { htmlUrlFor } from '../../../nuxt/utils/addresses.ts';
+// Ported from the site's own address builder so this package stands alone;
+// a conformance test holds the two in step. Deriving the slug from the prose
+// instead would already be wrong: the site writes the first of the month as
+// "1", while French prose writes "1er".
+import { htmlUrlFor } from './siteAddresses.ts';
 
 const STATIC_HASHTAGS = ['#RevueDePresse', '#Médias', '#Bluesky', '#Actu', '#Presse', '#Journalisme'];
 const WEBSITE_URL = 'revue-de-presse.org';
