@@ -31,7 +31,7 @@ describe('createRevueDePresseClient', () => {
       baseUrl: 'https://api.revue-de-presse.org',
       clientSecret: 'apisec',
     });
-    const out = await client.fetchTopTen('2026-05-21');
+    const out = await client.fetchTop('2026-05-21');
     expect(out).toHaveLength(2);
     expect(out[0]).toEqual({
       screenName: 'lemonde.fr',
@@ -54,7 +54,7 @@ describe('createRevueDePresseClient', () => {
     expect(highlightsUrl.pathname).toBe('/api/highlights');
     expect(highlightsUrl.searchParams.get('startDate')).toBe('2026-05-21');
     expect(highlightsUrl.searchParams.get('endDate')).toBe('2026-05-21');
-    expect(highlightsUrl.searchParams.get('itemsPerPage')).toBe('10');
+    expect(highlightsUrl.searchParams.get('itemsPerPage')).toBe('3');
     expect(highlightsUrl.searchParams.get('distinctSources')).toBe('1');
     expect(highlightsUrl.searchParams.get('includeRetweets')).toBe('0');
     expect(highlightsUrl.searchParams.get('excludeMedia')).toBe('1');
@@ -73,7 +73,7 @@ describe('createRevueDePresseClient', () => {
       }));
     vi.stubGlobal('fetch', fetchMock);
     const client = createRevueDePresseClient({ baseUrl: 'https://api', clientSecret: 'apisec' });
-    expect((await client.fetchTopTen('2026-05-21')).length).toBe(1);
+    expect((await client.fetchTop('2026-05-21')).length).toBe(1);
   });
 
   it('retries with a fresh token on 401', async () => {
@@ -84,14 +84,14 @@ describe('createRevueDePresseClient', () => {
       .mockResolvedValueOnce(jsonResponse({ '@type': 'hydra:Collection', 'hydra:member': [] }));
     vi.stubGlobal('fetch', fetchMock);
     const client = createRevueDePresseClient({ baseUrl: 'https://api', clientSecret: 'apisec' });
-    expect((await client.fetchTopTen('2026-05-21')).length).toBe(0);
+    expect((await client.fetchTop('2026-05-21')).length).toBe(0);
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it('throws UpstreamError on non-2xx token mint', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('nope', { status: 500 })));
     const client = createRevueDePresseClient({ baseUrl: 'https://api', clientSecret: 'apisec' });
-    await expect(client.fetchTopTen('2026-05-21')).rejects.toBeInstanceOf(UpstreamError);
+    await expect(client.fetchTop('2026-05-21')).rejects.toBeInstanceOf(UpstreamError);
   });
 
   it('throws UpstreamError on non-2xx highlights after a successful token', async () => {
@@ -100,6 +100,46 @@ describe('createRevueDePresseClient', () => {
       .mockResolvedValueOnce(new Response('boom', { status: 503 }));
     vi.stubGlobal('fetch', fetchMock);
     const client = createRevueDePresseClient({ baseUrl: 'https://api', clientSecret: 'apisec' });
-    await expect(client.fetchTopTen('2026-05-21')).rejects.toBeInstanceOf(UpstreamError);
+    await expect(client.fetchTop('2026-05-21')).rejects.toBeInstanceOf(UpstreamError);
+  });
+});
+
+describe('createRevueDePresseClient — which list, how many', () => {
+  function stub() {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 't', expires_in: 3600, token_type: 'Bearer' }))
+      .mockResolvedValueOnce(jsonResponse({ 'hydra:member': [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  }
+
+  const client = () =>
+    createRevueDePresseClient({ baseUrl: 'https://api.revue-de-presse.org', clientSecret: 's' });
+
+  it('asks for the Coop-médias list by name', async () => {
+    const fetchMock = stub();
+
+    await client().fetchTop('2026-12-15', { list: 'coop-medias', limit: 3 });
+
+    const url = new URL(fetchMock.mock.calls[1][0] as string);
+    expect(url.searchParams.get('list')).toBe('coop-medias');
+  });
+
+  it('leaves the list out for the French media, which the API ranks by default', async () => {
+    const fetchMock = stub();
+
+    await client().fetchTop('2026-12-15', { list: 'fr', limit: 3 });
+
+    const url = new URL(fetchMock.mock.calls[1][0] as string);
+    expect(url.searchParams.has('list')).toBe(false);
+  });
+
+  it('asks for exactly as many items as the video will show', async () => {
+    const fetchMock = stub();
+
+    await client().fetchTop('2026-12-15', { list: 'fr', limit: 3 });
+
+    const url = new URL(fetchMock.mock.calls[1][0] as string);
+    expect(url.searchParams.get('itemsPerPage')).toBe('3');
   });
 });

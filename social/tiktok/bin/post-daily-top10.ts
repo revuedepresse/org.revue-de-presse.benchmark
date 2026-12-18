@@ -7,6 +7,7 @@ import pino from 'pino';
 
 import { loadEnv } from '../src/env.ts';
 import {
+  DEFAULT_ITEM_LIMIT as ITEMS_PER_VIDEO,
   recordScroll,
   RenderInvariantError,
   RenderNavigationError,
@@ -67,18 +68,25 @@ async function main(): Promise<number> {
     transport: process.stdout.isTTY ? { target: 'pino-pretty' } : undefined,
   });
   const date = env.DATE_OVERRIDE ?? yesterdayParis();
-  logger.info({ date, mode: env.PUBLISH_MODE, dryRun: env.DRY_RUN }, 'starting tiktok post');
+  const list = env.PUBLISHER_LIST;
+  logger.info({ date, list, mode: env.PUBLISH_MODE, dryRun: env.DRY_RUN }, 'starting tiktok post');
 
   await mkdir(OUT_DIR, { recursive: true });
 
   // 1. render
   let webmPath: string;
   let leadingMs: number;
-  const fileBase = env.OUT_VARIANT ? `${date}-${env.OUT_VARIANT}` : date;
+  const fileBase = env.OUT_VARIANT
+    ? `${date}-${env.OUT_VARIANT}`
+    : list === 'fr'
+      ? date
+      : `${date}-${list}`;
   try {
     ({ webmPath, leadingMs } = await recordScroll({
       baseUrl: env.NUXT_CAPTURE_URL,
       date,
+      list,
+      itemLimit: ITEMS_PER_VIDEO,
       outDir: OUT_DIR,
       fileBase,
     }));
@@ -108,8 +116,8 @@ async function main(): Promise<number> {
     baseUrl: env.API_BASE_URL,
     clientSecret: env.API_CLIENT_SECRET,
   });
-  const highlights = await client.fetchTopTen(date);
-  const caption = buildCaption(highlights, date);
+  const highlights = await client.fetchTop(date, { list, limit: ITEMS_PER_VIDEO });
+  const caption = buildCaption(highlights, date, list);
   // The CLI delivers a draft to the inbox; the caption is printed for the
   // operator to paste, in the app or on /studio/tiktok.
   process.stdout.write('\n--- Suggested caption (paste in TikTok app) ---\n');

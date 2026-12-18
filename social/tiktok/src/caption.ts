@@ -1,4 +1,4 @@
-import type { Highlight } from './types.ts';
+import type { Highlight, PublisherList } from './types.ts';
 import { handleToDisplayName } from './displayNames.ts';
 import { handleToHashtag } from './handleToHashtag.ts';
 import { TIKTOK_ACCOUNTS, mentionFor, type TikTokAccount } from './tiktokMentions.ts';
@@ -19,11 +19,10 @@ function uniqueInOrder<T>(xs: T[]): T[] {
   return out;
 }
 
-/** The list a video covers; the value is what the API takes as `?list=`. */
-export type PublisherList = 'fr' | 'coop-medias';
-
 // What each list calls the publications it ranks. The sentence around it is
 // shared, so the two captions read as one voice rather than two.
+export type { PublisherList };
+
 const WHOSE_PUBLICATIONS: Record<PublisherList, string> = {
   'fr': 'de presse',
   'coop-medias': 'des médias de Coop-médias',

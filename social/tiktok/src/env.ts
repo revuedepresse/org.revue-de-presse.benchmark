@@ -64,6 +64,9 @@ const EnvSchema = z.object({
   // separate app with its own credentials, so selecting it selects the
   // whole set -- see tiktok/appSelection.ts.
   TIKTOK_APP:                 z.enum(TIKTOK_APPS).default('production'),
+  // Which list the run covers. Two runs a day, one per list, each writing
+  // its own file and captioning itself in that list's words.
+  PUBLISHER_LIST:             z.enum(['fr', 'coop-medias']).default('fr'),
   LOG_LEVEL:                  z.string().default('info'),
   TZ:                          z.string().default('Europe/Paris'),
   // Optional output-name suffix for parallel test variants. When set, the

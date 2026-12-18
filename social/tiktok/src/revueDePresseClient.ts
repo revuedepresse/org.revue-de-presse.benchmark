@@ -1,4 +1,4 @@
-import type { Highlight } from './types.ts';
+import type { Highlight, PublisherList } from './types.ts';
 
 export class UpstreamError extends Error {
   constructor(public readonly statusCode: number, message: string) {
@@ -24,8 +24,16 @@ type HydraCollection = {
   member?: HydraHighlight[];
 };
 
+/** How many items a video shows, and which list it draws them from. */
+export const DEFAULT_LIMIT = 3;
+
+export type TopQuery = {
+  list?: PublisherList;
+  limit?: number;
+};
+
 export type RevueDePresseClient = {
-  fetchTopTen: (isoDate: string) => Promise<Highlight[]>;
+  fetchTop: (isoDate: string, query?: TopQuery) => Promise<Highlight[]>;
 };
 
 export function createRevueDePresseClient(opts: {
@@ -61,14 +69,23 @@ export function createRevueDePresseClient(opts: {
     return mintToken();
   }
 
-  async function callHighlights(token: string, isoDate: string): Promise<Response> {
+  async function callHighlights(
+    token: string,
+    isoDate: string,
+    query: TopQuery,
+  ): Promise<Response> {
     const url = new URL('/api/highlights', opts.baseUrl);
     url.searchParams.set('distinctSources', '1');
     url.searchParams.set('includeRetweets', '0');
     url.searchParams.set('excludeMedia', '1');
     url.searchParams.set('startDate', isoDate);
     url.searchParams.set('endDate', isoDate);
-    url.searchParams.set('itemsPerPage', '10');
+    url.searchParams.set('itemsPerPage', String(query.limit ?? DEFAULT_LIMIT));
+    // The French media are what the API ranks when no list is named, and
+    // the site's own client omits it the same way.
+    if (query.list && query.list !== 'fr') {
+      url.searchParams.set('list', query.list);
+    }
     return fetch(url.toString(), {
       headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
     });
@@ -86,10 +103,10 @@ export function createRevueDePresseClient(opts: {
   }
 
   return {
-    async fetchTopTen(isoDate: string): Promise<Highlight[]> {
-      let res = await callHighlights(await getToken(), isoDate);
+    async fetchTop(isoDate: string, query: TopQuery = {}): Promise<Highlight[]> {
+      let res = await callHighlights(await getToken(), isoDate, query);
       if (res.status === 401) {
-        res = await callHighlights(await getToken(true), isoDate);
+        res = await callHighlights(await getToken(true), isoDate, query);
       }
       if (!res.ok) {
         throw new UpstreamError(res.status, `Highlights fetch failed: ${res.status}`);

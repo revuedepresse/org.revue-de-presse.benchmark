@@ -1,3 +1,5 @@
+import { captureUrlFor } from './captureUrl.ts';
+import type { PublisherList } from '../types.ts';
 import { chromium } from 'playwright';
 import { mkdir, readdir, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -19,6 +21,10 @@ export const CHROME_SELECTORS = [
 
 export interface RecordOpts {
   baseUrl: string;
+  /** Which list the video covers; selects the page the capture scrolls. */
+  list?: PublisherList;
+  /** How many posts the video shows; the scroll stops on the last of them. */
+  itemLimit?: number;
   date: string;
   outDir: string;
   // Output base name (no extension). Defaults to `date`. Set this when two
@@ -50,6 +56,9 @@ export class RenderArtifactError extends Error {
     this.name = 'RenderArtifactError';
   }
 }
+
+/** How many posts a video shows unless the caller says otherwise. */
+export const DEFAULT_ITEM_LIMIT = 3;
 
 export async function recordScroll(opts: RecordOpts): Promise<{ webmPath: string; leadingMs: number }> {
   const base = opts.fileBase ?? opts.date;
@@ -85,7 +94,7 @@ export async function recordScroll(opts: RecordOpts): Promise<{ webmPath: string
     // ffmpeg to drop on transcode.
     const recordStartMs = performance.now();
 
-    const url = `${opts.baseUrl.replace(/\/$/, '')}/${opts.date}`;
+    const url = captureUrlFor(opts.baseUrl, opts.date, opts.list);
     let resp;
     try {
       resp = await page.goto(url, { waitUntil: 'networkidle', timeout: 30_000 });
@@ -144,8 +153,13 @@ export async function recordScroll(opts: RecordOpts): Promise<{ webmPath: string
     // last post is the viewport minus that bar. Reading its height here means
     // the capture follows the bar if it ever changes, and asks nothing of a
     // page that stops pinning one.
-    const geometry = await page.evaluate(() => {
-      const last = document.querySelector('.rdp-app__post-item:last-of-type') as HTMLElement | null;
+    const geometry = await page.evaluate((shown: number) => {
+      // The video promises a top N, so it ends on the Nth post rather than
+      // scrolling through everything the page happens to carry.
+      const items = Array.from(
+        document.querySelectorAll('.rdp-app__post-item'),
+      ) as HTMLElement[];
+      const last = items[Math.min(shown, items.length) - 1] ?? null;
 
       let bottomOverlayHeight = 0;
       for (const element of Array.from(document.querySelectorAll('body *')) as HTMLElement[]) {
@@ -168,7 +182,7 @@ export async function recordScroll(opts: RecordOpts): Promise<{ webmPath: string
         bottomOverlayHeight,
         found: last !== null,
       };
-    });
+    }, opts.itemLimit ?? DEFAULT_ITEM_LIMIT);
 
     const targetY = geometry.found ? scrollTargetFor(geometry) : 0;
 
