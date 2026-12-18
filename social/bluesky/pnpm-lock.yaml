@@ -25,7 +25,7 @@ importers:
         version: 0.3.0
       '@atproto/oauth-client-node':
         specifier: ^0.6.0
-        version: 0.6.1
+        version: 0.6.0
       pino:
         specifier: ^10.4.0
         version: 10.4.0
@@ -139,8 +139,8 @@ packages:
     resolution: {integrity: sha512-4pj6sAnpQNWWXQske/4GNRSj3NOfnoDSZ7LtbrM/K1Hv023QqpBP8z3J3PraMJnITj8lCQpBlSMDHIfK6WntHA==}
     engines: {node: '>=22'}
 
-  '@atproto/oauth-client-node@0.6.1':
-    resolution: {integrity: sha512-6fr+yt72mAV8V858jwt/f+2ABnyveD7TWnvGhRHxr6btiHlaEyrm6GA5by41GB8wRl/SUHuLz01C6vkRya0YHA==}
+  '@atproto/oauth-client-node@0.6.0':
+    resolution: {integrity: sha512-mHny5FN8+RuX/YVbUIu/7BO0M8xW7TB5z7dUs3gkVBkB+8HlVQ26qs3cNM4pah7EW41XoLqV+oNLCmI0svnvWw==}
     engines: {node: '>=22'}
 
   '@atproto/oauth-client@0.11.1':
@@ -1267,7 +1267,7 @@ snapshots:
       multiformats: 13.4.2
       zod: 4.6.7
 
-  '@atproto/oauth-client-node@0.6.1':
+  '@atproto/oauth-client-node@0.6.0':
     dependencies:
       '@atproto-labs/did-resolver': 0.4.1
       '@atproto-labs/handle-resolver-node': 0.2.22
