@@ -1,6 +1,6 @@
 export const HOLD_TOP_MS = 1_000;
 export const SCROLL_MS = 20_000;
-export const HOLD_END_MS = 2_500;
+export const HOLD_END_MS = 1_800;
 export const CHOREO_TOTAL_MS = HOLD_TOP_MS + SCROLL_MS + HOLD_END_MS; // 23_500
 const TICK_MS = 16;
 
@@ -8,12 +8,17 @@ const TICK_MS = 16;
 // speed depend on how much there was to scroll: three posts crawled and ten
 // raced past. Fixing the speed instead is what makes every video feel the
 // same, whichever list it covers and however long that day was.
-export const SCROLL_SPEED_PX_PER_SEC = 200;
+export const SCROLL_SPEED_PX_PER_SEC = 280;
 export const MIN_SCROLL_MS = 3_000;
 // Seconds a reader needs with one post before it leaves the frame. Three
 // dense cards fill barely more than a viewport, so distance alone would end
 // the video before any of them could be read.
-export const MS_PER_POST = 3_000;
+//
+// At 3s this floor decided the duration by itself on every top-3 day, which
+// is how the scroll ended up crawling: the speed above became decorative. A
+// reader skimming a feed does not study each card, and the opening hold
+// already gives the first post a still frame of its own.
+export const MS_PER_POST = 2_000;
 export const MAX_SCROLL_MS = SCROLL_MS;
 
 /**

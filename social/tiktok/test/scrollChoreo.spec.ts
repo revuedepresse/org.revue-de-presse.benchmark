@@ -22,9 +22,11 @@ describe('buildSteps', () => {
     expect(steps[0]).toEqual({ atMs: 0, scrollY: 0 });
   });
 
-  it('CHOREO_TOTAL_MS = HOLD_TOP_MS + SCROLL_MS + HOLD_END_MS = 23500', () => {
+  it('caps the longest day a capture can run', () => {
+    // The ceiling for a day long enough to hit MAX_SCROLL_MS, not the length
+    // of a typical video — a top-3 day runs well under a third of this.
     expect(CHOREO_TOTAL_MS).toBe(HOLD_TOP_MS + SCROLL_MS + HOLD_END_MS);
-    expect(CHOREO_TOTAL_MS).toBe(23_500);
+    expect(CHOREO_TOTAL_MS).toBe(22_800);
   });
 
   it('ends when its own scroll is over, at scrollY = targetY', () => {
@@ -136,5 +138,32 @@ describe('every post gets time to be read', () => {
 
   it('paces a long page by distance once that exceeds the per-post floor', () => {
     expect(scrollMsFor(3000, 3)).toBeGreaterThan(scrollMsFor(500, 3));
+  });
+});
+
+describe('a top-3 video should move', () => {
+  // A three-post day is the shape every video now has, and it scrolls roughly
+  // 1500px. The reading floor used to decide that duration on its own, which
+  // put the whole video at 12.5s with 3.5s of it held still at either end —
+  // a crawl. These bounds are the band between "nothing is happening" and
+  // "nobody can read it"; both failures have shipped, so both are pinned.
+  const TYPICAL_SCROLL_PX = 1_500;
+  const TYPICAL_POSTS = 3;
+
+  it('runs lively rather than crawling', () => {
+    expect(totalMsFor(TYPICAL_SCROLL_PX, TYPICAL_POSTS)).toBeLessThanOrEqual(9_000);
+  });
+
+  it('still leaves each post long enough to read', () => {
+    expect(totalMsFor(TYPICAL_SCROLL_PX, TYPICAL_POSTS)).toBeGreaterThanOrEqual(7_000);
+  });
+
+  it('spends most of its time moving, not held still', () => {
+    // The opening and closing holds are dead air. They earn their place by
+    // framing the first and last post, not by padding the runtime.
+    const moving = scrollMsFor(TYPICAL_SCROLL_PX, TYPICAL_POSTS);
+    const held = totalMsFor(TYPICAL_SCROLL_PX, TYPICAL_POSTS) - moving;
+
+    expect(moving).toBeGreaterThan(held * 2);
   });
 });
