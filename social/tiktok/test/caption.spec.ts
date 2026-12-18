@@ -134,6 +134,14 @@ describe('buildCaption — where a reader can go next', () => {
     expect(coop).toContain('coop-medias.org/les-medias-independants/');
   });
 
+  it('marks that link as a list of titles, not as a partnership', () => {
+    // It was a handshake. The page is a list of newspapers and magazines, and
+    // a handshake beside a link reads as a sponsor or a paid tie-up — a
+    // commercial relationship we would be implying and do not have.
+    expect(coop).toContain('📰 coop-medias.org/les-medias-independants/');
+    expect(coop).not.toContain('🤝');
+  });
+
   it('leaves the Coop-médias page off the press video, which is not about them', () => {
     expect(fr).not.toContain('coop-medias.org');
   });

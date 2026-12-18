@@ -100,7 +100,7 @@ export function buildCaption(
     `Au programme : ${sourceList}`,
     '',
     `🔗 ${dayUrl(isoDate, list)}`,
-    ...(list === 'coop-medias' ? [`🤝 ${COOP_MEMBERS_URL}`] : []),
+    ...(list === 'coop-medias' ? [`📰 ${COOP_MEMBERS_URL}`] : []),
     `📱 ${PLAY_STORE_URL}`,
     '',
     hashtags,
