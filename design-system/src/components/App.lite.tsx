@@ -580,6 +580,26 @@ export default function App(props: AppProps) {
           min-width: 0;
         }
         .rdp-app--mobile { --rdp-mobile-dock-height: 67px; }
+        /* WCAG 2.2 asks that a component taking focus not be hidden by content
+           the page itself put there, and the dock is fixed over the bottom of
+           the viewport. A browser scrolls a focused element into view without
+           accounting for an overlay, so anything that lands on the last line
+           above the fold ends up underneath the dock — post links, avatars,
+           author links and the footer links all did. Each focusable keeps the
+           dock's height clear beneath it when it is scrolled to. */
+        .rdp-app--mobile a,
+        .rdp-app--mobile button,
+        .rdp-app--mobile input,
+        .rdp-app--mobile select,
+        .rdp-app--mobile textarea,
+        .rdp-app--mobile [tabindex] {
+          scroll-margin-bottom: calc(var(--rdp-mobile-dock-height) + var(--separation-2));
+        }
+        /* The dock's own controls sit inside it and never scroll. */
+        .rdp-app--mobile .rdp-app__mobile-dock a,
+        .rdp-app--mobile .rdp-app__mobile-dock button {
+          scroll-margin-bottom: 0;
+        }
         /* Fixed dock + calendar sheet stay centred at the same max-width as
            the mobile column so a desktop browser previewing the mobile
            variant doesn't show full-viewport bottom UI. */

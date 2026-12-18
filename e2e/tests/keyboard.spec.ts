@@ -86,3 +86,50 @@ for (const route of ROUTES) {
     ).toEqual([]);
   });
 }
+
+// WCAG 2.2 asks that a component taking focus not be entirely hidden by
+// content the page itself put there. The mobile layout fixes a 67px dock to
+// the bottom of the viewport, which is the shape that fails this: a browser
+// scrolls a focused element into view without accounting for an overlay, so
+// the last element above the fold can land underneath it.
+test('focus is never hidden behind the mobile dock', async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith('nuxt-mobile'), 'the dock is mobile-only');
+
+  await page.goto('/2026-05-01/actualites-du-vendredi-1-mai-2026');
+  await expect(appShell(page)).toBeVisible();
+  await page.waitForLoadState('networkidle');
+
+  const obscured: string[] = [];
+
+  for (let i = 0; i < 120; i += 1) {
+    await page.keyboard.press('Tab');
+    const hidden = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el || el === document.body) return null;
+
+      const dock = document.querySelector('.rdp-app__mobile-dock');
+      if (!dock) return undefined;
+
+      const focused = el.getBoundingClientRect();
+      const cover = dock.getBoundingClientRect();
+      if (focused.width === 0 && focused.height === 0) return undefined;
+
+      // Entirely hidden: every edge of the focused box falls inside the dock's.
+      const entirely =
+        focused.top >= cover.top &&
+        focused.bottom <= cover.bottom &&
+        focused.left >= cover.left &&
+        focused.right <= cover.right;
+      if (!entirely) return undefined;
+      // The dock's own controls are inside it and are not obscured by it.
+      if (dock.contains(el)) return undefined;
+
+      return `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 70);
+    });
+
+    if (hidden === null) break;
+    if (hidden !== undefined) obscured.push(hidden);
+  }
+
+  expect([...new Set(obscured)], 'focused but hidden behind the dock').toEqual([]);
+});
