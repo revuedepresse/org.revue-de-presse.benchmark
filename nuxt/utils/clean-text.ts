@@ -1,3 +1,5 @@
+import { frenchTypography } from './french-typography';
+
 // Repairs mojibake: a string whose characters are UTF-8 bytes that have been
 // mistakenly decoded as Latin-1, so `é` (UTF-8 `0xC3 0xA9`) appears as `Ã©`
 // (Latin-1 `Ã` + `©`). Detects the pattern and roundtrips through Latin-1
@@ -166,4 +168,8 @@ export function cleanCitationText(text: string): string {
   out = out.replace(/\s*»/g, ' »');
 
   return out;
+}
+
+export function renderPostBody(text: string): string {
+  return frenchTypography(cleanText(text));
 }

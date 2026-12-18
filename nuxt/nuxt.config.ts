@@ -135,7 +135,7 @@ export default defineNuxtConfig({
   // is the per-component CSS we strip from the Mitosis-emitted Vue files
   // (see design-system/scripts/post-mitosis.mjs) to avoid Vue SSR hydration
   // warnings.
-  css: ['@tokens/tokens.css', '@design-system-css'],
+  css: [],
 
   vite: {
     server: {

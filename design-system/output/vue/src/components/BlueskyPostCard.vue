@@ -38,7 +38,14 @@
           :href="profileUrl"
         >
           <template v-if="!!post.authorAvatarUrl">
-            <img alt="" :src="post.authorAvatarUrl" />
+            <img
+              alt=""
+              width="48"
+              height="48"
+              loading="lazy"
+              decoding="async"
+              :src="post.authorAvatarUrl"
+            />
           </template> </a
         ><a
           class="rdp-bsky-post__author"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 import { TARGETS } from './_targets';
@@ -14,4 +14,24 @@ describe('BlueskyPostCard (post-Mitosis emit)', () => {
       expect(existsSync(path)).toBe(true);
     });
   }
+});
+
+describe('BlueskyPostCard — the avatar must not compete with first paint', () => {
+  const source = readFileSync(
+    join(root, 'output/vue/src/components/BlueskyPostCard.vue'),
+    'utf8',
+  );
+
+  it('defers the avatar until it is needed', () => {
+    expect(source).toMatch(/loading="lazy"/);
+  });
+
+  it('decodes the avatar off the main thread', () => {
+    expect(source).toMatch(/decoding="async"/);
+  });
+
+  it('reserves the avatar box so nothing shifts when it lands', () => {
+    expect(source).toMatch(/width="48"/);
+    expect(source).toMatch(/height="48"/);
+  });
 });

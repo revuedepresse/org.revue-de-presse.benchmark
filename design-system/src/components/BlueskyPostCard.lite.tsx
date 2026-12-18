@@ -118,7 +118,14 @@ export default function BlueskyPostCard(props: BlueskyPostCardProps) {
             target="_blank"
           >
             <Show when={!!props.post.authorAvatarUrl}>
-              <img src={props.post.authorAvatarUrl} alt="" />
+              <img
+                src={props.post.authorAvatarUrl}
+                alt=""
+                width="48"
+                height="48"
+                loading="lazy"
+                decoding="async"
+              />
             </Show>
           </a>
           <a
@@ -248,6 +255,7 @@ export default function BlueskyPostCard(props: BlueskyPostCardProps) {
           /* Nothing may widen the card: an address the shortener never
              touched, or a word longer than the column, wraps instead. */
           overflow-wrap: anywhere;
+          hyphens: auto;
         }
         .rdp-bsky-post__body-link,
         .rdp-bsky-post__body-link:link,

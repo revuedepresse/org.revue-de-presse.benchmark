@@ -5,6 +5,9 @@
 </template>
 
 <style>
+@import '@tokens/tokens.css';
+@import '@design-system-css';
+
 @font-face {
   font-family: 'Signika';
   src: url('/fonts/signika-regular.woff2') format('woff2');
