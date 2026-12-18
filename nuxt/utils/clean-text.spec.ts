@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cleanText, cleanForFeed, cleanCitationText, repairMojibake } from './clean-text';
+import { cleanText, cleanForFeed, cleanCitationText, repairMojibake, renderPostBody } from './clean-text';
 
 describe('cleanCitationText', () => {
   it('strips wrapping double quotes', () => {
@@ -71,8 +71,6 @@ describe('repairMojibake', () => {
   });
 
   it('refuses to roundtrip a string containing chars beyond Latin-1', () => {
-    // Mixed real UTF-8 + (false positive) Ã©. We can't safely repair without
-    // corrupting the emoji, so leave the string alone.
     expect(repairMojibake('🌷 CafÃ©')).toBe('🌷 CafÃ©');
   });
 
@@ -83,7 +81,6 @@ describe('repairMojibake', () => {
 
 describe('cleanText (mojibake handling)', () => {
   it('repairs mojibake before stripping artefacts', () => {
-    // Wrapped in legacy upstream literal quotes; mojibake'd accent inside.
     expect(cleanText('"CafÃ©"')).toBe('Café');
   });
 });
@@ -105,5 +102,43 @@ describe('cleanText (4-hex-digit escapes)', () => {
 describe('cleanForFeed', () => {
   it('repairs mojibake AND flattens line feeds', () => {
     expect(cleanForFeed("L'HumanitÃ©\nest\rdebout")).toBe("L'Humanité est debout");
+  });
+});
+
+describe('renderPostBody — the pipeline the website renders', () => {
+  const NBSP = ' ';
+  const NNBSP = ' ';
+
+  it('cleans the upstream artefacts, then sets the French spacing', () => {
+    const raw =
+      '"«\\xa0\\Une posture irresponsable\\xa0\\»\\xa0\\: la Région suspend 100\\xa0\\000 euros"';
+
+    expect(renderPostBody(raw)).toBe(
+      `«${NBSP}Une posture irresponsable${NBSP}»${NBSP}: la Région suspend 100 000 euros`,
+    );
+  });
+
+  it('sets the high punctuation apart with a narrow space', () => {
+    expect(renderPostBody('Rencontrons-nous ?')).toBe(`Rencontrons-nous${NNBSP}?`);
+  });
+
+  it('curls apostrophes the upstream escaped', () => {
+    expect(renderPostBody("d\\'extrême droite")).toBe('d’extrême droite');
+  });
+
+  it('leaves a link untouched', () => {
+    const body = 'Lire : https://revue-de-presse.org/2026-12-17';
+
+    expect(renderPostBody(body)).toBe(`Lire${NBSP}: https://revue-de-presse.org/2026-12-17`);
+  });
+
+  it('keeps the paragraph breaks an author wrote', () => {
+    expect(renderPostBody('Nous recrutons 📢\\n\\nVous êtes journaliste ?')).toContain('\n\n');
+  });
+
+  it('changes nothing on a body already set', () => {
+    const once = renderPostBody('"Il a dit «bonjour»: vraiment?"');
+
+    expect(renderPostBody(once)).toBe(once);
   });
 });
