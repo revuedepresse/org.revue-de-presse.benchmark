@@ -162,6 +162,11 @@ export default function DateGrid(props: DateGridProps) {
           color: inherit;
           text-decoration: none;
         }
+        .rdp-date-grid__link:focus-visible {
+          outline: 2px solid var(--focus-ring);
+          outline-offset: 1px;
+          border-radius: var(--radius-selectable);
+        }
         .rdp-date-grid__cell[data-other-month=true] {
           background: var(--color-background-other-month);
           color: var(--color-light-grey);

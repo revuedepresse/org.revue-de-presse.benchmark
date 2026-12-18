@@ -19,13 +19,14 @@ export default function Link(props: LinkProps) {
       {props.labelKey ? t(props.labelKey) : (props.label ?? '')}
       <style>{`
         .rdp-link {
-          color: var(--color-brand-active);
+          color: var(--link-fg-on-light);
           text-decoration: none;
           font-family: Roboto, sans-serif;
         }
         .rdp-link--underline { text-decoration: underline; }
         .rdp-link--plain { color: inherit; }
-        .rdp-link:hover { color: var(--color-brand); }
+        .rdp-link:hover { color: var(--link-fg-on-light-hover); }
+        .rdp-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
       `}</style>
     </a>
   );

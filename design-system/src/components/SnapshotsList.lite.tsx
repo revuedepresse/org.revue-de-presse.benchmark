@@ -98,7 +98,7 @@ export default function SnapshotsList(props: SnapshotsListProps) {
           color: var(--color-white);
         }
         .rdp-snapshots-list__item:focus-visible {
-          outline: 2px solid var(--color-brand-active);
+          outline: 2px solid var(--focus-ring);
           outline-offset: -2px;
         }
         .rdp-snapshots-list__item-label { flex: 1; }

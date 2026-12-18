@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join, dirname } from 'node:path';
+
+// RGAA 5 criteria 3.2 (contrast of text) and 3.3 (contrast of interface
+// components and graphical objects) are the two that no amount of markup
+// can satisfy: they are decided by the palette. The pairs below are not a
+// theoretical sweep of the palette — each one is a foreground actually
+// painted on that background somewhere in the components, so lightening a
+// token here fails the test the same way it would fail an audit.
+//
+// Thresholds: 4.5 for text under 24px (or under 18.66px bold), 3 for large
+// text and for non-text interface components such as focus indicators and
+// control fills.
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const tokensCssPath = join(__dirname, '../../src/tokens/tokens.css');
+
+function parseCssVars(css: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const re = /^\s*(--[a-z0-9-]+)\s*:\s*([^;]+);/gim;
+  for (const m of css.matchAll(re)) out[m[1]!] = m[2]!.trim();
+  return out;
+}
+
+function resolve(vars: Record<string, string>, name: string, seen = 0): string {
+  if (seen > 10) throw new Error(`token alias cycle at ${name}`);
+  const value = vars[name];
+  if (value === undefined) throw new Error(`undeclared token ${name}`);
+  const ref = value.match(/^var\((--[a-z0-9-]+)\)$/i);
+  return ref ? resolve(vars, ref[1]!, seen + 1) : value;
+}
+
+function toRgb(hex: string): [number, number, number] {
+  let h = hex.trim().replace('#', '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  if (!/^[0-9a-f]{6}$/i.test(h)) throw new Error(`not a hex colour: ${hex}`);
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
+}
+
+function relativeLuminance(hex: string): number {
+  const [r, g, b] = toRgb(hex);
+  const channel = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+export function contrastRatio(a: string, b: string): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+type Pair = {
+  what: string;
+  fg: string;
+  bg: string;
+  min: number;
+};
+
+const PAIRS: Pair[] = [
+  // Body and card text.
+  { what: 'card body text on the page background', fg: '--color-content-text', bg: '--color-taupe-grey', min: 4.5 },
+  { what: 'banner text on the dark banner', fg: '--color-content-font', bg: '--color-content-background', min: 4.5 },
+  { what: 'bright brand on the dark banner', fg: '--color-brand-active', bg: '--color-content-background', min: 4.5 },
+
+  // Secondary 12px text (`--font-size-publication-date`). It sits on white
+  // cards, and on the taupe tint that rows and chosen options take on hover
+  // and when selected — the tint is the worst case, so that is the one
+  // asserted. SourcesPage `__handle`, NewsletterPage `__option-hint`,
+  // PasswordField `__helper`, SnapshotsList `__empty`, AppHeader.
+  { what: 'secondary 12px text on white cards', fg: '--color-light-grey', bg: '--color-white', min: 4.5 },
+  { what: 'secondary 12px text on the hover/selected tint', fg: '--color-light-grey', bg: '--color-taupe-grey', min: 4.5 },
+  { what: 'calendar days outside the shown month', fg: '--color-light-grey', bg: '--color-background-other-month', min: 4.5 },
+  { what: 'calendar days not yet published', fg: '--color-light-grey', bg: '--color-background-future-date', min: 4.5 },
+
+  // Links and link-coloured text on light ground: Link, AppHeader, Button
+  // secondary, CalendarMonthBar hover.
+  { what: 'link text on white', fg: '--link-fg-on-light', bg: '--color-white', min: 4.5 },
+  { what: 'link text on the page background', fg: '--link-fg-on-light', bg: '--color-taupe-grey', min: 4.5 },
+
+  // Buttons. The primary button paints white on brand; hovering swaps the
+  // background, so the hover pair has to clear the bar on its own.
+  { what: 'primary button label at rest', fg: '--button-fg-primary', bg: '--button-bg-primary', min: 4.5 },
+  { what: 'primary button label on hover', fg: '--button-fg-primary', bg: '--button-bg-primary-hover', min: 4.5 },
+  { what: 'secondary button label on white', fg: '--button-fg-secondary', bg: '--color-white', min: 4.5 },
+  { what: 'secondary button border on white', fg: '--button-border-secondary', bg: '--color-white', min: 3 },
+
+  // Alert and form error.
+  { what: 'empty-state alert text on its amber ground', fg: '--alert-fg-empty', bg: '--alert-bg-empty', min: 4.5 },
+  { what: 'field error text on white', fg: '--form-error-fg', bg: '--color-white', min: 4.5 },
+  { what: 'field error border on white', fg: '--input-border-error', bg: '--color-white', min: 3 },
+
+  // Non-text interface components (RGAA 3.3): the focus ring has to be
+  // visible against both grounds it is ever drawn on, and the checkbox fill
+  // against white.
+  { what: 'focus ring on white', fg: '--focus-ring', bg: '--color-white', min: 3 },
+  { what: 'focus ring on the page background', fg: '--focus-ring', bg: '--color-taupe-grey', min: 3 },
+  { what: 'checkbox fill on white', fg: '--checkbox-accent', bg: '--color-white', min: 3 },
+
+  // Calendar weekday headers and the chosen day.
+  { what: 'calendar weekday headers on white', fg: '--color-brand', bg: '--color-white', min: 4.5 },
+  { what: 'the chosen calendar day', fg: '--color-white', bg: '--color-brand', min: 4.5 },
+
+  // Vanity metrics keep their counts on tinted pills.
+  { what: 'like count on its pill', fg: '--color-vanity-metric-like', bg: '--color-vanity-metric-like-bg', min: 4.5 },
+  { what: 'repost count on its pill', fg: '--color-vanity-metric-retweet', bg: '--color-vanity-metric-retweet-bg', min: 4.5 },
+];
+
+describe('palette contrast (RGAA 5 criteria 3.2 and 3.3)', () => {
+  const vars = parseCssVars(readFileSync(tokensCssPath, 'utf8'));
+
+  for (const { what, fg, bg, min } of PAIRS) {
+    it(`${what} clears ${min}:1`, () => {
+      const ratio = contrastRatio(resolve(vars, fg), resolve(vars, bg));
+      expect(
+        Number(ratio.toFixed(2)),
+        `${fg} (${resolve(vars, fg)}) on ${bg} (${resolve(vars, bg)}) is ${ratio.toFixed(2)}:1`,
+      ).toBeGreaterThanOrEqual(min);
+    });
+  }
+});
+
+describe('contrastRatio', () => {
+  it('rates black on white at 21:1', () => {
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
+  });
+
+  it('rates a colour against itself at 1:1', () => {
+    expect(contrastRatio('#657786', '#657786')).toBeCloseTo(1, 10);
+  });
+
+  it('is symmetric', () => {
+    expect(contrastRatio('#006663', '#ffffff')).toBeCloseTo(contrastRatio('#ffffff', '#006663'), 10);
+  });
+
+  it('expands three-digit hex', () => {
+    expect(contrastRatio('#fff', '#ffffff')).toBeCloseTo(1, 10);
+  });
+});

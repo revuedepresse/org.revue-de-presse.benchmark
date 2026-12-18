@@ -35,7 +35,7 @@ export default function Checkbox(props: CheckboxProps) {
           cursor: pointer;
         }
         .rdp-checkbox__label { display: inline-flex; gap: 4px; align-items: baseline; }
-        .rdp-checkbox input { accent-color: var(--color-brand-active); }
+        .rdp-checkbox input { accent-color: var(--checkbox-accent); }
         .rdp-checkbox input:disabled + .rdp-checkbox__label { opacity: 0.5; }
       `}</style>
     </label>

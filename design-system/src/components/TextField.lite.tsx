@@ -44,7 +44,10 @@ export default function TextField(props: TextFieldProps) {
           border-radius: var(--radius-default);
           font-size: var(--font-size-content);
         }
-        .rdp-textfield input:focus { outline: none; border-color: var(--color-brand-active); }
+        .rdp-textfield input:focus-visible {
+          outline: 2px solid var(--focus-ring);
+          outline-offset: 2px;
+        }
         .rdp-textfield[data-error="true"] input { border-color: var(--input-border-error); }
       `}</style>
     </div>

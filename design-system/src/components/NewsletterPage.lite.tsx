@@ -175,7 +175,7 @@ export default function NewsletterPage(props: NewsletterPageProps) {
           background: var(--color-white);
         }
         .rdp-newsletter-page__input:focus {
-          outline: 2px solid var(--color-brand-active);
+          outline: 2px solid var(--focus-ring);
           outline-offset: 1px;
         }
         .rdp-newsletter-page__submit {

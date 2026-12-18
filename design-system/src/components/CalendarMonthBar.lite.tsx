@@ -156,7 +156,8 @@ export default function CalendarMonthBar(props: CalendarMonthBarProps) {
           align-items: center;
           justify-content: center;
         }
-        .rdp-calendar-month-bar__btn:hover { color: var(--color-brand-active); }
+        .rdp-calendar-month-bar__btn:hover { color: var(--link-fg-on-light-hover); }
+        .rdp-calendar-month-bar__btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
         .rdp-calendar-month-bar__btn[aria-disabled=true] {
           color: var(--color-light-grey);
           cursor: not-allowed;

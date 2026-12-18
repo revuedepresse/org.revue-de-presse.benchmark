@@ -49,6 +49,10 @@ export default function PasswordField(props: PasswordFieldProps) {
           border-radius: var(--radius-default);
           font-size: var(--font-size-content);
         }
+        .rdp-textfield input:focus-visible {
+          outline: 2px solid var(--focus-ring);
+          outline-offset: 2px;
+        }
         .rdp-textfield[data-error="true"] input { border-color: var(--input-border-error); }
       `}</style>
     </div>

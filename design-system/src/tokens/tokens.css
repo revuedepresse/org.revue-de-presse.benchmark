@@ -1,13 +1,24 @@
 :root {
-  /* Foundation — colour. Sourced verbatim from research/live-tokens.json. */
+  /* Foundation — colour. Sourced from research/live-tokens.json, except
+     where a production value could not clear RGAA 5 criterion 3.2: those
+     are darkened along the same hue and flagged below. tests/unit/
+     contrast.test.ts holds the ratios to the pairs they are painted in. */
   --color-white: #fff;
   --color-black: #000;
   --color-brand: #006663;
   --color-brand-active: #00cdc7;
+  /* The bright brand reads well on the dark banner (5.82:1) but not on
+     white (1.99:1), so it cannot carry text, a focus ring or a hover fill
+     on light ground. This is the same cyan taken dark enough to do so. */
+  --color-brand-hover: #007976;
   --color-content-text: #2f394d;
   --color-content-background: #2f394d;
   --color-content-font: #e6e6e6;
-  --color-light-grey: #657786;
+  /* Production ships #657786. At 12px on the taupe tint that rows and
+     chosen options take it reached 3.97:1, and 3.71:1 on the out-of-month
+     calendar fill — both short of 4.5:1. Darkened to the lightest value on
+     the same hue that clears the bar on every ground it is painted on. */
+  --color-light-grey: #596977;
   --color-taupe-grey: #ebeef0;
   --color-border: #e6e6e6;
   --color-background-other-month: #e6e6e6;
@@ -52,12 +63,14 @@
   --font-size-footer-outer-link: 14px;
 
   /* Component layer — Button. Legacy uses --color-brand (deep green) for
-     active backgrounds and --color-brand-active (bright cyan) for hover. */
+     active backgrounds and --color-brand-active (bright cyan) for hover;
+     white on that cyan is 1.99:1, so hover darkens instead of brightens. */
   --button-bg-primary: var(--color-brand);
-  --button-bg-primary-hover: var(--color-brand-active);
+  --button-bg-primary-hover: var(--color-brand-hover);
   --button-fg-primary: var(--color-white);
   --button-bg-secondary: transparent;
   --button-border-secondary: var(--color-brand);
+  --button-fg-secondary: var(--color-brand);
   --button-bg-disabled: var(--color-background-other-month);
 
   /* Component layer — Input. */
@@ -72,6 +85,15 @@
   /* Component layer — Alert. */
   --alert-bg-empty: var(--color-error);
   --alert-fg-empty: var(--color-content-text);
+
+  /* Component layer — Link. Link-coloured text on light ground: Link,
+     AppHeader, the secondary button, the calendar's month arrows. */
+  --link-fg-on-light: var(--color-brand);
+  --link-fg-on-light-hover: var(--color-brand-hover);
+
+  /* Component layer — focus and control fills (RGAA 5 criterion 3.3). */
+  --focus-ring: var(--color-brand);
+  --checkbox-accent: var(--color-brand);
 
   /* Component layer — Banner about. */
   --banner-about-bg: var(--color-content-background);
