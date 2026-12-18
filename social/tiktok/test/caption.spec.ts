@@ -176,7 +176,10 @@ describe('buildCaption — crediting an outlet with no TikTok account', () => {
     const caption = buildCaption(lent, '2026-12-17', 'fr', {});
 
     expect(caption).not.toContain('bsky.social');
-    expect(caption).toContain('artefr');
+    // Was toContain('artefr'), which "artefr.bsky" also satisfied — so this
+    // test passed while captions credited outlets by a truncated domain.
+    expect(caption).toContain('ARTE');
+    expect(caption).not.toContain('artefr.bsky');
   });
 });
 
