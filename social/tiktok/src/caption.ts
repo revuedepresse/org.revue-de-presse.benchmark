@@ -18,12 +18,37 @@ function uniqueInOrder<T>(xs: T[]): T[] {
   return out;
 }
 
-function formatDateFr(isoDate: string): string {
-  const [y, m, d] = isoDate.split('-');
-  return `${d}/${m}/${y}`;
+/** The list a video covers; the value is what the API takes as `?list=`. */
+export type PublisherList = 'fr' | 'coop-medias';
+
+// What each list calls the publications it ranks. The sentence around it is
+// shared, so the two captions read as one voice rather than two.
+const WHOSE_PUBLICATIONS: Record<PublisherList, string> = {
+  'fr': 'de presse',
+  'coop-medias': 'des médias de Coop-médias',
+};
+
+// Midday UTC: far enough from either boundary that no timezone shifts the
+// calendar date out from under the label.
+function longDateFr(isoDate: string): string {
+  const day = Number(isoDate.split('-')[2]);
+  const written = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${isoDate}T12:00:00Z`));
+
+  // French writes the first of the month as an ordinal, and only that one.
+  return day === 1 ? written.replace(/\b1\b/, '1er') : written;
 }
 
-export function buildCaption(highlights: Highlight[], isoDate: string): string {
+export function buildCaption(
+  highlights: Highlight[],
+  isoDate: string,
+  list: PublisherList = 'fr',
+): string {
   if (highlights.length === 0) {
     throw new Error('buildCaption: no highlights to render');
   }
@@ -34,7 +59,7 @@ export function buildCaption(highlights: Highlight[], isoDate: string): string {
   const hashtags = [...sourceHashtags, ...staticTags].join(' ');
 
   const caption = [
-    `Revue de presse du ${formatDateFr(isoDate)} — top 10 des médias les plus relayés sur Bluesky aujourd'hui.`,
+    `Top 3 des publications ${WHOSE_PUBLICATIONS[list]} parmi les plus relayées sur Bluesky le ${longDateFr(isoDate)}.`,
     '',
     `Au programme : ${sourceList}`,
     '',
