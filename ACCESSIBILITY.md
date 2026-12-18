@@ -26,6 +26,8 @@ someone reaching essential information or finishing a process — forces
 
 ## Stage 1 — mechanical sweep (done)
 
+*Seven commits now, not three; the later ones are recorded under stage 2.*
+
 Three commits on `feat/rgaa5-accessibility`. Fixed at the source of truth:
 the pages under `nuxt/pages/` are empty shells, so almost everything lands
 once in `design-system/src/components/*.lite.tsx` and propagates.
@@ -75,21 +77,74 @@ Two things initially reported as defects that were not: `--color-error`
 6.07:1; and page titles were never missing — they come from
 `nuxt/utils/page-meta-text.ts` via the layout, not from the page files.
 
-## Stage 2 — the applicable-criteria grid and the runtime pass
+## Stage 2 — what the automated gates could reach (done), and what they cannot
 
-Stage 1 does not give conformance. axe decides maybe a third of the criteria:
-the part that is a fact about the rendered page rather than a judgement about
-its content.
+Stage 1 does not give conformance, and neither does stage 2. axe decides
+maybe a third of the criteria: the part that is a fact about the rendered
+page rather than a judgement about its content. What follows is the work
+that could be settled by running something and checking the result.
 
-1. Enumerate which of the 126 web criteria apply to each of the 8 views.
-   Themes 15 (outils d'édition), 16 (CAPTCHA) and 17 (communication en temps
-   réel) fall away; theme 4 (multimédia) is non-applicable while the app
-   serves no media — a voice-over (stage 4) would bring it back.
-2. Verify the rest against the rendered app: keyboard-only walkthrough,
-   320px reflow, 400% zoom, screen reader per view. Alt-text aptness, heading
-   logic, reading order and focus order are decided here, not by a tool.
-3. Theme 14 (documentation et fonctionnalités d'accessibilité, new in RGAA 5)
-   asks the service to document the accessibility features it offers.
+### Source validity (8.2) — done
+
+A validator over the ten served pages found 310 problems, and one family was
+ours: dropping `role="gridcell"` left `aria-disabled` on an implicit
+`role="cell"`, 216 of them. The metric pills carried `aria-label` on a bare
+span, which is dropped — "432" was read with no word beside it. The calendar
+and filter sheets were dialogs with no name; the sidebar was an unnamed
+complementary region nested inside a second unnamed one, because
+`rdp-app__column` was an `<aside>` rather than the grid column it is. The
+noscript fallback put a `<style>` under `<body>`, where the content model
+forbids one — the rules moved to a `<noscript>` in `<head>`, which the spec
+does allow.
+
+21 problems remain and are not defects: 20 are Nuxt's `__nuxt` and
+`__NUXT_DATA__` ids, valid under HTML 5 and rejected by an HTML 4 rule, and
+one is a title over 70 characters, where 8.6 asks for relevance rather than
+brevity. Both rules are off in `e2e/tests/html-validity.spec.ts` with those
+reasons written down.
+
+### Keyboard traps and focus (10.7, 12.x) — done
+
+A keyboard trap is the clearest *point bloquant* there is: one is enough to
+make a service non conforme whatever its score. Nothing static can rule one
+out. `e2e/tests/keyboard.spec.ts` walks every route's tab order to the end,
+confirms it comes back round, and confirms every stop on the way has
+something to see it by. No trap on any route, and no bare stop.
+
+The same walk found a real WCAG 2.2 failure on mobile: the fixed 67px dock
+entirely hid post links, avatars, author links and footer links when they
+took focus, because a browser scrolls a focused element into view without
+accounting for an overlay. Each focusable now keeps the dock's height clear
+beneath it.
+
+### Documentation (theme 14) — done
+
+`/accessibilite`, linked from the footer of every page. It states the
+conformance level as **non conforme**, because no audit in valid form has
+been carried out and a service without one is non conforme whatever its
+fixes achieved. It lists what was done and what was not, as plainly. The
+statement is voluntary: the site is not among the bodies article 47 binds,
+so it claims no obligation and offers no recourse it could not honour.
+
+### What is left, and why no tool will close it
+
+1. **The applicable-criteria grid does not exist.** Which of the 126 web
+   criteria apply to each of the 8 views has not been enumerated, so the
+   denominator of any conformance rate is unknown. Themes 15, 16 and 17 fall
+   away, and theme 4 while the app serves no media — a voice-over (stage 4)
+   would bring it back. The beta référentiel's criteria list was published
+   on 2026-12-17 and has not been worked through here; the rows must come
+   from that document, not from memory.
+2. **Aptness, not presence.** Every image has an alt and every icon is
+   hidden, which a tool can say. Whether each alt is *right* — the three
+   post avatars carry `alt=""`, defensible because the outlet name sits
+   beside them in text, and arguable either way — is a human judgement. So
+   are heading logic and reading order.
+3. **No screen-reader pass.** The site has not been navigated with one.
+4. **Language of passages (8.8).** Only `lang="fr"`, on the root. The feed
+   gives no per-post language, so English excerpts cannot be marked without
+   guessing at detection; recorded as a known limitation on the statement
+   page rather than papered over.
 
 ## What the palette change does and does not touch
 
@@ -124,7 +179,10 @@ Two `package.json` scripts in the design system, `verify:cross-target` and
 `scripts/visual-regression.mjs`, neither of which exists on `main`. Dead
 before this work, left alone.
 
-## Stage 3 — declaration and mention (optional)
+## Stage 3 — declaration and mention (partly done)
+
+The statement page exists (see theme 14 above). What it cannot yet carry is
+a conformance rate or a dated audit result, both of which rest on the grid.
 
 Rests on stage 2's grid; publishing a conformity claim before the audit is the
 wrong order. If taken up: the home page carries the state label linking to an
