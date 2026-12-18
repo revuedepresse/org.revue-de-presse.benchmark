@@ -4,22 +4,43 @@ export const HOLD_END_MS = 2_500;
 export const CHOREO_TOTAL_MS = HOLD_TOP_MS + SCROLL_MS + HOLD_END_MS; // 23_500
 const TICK_MS = 16;
 
+// Reading pace, in CSS pixels a second. A fixed duration made the scroll
+// speed depend on how much there was to scroll: three posts crawled and ten
+// raced past. Fixing the speed instead is what makes every video feel the
+// same, whichever list it covers and however long that day was.
+export const SCROLL_SPEED_PX_PER_SEC = 200;
+export const MIN_SCROLL_MS = 3_000;
+export const MAX_SCROLL_MS = SCROLL_MS;
+
+/** How long to spend travelling `targetY` pixels at reading pace. */
+export function scrollMsFor(targetY: number): number {
+  const wanted = (Math.max(0, targetY) / SCROLL_SPEED_PX_PER_SEC) * 1000;
+
+  return Math.min(MAX_SCROLL_MS, Math.max(MIN_SCROLL_MS, wanted));
+}
+
+/** How long the whole capture runs for a page needing `targetY` of scroll. */
+export function totalMsFor(targetY: number): number {
+  return HOLD_TOP_MS + scrollMsFor(targetY) + HOLD_END_MS;
+}
+
 export interface ChoreoStep {
   atMs: number;
   scrollY: number;
 }
 
 export function buildSteps(targetY: number): ChoreoStep[] {
+  const scrollMs = scrollMsFor(targetY);
   const steps: ChoreoStep[] = [{ atMs: 0, scrollY: 0 }];
   steps.push({ atMs: HOLD_TOP_MS, scrollY: 0 });
-  for (let t = TICK_MS; t < SCROLL_MS; t += TICK_MS) {
+  for (let t = TICK_MS; t < scrollMs; t += TICK_MS) {
     steps.push({
       atMs: HOLD_TOP_MS + t,
-      scrollY: Math.round((t / SCROLL_MS) * targetY * 1000) / 1000,
+      scrollY: Math.round((t / scrollMs) * targetY * 1000) / 1000,
     });
   }
-  steps.push({ atMs: HOLD_TOP_MS + SCROLL_MS, scrollY: targetY });
-  steps.push({ atMs: CHOREO_TOTAL_MS, scrollY: targetY });
+  steps.push({ atMs: HOLD_TOP_MS + scrollMs, scrollY: targetY });
+  steps.push({ atMs: totalMsFor(targetY), scrollY: targetY });
   return steps;
 }
 

@@ -7,6 +7,10 @@ import {
   HOLD_TOP_MS,
   SCROLL_MS,
   HOLD_END_MS,
+  scrollMsFor,
+  totalMsFor,
+  MIN_SCROLL_MS,
+  MAX_SCROLL_MS,
 } from '../src/render/scrollChoreo.ts';
 
 describe('buildSteps', () => {
@@ -22,8 +26,8 @@ describe('buildSteps', () => {
     expect(CHOREO_TOTAL_MS).toBe(23_500);
   });
 
-  it('ends at total = 23500 ms and scrollY = targetY', () => {
-    expect(steps[steps.length - 1]?.atMs).toBe(CHOREO_TOTAL_MS);
+  it('ends when its own scroll is over, at scrollY = targetY', () => {
+    expect(steps[steps.length - 1]?.atMs).toBe(totalMsFor(targetY));
     expect(steps[steps.length - 1]?.scrollY).toBe(targetY);
   });
 
@@ -33,7 +37,7 @@ describe('buildSteps', () => {
   });
 
   it('reaches scrollY === targetY at the end of the scroll region', () => {
-    const endScroll = steps.find((s) => s.atMs === HOLD_TOP_MS + SCROLL_MS);
+    const endScroll = steps.find((s) => s.atMs === HOLD_TOP_MS + scrollMsFor(targetY));
     expect(endScroll?.scrollY).toBe(targetY);
   });
 
@@ -45,7 +49,7 @@ describe('buildSteps', () => {
 
   it('has approximately constant velocity inside the scroll region', () => {
     const inside = steps.filter(
-      (s) => s.atMs > HOLD_TOP_MS && s.atMs < HOLD_TOP_MS + SCROLL_MS,
+      (s) => s.atMs > HOLD_TOP_MS && s.atMs < HOLD_TOP_MS + scrollMsFor(targetY),
     );
     const diffs: number[] = [];
     for (let i = 1; i < inside.length; i++) {
@@ -86,5 +90,33 @@ describe('scrollTargetFor', () => {
     expect(
       scrollTargetFor({ lastItemBottom: 400, viewportHeight: 960, bottomOverlayHeight: 56 }),
     ).toBe(0);
+  });
+});
+
+describe('scroll duration follows the distance', () => {
+  // A fixed 20s scroll meant three posts crawled and ten raced. Holding the
+  // speed constant instead is what makes a top 3 and a top 10 feel alike.
+  it('takes twice as long to travel twice as far', () => {
+    expect(scrollMsFor(2000)).toBeCloseTo(2 * scrollMsFor(1000), 5);
+  });
+
+  it('gives a short page a watchable beat rather than a blink', () => {
+    expect(scrollMsFor(10)).toBeGreaterThanOrEqual(MIN_SCROLL_MS);
+  });
+
+  it('never scrolls for longer than the old ceiling', () => {
+    expect(scrollMsFor(1_000_000)).toBe(MAX_SCROLL_MS);
+  });
+
+  it('ends the choreography when the scroll it needed is over', () => {
+    const steps = buildSteps(1200);
+    const last = steps[steps.length - 1];
+
+    expect(last.atMs).toBe(totalMsFor(1200));
+    expect(last.scrollY).toBe(1200);
+  });
+
+  it('a page that needs no scrolling still holds long enough to be read', () => {
+    expect(totalMsFor(0)).toBeGreaterThanOrEqual(MIN_SCROLL_MS);
   });
 });
