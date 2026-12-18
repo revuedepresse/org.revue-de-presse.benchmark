@@ -11,6 +11,7 @@ import {
   totalMsFor,
   MIN_SCROLL_MS,
   MAX_SCROLL_MS,
+  MS_PER_POST,
 } from '../src/render/scrollChoreo.ts';
 
 describe('buildSteps', () => {
@@ -118,5 +119,22 @@ describe('scroll duration follows the distance', () => {
 
   it('a page that needs no scrolling still holds long enough to be read', () => {
     expect(totalMsFor(0)).toBeGreaterThanOrEqual(MIN_SCROLL_MS);
+  });
+});
+
+describe('every post gets time to be read', () => {
+  // Distance alone is the wrong unit: three dense cards occupy barely more
+  // than a viewport, so a pixel-paced scroll was over before they could be
+  // read. What a reader needs is seconds per post.
+  it('gives three posts at least three seconds each', () => {
+    expect(scrollMsFor(500, 3)).toBeGreaterThanOrEqual(3 * MS_PER_POST);
+  });
+
+  it('still obeys the ceiling when a day has many posts', () => {
+    expect(scrollMsFor(50_000, 10)).toBe(MAX_SCROLL_MS);
+  });
+
+  it('paces a long page by distance once that exceeds the per-post floor', () => {
+    expect(scrollMsFor(3000, 3)).toBeGreaterThan(scrollMsFor(500, 3));
   });
 });

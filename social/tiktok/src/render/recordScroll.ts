@@ -186,7 +186,7 @@ export async function recordScroll(opts: RecordOpts): Promise<{ webmPath: string
 
     const targetY = geometry.found ? scrollTargetFor(geometry) : 0;
 
-    const steps: ChoreoStep[] = buildSteps(targetY);
+    const steps: ChoreoStep[] = buildSteps(targetY, Math.min(opts.itemLimit ?? DEFAULT_ITEM_LIMIT, itemsCount));
     const leadingMs = performance.now() - recordStartMs;
     await page.evaluate(async (s: ChoreoStep[]) => {
       const start = performance.now();

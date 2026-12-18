@@ -10,18 +10,26 @@ const TICK_MS = 16;
 // same, whichever list it covers and however long that day was.
 export const SCROLL_SPEED_PX_PER_SEC = 200;
 export const MIN_SCROLL_MS = 3_000;
+// Seconds a reader needs with one post before it leaves the frame. Three
+// dense cards fill barely more than a viewport, so distance alone would end
+// the video before any of them could be read.
+export const MS_PER_POST = 3_000;
 export const MAX_SCROLL_MS = SCROLL_MS;
 
-/** How long to spend travelling `targetY` pixels at reading pace. */
-export function scrollMsFor(targetY: number): number {
-  const wanted = (Math.max(0, targetY) / SCROLL_SPEED_PX_PER_SEC) * 1000;
+/**
+ * How long to spend travelling `targetY` pixels, at reading pace and never
+ * faster than `itemsShown` posts can be read.
+ */
+export function scrollMsFor(targetY: number, itemsShown = 1): number {
+  const byDistance = (Math.max(0, targetY) / SCROLL_SPEED_PX_PER_SEC) * 1000;
+  const byReading = Math.max(1, itemsShown) * MS_PER_POST;
 
-  return Math.min(MAX_SCROLL_MS, Math.max(MIN_SCROLL_MS, wanted));
+  return Math.min(MAX_SCROLL_MS, Math.max(MIN_SCROLL_MS, byDistance, byReading));
 }
 
 /** How long the whole capture runs for a page needing `targetY` of scroll. */
-export function totalMsFor(targetY: number): number {
-  return HOLD_TOP_MS + scrollMsFor(targetY) + HOLD_END_MS;
+export function totalMsFor(targetY: number, itemsShown = 1): number {
+  return HOLD_TOP_MS + scrollMsFor(targetY, itemsShown) + HOLD_END_MS;
 }
 
 export interface ChoreoStep {
@@ -29,8 +37,8 @@ export interface ChoreoStep {
   scrollY: number;
 }
 
-export function buildSteps(targetY: number): ChoreoStep[] {
-  const scrollMs = scrollMsFor(targetY);
+export function buildSteps(targetY: number, itemsShown = 1): ChoreoStep[] {
+  const scrollMs = scrollMsFor(targetY, itemsShown);
   const steps: ChoreoStep[] = [{ atMs: 0, scrollY: 0 }];
   steps.push({ atMs: HOLD_TOP_MS, scrollY: 0 });
   for (let t = TICK_MS; t < scrollMs; t += TICK_MS) {
@@ -40,7 +48,7 @@ export function buildSteps(targetY: number): ChoreoStep[] {
     });
   }
   steps.push({ atMs: HOLD_TOP_MS + scrollMs, scrollY: targetY });
-  steps.push({ atMs: totalMsFor(targetY), scrollY: targetY });
+  steps.push({ atMs: totalMsFor(targetY, itemsShown), scrollY: targetY });
   return steps;
 }
 
