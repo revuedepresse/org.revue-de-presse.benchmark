@@ -21,3 +21,7 @@ export function displayUrl(url: string): string {
 
   return `${bare.slice(0, URL_DISPLAY_MAX - 1)}…`;
 }
+
+export function isTruncatedUrl(candidate: string): boolean {
+  return /(\.\.\.|…)$/.test(candidate.trim());
+}
