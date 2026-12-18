@@ -1,6 +1,7 @@
 import type { Highlight, PublisherList } from './types.ts';
 import { handleToDisplayName } from './displayNames.ts';
 import { handleToHashtag } from './handleToHashtag.ts';
+import { websiteFor } from './websiteFor.ts';
 import { TIKTOK_ACCOUNTS, mentionFor, type TikTokAccount } from './tiktokMentions.ts';
 // The site's own address builder, which exists so that every consumer of a
 // day's URL agrees. Deriving the slug here instead would be a second source
@@ -73,10 +74,15 @@ export function buildCaption(
     throw new Error('buildCaption: no highlights to render');
   }
   const sources = uniqueInOrder(highlights.map((h) => h.screenName));
-  // An outlet with a confirmed account is tagged, so the mention reaches it;
-  // every other outlet is named in words.
+  // An outlet with a confirmed account is tagged, so the mention reaches it.
+  // Otherwise its own site is the next best credit — a Bluesky handle is a
+  // domain the account proved it controls. Only a handle Bluesky lends
+  // (`*.bsky.social`) leaves nothing but the name.
   const sourceList = sources
-    .map((handle) => mentionFor(handle, accounts) ?? handleToDisplayName(handle))
+    .map(
+      (handle) =>
+        mentionFor(handle, accounts) ?? websiteFor(handle) ?? handleToDisplayName(handle),
+    )
     .join(' · ');
   const sourceHashtags = uniqueInOrder(sources.map(handleToHashtag));
   const staticTags = STATIC_HASHTAGS.filter((t) => !sourceHashtags.includes(t));

@@ -9,9 +9,11 @@ describe('buildCaption', () => {
     expect(caption).toMatch(/^Top 3 des publications .* le vendredi 1er mai 2026\./);
   });
 
-  it('lists deduplicated source display names separated by interpunct', () => {
-    expect(caption).toContain('Le Monde · Mediapart · France Culture');
-    expect(caption.match(/Le Monde/g)?.length).toBe(1);
+  it('credits each source once, separated by interpunct', () => {
+    // Untagged outlets are credited by their own domain, which is what the
+    // Bluesky handle already is.
+    expect(caption).toContain('lemonde.fr · mediapart.fr · franceculture.fr');
+    expect(caption.match(/lemonde\.fr/g)?.length).toBe(1);
     expect(caption).toContain('#LeMonde');
   });
 
@@ -146,5 +148,30 @@ describe('buildCaption — where a reader can go next', () => {
 
   it('stays well inside the caption limit with the links added', () => {
     expect(coop.length).toBeLessThanOrEqual(2200);
+  });
+});
+
+describe('buildCaption — crediting an outlet with no TikTok account', () => {
+  it('points at the outlet’s own site when it cannot be tagged', () => {
+    const caption = buildCaption(highlights20260501, '2026-12-17', 'fr', {});
+
+    expect(caption).toContain('mediapart.fr');
+  });
+
+  it('prefers the tag when the account is confirmed', () => {
+    const caption = buildCaption(highlights20260501, '2026-12-17', 'fr', {
+      'mediapart.fr': { username: 'mediapart', verified: true },
+    });
+
+    expect(caption).toContain('@mediapart');
+  });
+
+  it('falls back to the outlet’s name when Bluesky lends it the handle', () => {
+    // No domain of its own to credit, so the name is all that is left.
+    const lent = [{ ...highlights20260501[0]!, screenName: 'artefr.bsky.social' }];
+    const caption = buildCaption(lent, '2026-12-17', 'fr', {});
+
+    expect(caption).not.toContain('bsky.social');
+    expect(caption).toContain('artefr');
   });
 });
