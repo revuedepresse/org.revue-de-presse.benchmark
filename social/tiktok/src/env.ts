@@ -55,6 +55,12 @@ const EnvSchema = z.object({
     .or(z.literal('').transform(() => undefined)),
   TIKTOK_APP:                 z.enum(TIKTOK_APPS).default('production'),
   PUBLISHER_LIST:             z.enum(['fr', 'coop-medias']).default('fr'),
+  ITEMS_PER_VIDEO:            z.coerce
+    .number()
+    .int('ITEMS_PER_VIDEO must be a whole number')
+    .min(1, 'ITEMS_PER_VIDEO must rank at least one post')
+    .max(20, 'ITEMS_PER_VIDEO must not exceed 20')
+    .default(3),
   LOG_LEVEL:                  z.string().default('info'),
   TZ:                          z.string().default('Europe/Paris'),
   OUT_VARIANT:                z
