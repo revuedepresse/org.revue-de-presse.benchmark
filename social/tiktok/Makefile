@@ -31,6 +31,14 @@ post: ## Cron entry: render scroll capture + publish to TikTok
 post-dry: ## Same as `post` but skips the TikTok publish call
 	@pnpm post:dry
 
+post-all: ## Cron entry: one video per publisher list, in sequence
+	@PUBLISHER_LIST=fr $(MAKE) --no-print-directory post
+	@PUBLISHER_LIST=coop-medias $(MAKE) --no-print-directory post
+
+post-all-dry: ## Same as `post-all` but publishes nothing
+	@PUBLISHER_LIST=fr $(MAKE) --no-print-directory post-dry
+	@PUBLISHER_LIST=coop-medias $(MAKE) --no-print-directory post-dry
+
 test: ## Run unit tests
 	@pnpm test:run
 
