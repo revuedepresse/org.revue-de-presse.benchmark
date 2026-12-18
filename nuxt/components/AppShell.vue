@@ -16,6 +16,8 @@ import {
 } from '~/utils/rankings';
 
 import type { ViewKey } from '~/types/page-meta';
+import { excerptFor, headlineOf } from '~/utils/day-excerpt';
+import { titleWithHeadline } from '~/utils/page-meta-text';
 
 const props = defineProps<{
   initialView?: ViewKey;
@@ -78,6 +80,46 @@ const yearRange = computed(() => ({
 
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
 const { posts, loading } = useHighlights(pickedDate, selectedListId, ranking);
+
+// One sentence feeds both: the page's title and its description are drawn
+// from the same post, so they can never name two different stories.
+const lead = computed(() =>
+  (props.initialView ?? 'main') === 'main' ? excerptFor(posts.value) : undefined,
+);
+
+// Only a dated page. The home page's title names the site, and a title that
+// changed every morning would leave it with no stable name at all.
+const headlineTitle = computed(() => {
+  const dated = props.initialDate;
+  const sentence = lead.value;
+  if (!dated || sentence === undefined) return undefined;
+  return titleWithHeadline(
+    { day: ymd(dated), list: selectedListId.value, ranking: selectedRankingId.value },
+    headlineOf(sentence),
+  );
+});
+
+useHead(() => {
+  const description = lead.value;
+  const title = headlineTitle.value;
+  const head: Record<string, unknown> = {};
+  if (title) {
+    head.title = title;
+    head.meta = [
+      { property: 'og:title', content: title },
+      { name: 'twitter:title', content: title },
+    ];
+  }
+  if (description) {
+    head.meta = [
+      ...((head.meta as unknown[] | undefined) ?? []),
+      { name: 'description', content: description },
+      { property: 'og:description', content: description },
+      { name: 'twitter:description', content: description },
+    ];
+  }
+  return head;
+});
 
 // Sync pickedDate when the dynamic-route page reuses this component and
 // only swaps the initialDate prop (e.g. /2025-05-08 → /2025-05-09).

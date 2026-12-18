@@ -37,19 +37,30 @@ const rankingLabel = (variant: DayVariant): string =>
 
 type Options = { home?: boolean };
 
-export const titleFor = (variant: DayVariant, options: Options = {}): string => {
-  if (options.home) return 'Revue de presse — top 10 quotidien des médias sur Bluesky';
-
-  // Only what this address says that the default one does not. A dated page
-  // read with the site's own list and ranking carries the day and nothing
-  // else, so the common case stays short enough to survive a search result.
+// Only what this address says that the default one does not. A dated page
+// read with the site's own list and ranking carries the day and nothing
+// else, so the common case stays short enough to survive a search result.
+const qualifiersOf = (variant: DayVariant): string[] => {
   const qualifiers: string[] = [];
   if (variant.list !== DEFAULT_LIST) qualifiers.push(listLabel(variant));
   if (variant.ranking !== DEFAULT_RANKING_CHOICE) qualifiers.push(rankingLabel(variant));
+  return qualifiers;
+};
+
+export const titleFor = (variant: DayVariant, options: Options = {}): string => {
+  if (options.home) return 'Revue de presse — top 10 quotidien des médias sur Bluesky';
 
   const base = `Revue de presse du ${readableDate(variant.day)}`;
+  const qualifiers = qualifiersOf(variant);
   return qualifiers.length > 0 ? `${base} — ${qualifiers.join(', ')}` : base;
 };
+
+// The same title, led by the day's own headline. Nothing is taken away to
+// make room: a search result that runs out of width drops the tail, and the
+// tail is the part every other day's title repeats. The headline, which is
+// the part worth reading, comes first and so always survives.
+export const titleWithHeadline = (variant: DayVariant, headline: string): string =>
+  `${headline} — ${titleFor(variant)}`;
 
 export const descriptionFor = (variant: DayVariant, options: Options = {}): string => {
   // Deliberately no count. The page shows at most ten publications and often
@@ -70,10 +81,13 @@ export const descriptionFor = (variant: DayVariant, options: Options = {}): stri
 // title by declaring a view rather than by editing the layout.
 const STATIC_PAGE_META: Partial<Record<string, { title: string; description: string }>> = {
   legal: {
-    title: 'Mentions légales — Revue de presse',
+    // "Politique de confidentialité", not "Mentions légales": that is what
+    // the page's own heading says, what the footer link promises, and what a
+    // reviewer sent to verify the policy expects to read in the title bar.
+    title: 'Politique de confidentialité — Revue de presse',
     description:
-      "L'éditeur du site, son hébergeur et les mentions légales de revue-de-presse.org, " +
-      'la revue de presse quotidienne des médias sur Bluesky.',
+      'Les données que revue-de-presse.org collecte, celles reçues des plateformes ' +
+      'tierces, leur conservation, et comment en demander la suppression.',
   },
   terms: {
     title: "Conditions d'utilisation — Revue de presse",

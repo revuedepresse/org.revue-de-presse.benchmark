@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { descriptionFor, staticPageMeta, titleFor } from './page-meta-text';
+import { descriptionFor, staticPageMeta, titleFor, titleWithHeadline } from './page-meta-text';
 import type { DayVariant } from './addresses';
 
 const day = (over: Partial<DayVariant> = {}): DayVariant => ({
@@ -102,5 +102,34 @@ describe('staticPageMeta', () => {
 
   it('leaves the dated view alone, which has a day to name', () => {
     expect(staticPageMeta('main')).toBeUndefined();
+  });
+
+  // The page's heading has always read "Politique de confidentialité" while
+  // its title announced a legal notice. A reviewer sent to check that a
+  // privacy policy exists reads the title first, and TikTok rejected the
+  // link on 2026-12-13 as invalid. Say the same thing in both places.
+  it('announces the privacy policy in the title of the page that is one', () => {
+    const meta = staticPageMeta('legal')!;
+
+    expect(meta.title).toContain('Politique de confidentialité');
+    expect(meta.description).toMatch(/donn[ée]es/i);
+  });
+});
+
+describe('titleWithHeadline', () => {
+  it('leads with the day’s own headline and keeps the whole title behind it', () => {
+    expect(titleWithHeadline(day({ day: '2026-12-11' }), 'Affaire Deranque : l’instruction demande')).toBe(
+      'Affaire Deranque : l’instruction demande — Revue de presse du vendredi 11 décembre 2026',
+    );
+  });
+
+  it('takes nothing away to make room', () => {
+    const variant = day({ day: '2026-12-11' });
+    expect(titleWithHeadline(variant, 'Gaza').endsWith(titleFor(variant))).toBe(true);
+  });
+
+  it('keeps a list the title already names', () => {
+    const withList = day({ day: '2026-12-11', list: 'coop-medias' });
+    expect(titleWithHeadline(withList, 'Gaza')).toContain('Coop-médias');
   });
 });
