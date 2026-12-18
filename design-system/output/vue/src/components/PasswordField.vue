@@ -10,14 +10,22 @@
       :name="name"
       :value="value"
       @input="async (event) => onChange?.(event.target.value)"
+      :aria-invalid="error ? 'true' : undefined"
+      :aria-describedby="`field-${name}-helper field-${name}-error`"
     />
     <template v-if="showHelper ?? mode === 'new'">
-      <p class="rdp-textfield__helper">
+      <p class="rdp-textfield__helper" :id="`field-${name}-helper`">
         {{
           t("auth.password.helper-text", {
             min: MIN_LENGTH_NO_MFA,
           })
         }}
+      </p>
+    </template>
+
+    <template v-if="!!errorMessage">
+      <p class="rdp-textfield__error" role="alert" :id="`field-${name}-error`">
+        {{ errorMessage }}
       </p>
     </template>
 
@@ -36,6 +44,8 @@ type PasswordFieldProps = {
   mode: "login" | "new";
   labelKey?: string;
   error?: boolean;
+  /** Shown under the field and named by its `aria-describedby`. */
+  errorMessage?: string;
   showHelper?: boolean;
 };
 

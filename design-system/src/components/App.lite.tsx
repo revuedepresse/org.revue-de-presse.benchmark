@@ -210,6 +210,9 @@ export default function App(props: AppProps) {
 
   return (
     <div class={`rdp-app rdp-app--${props.layout ?? 'desktop'}`} data-testid="app-shell">
+      <a class="rdp-app__skip-link" href="#contenu-principal">
+        {t('app.skip-to-content')}
+      </a>
       <div class="rdp-app__header-ribbon">
         <div class="rdp-app__header-inner">
           <AppHeader
@@ -250,7 +253,7 @@ export default function App(props: AppProps) {
             />
           </aside>
 
-          <main class="rdp-app__main" aria-busy={props.loading ? 'true' : undefined}>
+          <main id="contenu-principal" tabindex="-1" class="rdp-app__main" aria-busy={props.loading ? 'true' : undefined}>
             <Show when={state.currentView !== 'main'}>
               <button
                 type="button"
@@ -319,7 +322,7 @@ export default function App(props: AppProps) {
       </Show>
 
       <Show when={(props.layout ?? 'desktop') === 'mobile'}>
-        <main class="rdp-app__mobile-main" aria-busy={props.loading ? 'true' : undefined}>
+        <main id="contenu-principal" tabindex="-1" class="rdp-app__mobile-main" aria-busy={props.loading ? 'true' : undefined}>
           <Show when={state.currentView !== 'main'}>
             <button
               type="button"
@@ -441,6 +444,30 @@ export default function App(props: AppProps) {
 
       <style>{`
         .rdp-app {
+        /* Criterion 12.7. Off-screen until focused rather than hidden, so
+           it is the keyboard's first stop and nobody else's. */
+        .rdp-app__skip-link {
+          position: absolute;
+          left: -10000px;
+          top: 0;
+          z-index: 100;
+          padding: var(--separation-1) var(--separation-2);
+          background: var(--color-content-background);
+          color: var(--color-content-font);
+          font-family: Roboto, sans-serif;
+          font-size: var(--font-size-content);
+          border-radius: 0 0 var(--radius-default) 0;
+          text-decoration: underline;
+        }
+        .rdp-app__skip-link:focus {
+          left: 0;
+          outline: 2px solid var(--focus-ring);
+          outline-offset: -2px;
+        }
+        /* The skip link moves focus here; the target should not then draw a
+           ring of its own, having never been a control. */
+        .rdp-app__main:focus,
+        .rdp-app__mobile-main:focus { outline: none; }
           background: var(--color-taupe-grey);
           min-height: 100vh;
           font-family: Roboto, sans-serif;

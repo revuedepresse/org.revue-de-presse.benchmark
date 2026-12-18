@@ -3,6 +3,9 @@
     data-testid="app-shell"
     :class="`rdp-app rdp-app--${layout ?? 'desktop'}`"
   >
+    <a class="rdp-app__skip-link" href="#contenu-principal">{{
+      t("app.skip-to-content")
+    }}</a>
     <div class="rdp-app__header-ribbon">
       <div class="rdp-app__header-inner">
         <AppHeader
@@ -42,7 +45,12 @@
             :showNewsletter="showNewsletter"
           ></Sidebar>
         </aside>
-        <main class="rdp-app__main" :aria-busy="loading ? 'true' : undefined">
+        <main
+          id="contenu-principal"
+          tabindex="-1"
+          class="rdp-app__main"
+          :aria-busy="loading ? 'true' : undefined"
+        >
           <template v-if="currentView !== 'main'">
             <button
               type="button"
@@ -149,6 +157,8 @@
 
     <template v-if="(layout ?? 'desktop') === 'mobile'">
       <main
+        id="contenu-principal"
+        tabindex="-1"
         class="rdp-app__mobile-main"
         :aria-busy="loading ? 'true' : undefined"
       >

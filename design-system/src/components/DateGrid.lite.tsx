@@ -1,5 +1,6 @@
 import { useStore } from '@builder.io/mitosis';
 import { t } from '../utils/i18n';
+import { formatDate } from '../utils/intl';
 import type { Locale } from '../utils/i18n';
 
 type DateGridProps = {
@@ -37,6 +38,9 @@ const ymd = (d: Date): string => {
 export default function DateGrid(props: DateGridProps) {
   const state = useStore({
     weekdays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
+    get monthLabel(): string {
+      return formatDate(new Date(props.year, props.month, 1), 'monthYear', props.locale ?? 'fr-FR');
+    },
     get rows(): Date[][] {
       const first = new Date(props.year, props.month, 1);
       const offset = (first.getDay() + 6) % 7;
@@ -78,7 +82,10 @@ export default function DateGrid(props: DateGridProps) {
   });
 
   return (
-    <table class="rdp-date-grid" role="grid">
+    <table class="rdp-date-grid">
+      <caption class="rdp-date-grid__caption">
+        {t('calendar.caption', { month: state.monthLabel }, props.locale ?? 'fr-FR')}
+      </caption>
       <thead>
         <tr>
           <For each={state.weekdays}>
@@ -97,8 +104,7 @@ export default function DateGrid(props: DateGridProps) {
               <For each={row}>
                 {(d) => (
                   <td
-                    role="gridcell"
-                    aria-selected={state.isSelected(d) ? 'true' : 'false'}
+                    aria-current={state.isSelected(d) ? 'date' : undefined}
                     aria-disabled={state.isDisabled(d) ? 'true' : undefined}
                     data-other-month={d.getMonth() !== props.month ? 'true' : undefined}
                     data-future={state.isDisabled(d) ? 'true' : undefined}
@@ -138,6 +144,14 @@ export default function DateGrid(props: DateGridProps) {
           border-spacing: 2px;
           font-family: Roboto, sans-serif;
           font-size: var(--font-size-calendar-month-day-cell);
+        }
+        .rdp-date-grid__caption {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
         }
         .rdp-date-grid__weekday {
           font-weight: normal;

@@ -13,7 +13,16 @@
       :autocomplete="autocomplete"
       :required="required"
       @input="async (event) => onChange?.(event.target.value)"
+      :aria-invalid="error ? 'true' : undefined"
+      :aria-describedby="`field-${name}-error`"
     />
+    <template v-if="!!errorMessage">
+      <p class="rdp-textfield__error" role="alert" :id="`field-${name}-error`">
+        {{ errorMessage }}
+      </p>
+    </template>
+
+    
   </div>
 </template>
 
@@ -30,6 +39,8 @@ type TextFieldProps = {
   placeholder?: string;
   autocomplete?: string;
   error?: boolean;
+  /** Shown under the field and named by its `aria-describedby`. */
+  errorMessage?: string;
   required?: boolean;
 };
 

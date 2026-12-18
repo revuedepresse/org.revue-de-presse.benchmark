@@ -45,44 +45,49 @@
       <Icon name="introducing" :size="24" :decorative="true"></Icon
       ><span>{{ t("footer.about.heading") }}</span>
     </h2>
-    <p class="rdp-banner-about__paragraph">
-      <a
-        class="rdp-banner-about__outer-link"
-        data-testid="view-button"
-        data-view="legal"
-        :href="legalNoticeHref ?? '/mentions-legales'"
-        @click="async (event) => handleLegalClick(event)"
-        >{{ t("footer.about.privacy-policy") }}</a
-      ><br /><a
-        class="rdp-banner-about__outer-link"
-        data-testid="view-button"
-        data-view="terms"
-        :href="termsOfServiceHref ?? '/conditions-utilisation'"
-        @click="async (event) => handleTermsClick(event)"
-        >{{ t("footer.about.terms-of-service") }}</a
-      ><br /><a
-        class="rdp-banner-about__outer-link"
-        data-testid="view-button"
-        data-view="contact"
-        :href="contactHref ?? '/nous-contacter'"
-        @click="async (event) => handleContactClick(event)"
-        >{{ t("footer.about.contact") }}</a
-      ><br /><a
-        class="rdp-banner-about__outer-link"
-        data-testid="view-button"
-        data-view="support"
-        :href="supportHref ?? '/nous-soutenir'"
-        @click="async (event) => handleSupportClick(event)"
-        >{{ t("footer.about.support") }}</a
-      ><br /><a
-        class="rdp-banner-about__outer-link"
-        data-testid="view-button"
-        data-view="sources"
-        :href="sourcesHref ?? '/sources'"
-        @click="async (event) => handleSourcesClick(event)"
-        >{{ t("footer.about.sources") }}</a
-      ><br />
-    </p>
+    <nav
+      class="rdp-banner-about__nav"
+      :aria-label="t('footer.about.nav-label')"
+    >
+      <p class="rdp-banner-about__paragraph">
+        <a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="legal"
+          :href="legalNoticeHref ?? '/mentions-legales'"
+          @click="async (event) => handleLegalClick(event)"
+          >{{ t("footer.about.privacy-policy") }}</a
+        ><br /><a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="terms"
+          :href="termsOfServiceHref ?? '/conditions-utilisation'"
+          @click="async (event) => handleTermsClick(event)"
+          >{{ t("footer.about.terms-of-service") }}</a
+        ><br /><a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="contact"
+          :href="contactHref ?? '/nous-contacter'"
+          @click="async (event) => handleContactClick(event)"
+          >{{ t("footer.about.contact") }}</a
+        ><br /><a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="support"
+          :href="supportHref ?? '/nous-soutenir'"
+          @click="async (event) => handleSupportClick(event)"
+          >{{ t("footer.about.support") }}</a
+        ><br /><a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="sources"
+          :href="sourcesHref ?? '/sources'"
+          @click="async (event) => handleSourcesClick(event)"
+          >{{ t("footer.about.sources") }}</a
+        ><br />
+      </p>
+    </nav>
     <h2 class="rdp-banner-about__title rdp-banner-about__title--funding">
       <Icon name="funding" :size="24" :decorative="true"></Icon
       ><span>{{ t("footer.pro-bono.heading") }}</span>

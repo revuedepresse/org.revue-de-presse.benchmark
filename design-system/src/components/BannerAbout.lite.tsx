@@ -115,6 +115,7 @@ export default function BannerAbout(props: BannerAboutProps) {
         <Icon name="introducing" size={24} decorative={true} />
         <span>{t('footer.about.heading')}</span>
       </h2>
+      <nav class="rdp-banner-about__nav" aria-label={t('footer.about.nav-label')}>
       <p class="rdp-banner-about__paragraph">
         <a
           class="rdp-banner-about__outer-link"
@@ -167,6 +168,7 @@ export default function BannerAbout(props: BannerAboutProps) {
         </a>
         <br />
       </p>
+      </nav>
 
       <h2 class="rdp-banner-about__title rdp-banner-about__title--funding">
         <Icon name="funding" size={24} decorative={true} />
