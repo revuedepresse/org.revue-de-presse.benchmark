@@ -102,13 +102,31 @@ update_twa() {
   _pin_gradle_overrides
 }
 
+# Signing passwords come from the environment, or from ./.env when it holds
+# them. An exported value always wins, so CI can pass them without a file.
+_load_signing_env() {
+  local env_file="./.env" name value
+  [ -f "$env_file" ] || return 0
+  for name in BUBBLEWRAP_KEYSTORE_PASSWORD BUBBLEWRAP_KEY_PASSWORD; do
+    [ -n "${!name:-}" ] && continue
+    value="$(sed -nE "s/^[[:space:]]*(export[[:space:]]+)?${name}=(.*)$/\\2/p" "$env_file" | tail -1)"
+    value="${value%$'\r'}"
+    case "$value" in
+      \"*\") value="${value#\"}"; value="${value%\"}" ;;
+      \'*\') value="${value#\'}"; value="${value%\'}" ;;
+    esac
+    [ -n "$value" ] && export "$name=$value"
+  done
+}
+
 build_twa() {
   if [ ! -f ./twa-manifest.json ]; then
     printf 'twa-manifest.json missing — run `make update-twa` first.\n' >&2
     return 1
   fi
+  _load_signing_env
   if [ -z "${BUBBLEWRAP_KEYSTORE_PASSWORD:-}" ] || [ -z "${BUBBLEWRAP_KEY_PASSWORD:-}" ]; then
-    printf 'Set BUBBLEWRAP_KEYSTORE_PASSWORD and BUBBLEWRAP_KEY_PASSWORD to sign non-interactively, or run `bubblewrap build` directly.\n' >&2
+    printf 'No signing passwords. Put BUBBLEWRAP_KEYSTORE_PASSWORD and BUBBLEWRAP_KEY_PASSWORD in nuxt/.env, or export them, or run `bubblewrap build` directly.\n' >&2
     return 1
   fi
   # Run update + build inside one local-manifest session so neither call
