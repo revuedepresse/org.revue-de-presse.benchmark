@@ -25,6 +25,9 @@ jobs:
           - workspace: social/bluesky
             test_script: test:run
             typecheck: true
+          - workspace: social/tiktok
+            test_script: test:run
+            typecheck: true
     defaults:
       run:
         working-directory: ${{ matrix.workspace }}
@@ -52,6 +55,13 @@ jobs:
         if: matrix.workspace == 'nuxt'
         run: pnpm install --frozen-lockfile
         working-directory: design-system
+      - name: Install ffmpeg
+        if: matrix.workspace == 'social/tiktok'
+        run: sudo apt-get update && sudo apt-get install --yes ffmpeg
+      - name: Prepare nuxt for the conformance spec
+        if: matrix.workspace == 'social/tiktok'
+        run: pnpm install --frozen-lockfile && pnpm exec nuxt prepare
+        working-directory: nuxt
       - name: Typecheck
         if: matrix.typecheck
         run: pnpm typecheck

@@ -68,7 +68,7 @@ export function buildCaption(
   const hashtags = [...sourceHashtags, ...staticTags].join(' ');
 
   const caption = [
-    `Top 3 des publications ${WHOSE_PUBLICATIONS[list]} parmi les plus relayées sur Bluesky le ${longDateFr(isoDate)}.`,
+    `Top ${highlights.length} des publications ${WHOSE_PUBLICATIONS[list]} parmi les plus relayées sur Bluesky le ${longDateFr(isoDate)}.`,
     '',
     `Au programme : ${sourceList}`,
     '',

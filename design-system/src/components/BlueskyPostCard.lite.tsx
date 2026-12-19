@@ -1,5 +1,5 @@
 import { useStore } from '@builder.io/mitosis';
-import { displayUrl } from '../utils/display-url';
+import { displayUrl, isTruncatedUrl } from '../utils/display-url';
 import { refinePostText } from '../utils/post-text';
 import { t } from '../utils/i18n';
 import { formatDate, formatTime } from '../utils/intl';
@@ -66,6 +66,8 @@ export default function BlueskyPostCard(props: BlueskyPostCardProps) {
           if (trailing > 0) {
             out.push({ kind: 'text', value: matched.slice(matched.length - trailing), href: '' });
           }
+        } else if (isTruncatedUrl(matched)) {
+          out.push({ kind: 'text', value: matched, href: '' });
         } else if (matched.charAt(0) === 'h') {
           const trimmed = matched.replace(/[.,;:!?)]+$/, '');
           const trailing = matched.length - trimmed.length;

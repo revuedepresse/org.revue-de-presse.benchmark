@@ -7,7 +7,7 @@ describe('buildCaption', () => {
   const caption = buildCaption(highlights20260501, '2026-05-01', 'fr', undefined, writtenOn);
 
   it('opens on the day it covers, written out in French', () => {
-    expect(caption).toMatch(/^Top 3 des publications .* le vendredi 1er mai 2026\./);
+    expect(caption).toMatch(/^Top 10 des publications .* le vendredi 1er mai 2026\./);
   });
 
   it('credits each source once, separated by interpunct', () => {
@@ -56,7 +56,7 @@ describe('buildCaption — the lead line each list gets', () => {
     const caption = buildCaption(highlights20260501, '2026-05-01', 'fr');
 
     expect(caption).toMatch(
-      /^Top 3 des publications de presse parmi les plus relayées sur Bluesky le vendredi 1er mai 2026\b/,
+      /^Top 10 des publications de presse parmi les plus relayées sur Bluesky le vendredi 1er mai 2026\b/,
     );
   });
 
@@ -64,7 +64,7 @@ describe('buildCaption — the lead line each list gets', () => {
     const caption = buildCaption(highlights20260501, '2026-05-01', 'coop-medias');
 
     expect(caption).toMatch(
-      /^Top 3 des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le vendredi 1er mai 2026\b/,
+      /^Top 10 des publications des médias de Coop-médias parmi les plus relayées sur Bluesky le vendredi 1er mai 2026\b/,
     );
   });
 
@@ -194,5 +194,25 @@ describe('buildCaption — when the caption is written decides who is alive', ()
 
     expect(caption).not.toContain('@lemondefr');
     expect(caption).toContain('lemonde.fr');
+  });
+});
+
+describe('buildCaption — the count must be the real one', () => {
+  it('counts the posts the video actually covers', () => {
+    const ten = buildCaption(highlights20260501, '2026-05-01');
+
+    expect(ten).toMatch(/^Top 10 des publications /);
+  });
+
+  it('says three when it covers three', () => {
+    const three = buildCaption(highlights20260501.slice(0, 3), '2026-05-01');
+
+    expect(three).toMatch(/^Top 3 des publications /);
+  });
+
+  it('says one without pluralising the ranking', () => {
+    const one = buildCaption(highlights20260501.slice(0, 1), '2026-05-01');
+
+    expect(one).toMatch(/^Top 1 des publications /);
   });
 });

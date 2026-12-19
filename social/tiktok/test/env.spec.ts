@@ -151,3 +151,22 @@ describe('loadEnv rejects public posting from the CLI', () => {
     expect(() => loadEnv()).toThrow(/studio\/tiktok/);
   });
 });
+
+describe('ITEMS_PER_VIDEO', () => {
+  it('ranks three posts unless told otherwise', () => {
+    stubAll({ DRY_RUN: 'true' });
+    expect(loadEnv().ITEMS_PER_VIDEO).toBe(3);
+  });
+
+  it('takes the count a run asks for', () => {
+    stubAll({ DRY_RUN: 'true', ITEMS_PER_VIDEO: '10' });
+    expect(loadEnv().ITEMS_PER_VIDEO).toBe(10);
+  });
+
+  it('refuses a count no video could show', () => {
+    stubAll({ DRY_RUN: 'true', ITEMS_PER_VIDEO: '0' });
+    expect(() => loadEnv()).toThrow(/ITEMS_PER_VIDEO/);
+    stubAll({ DRY_RUN: 'true', ITEMS_PER_VIDEO: 'dix' });
+    expect(() => loadEnv()).toThrow(/ITEMS_PER_VIDEO/);
+  });
+});
