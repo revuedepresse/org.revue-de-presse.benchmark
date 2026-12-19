@@ -141,3 +141,59 @@ describe('createRevueDePresseClient — which list, how many', () => {
     expect(url.searchParams.get('itemsPerPage')).toBe('3');
   });
 });
+
+describe('the ranking a video can show', () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  function upstreamWith(count: number): ReturnType<typeof vi.fn> {
+    return vi.fn()
+      .mockResolvedValueOnce(jsonResponse({
+        access_token: 'tok-1',
+        expires_in: 3600,
+        token_type: 'Bearer',
+      }))
+      .mockResolvedValueOnce(jsonResponse({
+        '@type': 'hydra:Collection',
+        'hydra:member': Array.from({ length: count }, (_, i) => ({
+          '@id': `/h/${i}`,
+          publicationId: `p${i}`,
+          screenName: `outlet-${i}.fr`,
+          url: `https://x/${i}`,
+          text: `t${i}`,
+          date: '2026-12-18',
+        })),
+      }));
+  }
+
+  it('keeps no more posts than the run asked for', async () => {
+    const fetchMock = upstreamWith(10);
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = createRevueDePresseClient({
+      baseUrl: 'https://api.revue-de-presse.org',
+      clientSecret: 'apisec',
+    });
+    const out = await client.fetchTop('2026-12-18', { limit: 3 });
+
+    expect(out).toHaveLength(3);
+    expect(out.map((h) => h.screenName)).toEqual(['outlet-0.fr', 'outlet-1.fr', 'outlet-2.fr']);
+  });
+
+  it('keeps the most relayed of them, in the order the ranking gave', async () => {
+    vi.stubGlobal('fetch', upstreamWith(10));
+    const client = createRevueDePresseClient({
+      baseUrl: 'https://api.revue-de-presse.org',
+      clientSecret: 'apisec',
+    });
+    expect((await client.fetchTop('2026-12-18', { limit: 1 }))[0].screenName).toBe('outlet-0.fr');
+  });
+
+  it('takes a thin day as it comes', async () => {
+    vi.stubGlobal('fetch', upstreamWith(2));
+    const client = createRevueDePresseClient({
+      baseUrl: 'https://api.revue-de-presse.org',
+      clientSecret: 'apisec',
+    });
+    expect(await client.fetchTop('2026-12-18', { limit: 10 })).toHaveLength(2);
+  });
+});

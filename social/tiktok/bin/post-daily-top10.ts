@@ -15,6 +15,7 @@ import {
 import { transcode } from '../src/render/transcode.ts';
 import { createRevueDePresseClient } from '../src/revueDePresseClient.ts';
 import { buildCaption } from '../src/caption.ts';
+import { writeCaptionFile } from '../src/captionFile.ts';
 import { refreshAccessToken } from '../src/tiktok/oauth.ts';
 import { persistRefreshToken } from '../src/tiktok/rotateSecret.ts';
 import { publishVideo } from '../src/tiktok/publish.ts';
@@ -108,6 +109,14 @@ async function main(): Promise<number> {
   process.stdout.write('\n--- Suggested caption (paste in TikTok app) ---\n');
   process.stdout.write(caption);
   process.stdout.write('\n--- end caption ---\n');
+
+  try {
+    const captionPath = await writeCaptionFile(OUT_DIR, fileBase, caption);
+    logger.info({ captionPath }, 'caption written');
+  } catch (e) {
+    logger.error({ err: (e as Error).message }, 'caption file');
+    return 14;
+  }
 
   if (env.DRY_RUN) {
     logger.info('DRY_RUN=true; skipping TikTok publish');
