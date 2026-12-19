@@ -15,10 +15,11 @@ export interface DockBox {
 const comma = '\\,';
 
 export function panFilter(plan: PanPlan, dock?: DockBox): string {
+  const panned = `clip(n-${plan.holdTopFrames}${comma}0${comma}${plan.panFrames})`;
   const offset =
-    plan.panFrames === 0 || plan.stepPx === 0
+    plan.panFrames === 0 || plan.distancePx === 0
       ? '0'
-      : `min(clip(n-${plan.holdTopFrames}${comma}0${comma}${plan.panFrames})*${plan.stepPx}${comma}in_h-out_h)`;
+      : `min(round(${panned}*${plan.distancePx}/${plan.panFrames})${comma}in_h-out_h)`;
 
   const crop = `crop=${WIDTH}:${HEIGHT}:0:${offset}`;
   const pinned = dock !== undefined && dock.width > 0 && dock.height > 0;
