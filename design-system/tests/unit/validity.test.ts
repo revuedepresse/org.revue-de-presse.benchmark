@@ -27,7 +27,9 @@ describe('ARIA that the markup can actually carry (criterion 8.2)', () => {
     // so the assertion walks each opening tag that carries a label.
     const source = read('MetricsBar');
     const unroled = [...source.matchAll(/<(\w+)((?:[^<>]|\n)*?)aria-label=/g)]
-      .filter(([, tag, attrs]) => tag === 'span' && !/role="/.test(attrs))
+      // A capture group is typed as possibly absent. An opening tag with no
+    // attributes at all carries no role either, so it belongs in the list.
+    .filter(([, tag, attrs]) => tag === 'span' && !/role="/.test(attrs ?? ''))
       .map(([match]) => match.replace(/\s+/g, ' ').slice(0, 60));
     expect(unroled, 'aria-label on a span with no role is dropped').toEqual([]);
   });
