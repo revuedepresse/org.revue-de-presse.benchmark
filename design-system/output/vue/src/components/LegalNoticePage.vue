@@ -15,10 +15,10 @@
     </p>
     <h2>ARTICLE 1 – L'ÉDITEUR</h2>
     <p>
-      L'édition et la direction de la publication du Site sont assurées par{{
-        editor ?? "Thierry Marianne"
-      }}, dont l'adresse e-mail est{{ email ?? "contact@revue-de-presse.org" }},
-      ci-après l'«&nbsp;Éditeur&nbsp;».
+      L'édition et la direction de la publication du Site sont assurées par
+      {{ editor ?? "Thierry Marianne" }}, dont l'adresse e-mail est
+      {{ email ?? "contact@revue-de-presse.org" }}, ci-après
+      l'«&nbsp;Éditeur&nbsp;».
     </p>
     <h2>ARTICLE 2 – HÉBERGEURS</h2>
     <p>
@@ -86,9 +86,9 @@
       Conformément au Règlement général sur la protection des données (RGPD),
       vous disposez d'un droit d'accès, de rectification, d'effacement, de
       limitation et d'opposition sur les données qui vous concernent. Pour les
-      exercer, écrivez à{{ email ?? "contact@revue-de-presse.org" }}&nbsp;; il y
-      est répondu dans un délai d'un mois. Vous pouvez également introduire une
-      réclamation auprès de la Commission Nationale Informatique et Libertés
+      exercer, écrivez à {{ email ?? "contact@revue-de-presse.org" }}&nbsp;; il
+      y est répondu dans un délai d'un mois. Vous pouvez également introduire
+      une réclamation auprès de la Commission Nationale Informatique et Libertés
       (CNIL).
       <br />
       L'autorisation donnée à ce Site sur un compte TikTok peut être révoquée à

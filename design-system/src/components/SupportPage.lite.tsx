@@ -27,14 +27,14 @@ export default function SupportPage() {
       <h2>Soyez partie prenante du projet</h2>
       <p>
         <strong>
-          Contribuez directement au{' '}
-          <a href="https://revue-de-presse.org">projet</a>
-        </strong>{' '}
-        en nous offrant de la visibilité autour de vous lorsque vous&nbsp;:
+          Contribuez directement au <a href="https://revue-de-presse.org">projet</a>
+        </strong> en nous offrant de la visibilité autour de vous lorsque vous&nbsp;:
       </p>
       <ul>
         <li>
-          vous abonnez à <a href="https://bsky.app/profile/revue-de-presse.org" rel="noreferrer nofollow noopener" target="_blank">@revue-de-presse.org</a> sur Bluesky
+          vous abonnez
+          à <a href="https://bsky.app/profile/revue-de-presse.org" rel="noreferrer nofollow noopener" target="_blank">@revue-de-presse.org</a> sur
+          Bluesky
         </li>
         <li>partagez les publications et la mission du projet sur les réseaux sociaux</li>
         <li>

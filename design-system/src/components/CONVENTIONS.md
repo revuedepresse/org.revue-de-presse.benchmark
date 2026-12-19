@@ -4,6 +4,11 @@ Rules for `.lite.tsx` components in this directory. They cover constructs that t
 
 ## Forbidden
 
+- `{' '}` as a space between text and what follows it. The Vue generator drops
+  it, and where it also puts both on one line nothing separates them: the page
+  rendered `assurées parThierry Marianne` and `au<a>projet</a>`. Write a real
+  space, on the same line as the text, and let the line wrap elsewhere.
+
 - `class` syntax for components. Use functions.
 - Synchronous mutation of refs during render.
 - Direct DOM access during render. Use `onMount` / `onUpdate` lifecycle hooks.
