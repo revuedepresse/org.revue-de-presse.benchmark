@@ -54,7 +54,8 @@ describe('renderPan', { timeout: 180_000 }, () => {
     const frames = await greyFrames(sequence, p.totalFrames, WIDTH, HEIGHT);
 
     const source = (await greyFrames(column, 1, WIDTH, COLUMN_HEIGHT))[0];
-    const rowsOf = (buf: Buffer, offset: number) => buf.subarray(offset * WIDTH, (offset + HEIGHT) * WIDTH);
+    const rowsOf = (buf: Uint8Array, offset: number): Uint8Array =>
+      buf.subarray(offset * WIDTH, (offset + HEIGHT) * WIDTH);
 
     // Every frame is the column at the offset the plan says, to the byte.
     for (let n = 0; n < p.totalFrames; n += 1) {
