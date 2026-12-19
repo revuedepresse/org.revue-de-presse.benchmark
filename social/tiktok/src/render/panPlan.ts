@@ -7,7 +7,8 @@ export interface PanInput {
 }
 
 export interface PanPlan {
-  stepPx: number;
+  distancePx: number;
+  pxPerFrame: number;
   panFrames: number;
   holdTopFrames: number;
   holdEndFrames: number;
@@ -23,31 +24,27 @@ export function planPan(input: PanInput): PanPlan {
   const holdTopFrames = framesFor(input.holdTopMs, input.fps);
   const holdEndFrames = framesFor(input.holdEndMs, input.fps);
 
-  let stepPx = 0;
-  let panFrames = 0;
-  if (distancePx > 0) {
-    const targetPanFrames = Math.max(1, framesFor(input.targetPanMs, input.fps));
-    const exact = distancePx / targetPanFrames;
-    const candidates = [Math.floor(exact), Math.ceil(exact)]
-      .map((step) => Math.max(1, step))
-      .map((step) => ({ step, frames: Math.max(1, Math.round(distancePx / step)) }));
-    const closest = candidates.reduce((best, c) =>
-      Math.abs(c.frames - targetPanFrames) < Math.abs(best.frames - targetPanFrames) ? c : best,
-    );
-    stepPx = closest.step;
-    panFrames = closest.frames;
-  }
+  const panFrames = distancePx > 0 ? Math.max(1, framesFor(input.targetPanMs, input.fps)) : 0;
+  const pxPerFrame = panFrames > 0 ? distancePx / panFrames : 0;
 
-  const travelPx = stepPx * panFrames;
   const totalFrames = holdTopFrames + panFrames + holdEndFrames;
 
   return {
-    stepPx,
+    distancePx,
+    pxPerFrame,
     panFrames,
     holdTopFrames,
     holdEndFrames,
     totalFrames,
-    travelPx,
+    travelPx: panFrames > 0 ? distancePx : 0,
     durationMs: (totalFrames / input.fps) * 1000,
   };
+}
+
+// Where frame `n` sits in the column. The renderer computes this same
+// rounding inside ffmpeg; this is what the proof compares it against.
+export function offsetForFrame(plan: PanPlan, n: number): number {
+  if (plan.panFrames === 0) return 0;
+  const panned = Math.min(Math.max(n - plan.holdTopFrames, 0), plan.panFrames);
+  return Math.round((panned * plan.distancePx) / plan.panFrames);
 }

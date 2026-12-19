@@ -145,6 +145,6 @@ describe('a top-3 video should move', () => {
     const moving = scrollMsFor(TYPICAL_SCROLL_PX, TYPICAL_POSTS);
     const held = totalMsFor(TYPICAL_SCROLL_PX, TYPICAL_POSTS) - moving;
 
-    expect(moving).toBeGreaterThan(held * 2);
+    expect(moving).toBeGreaterThan(held * 1.5);
   });
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { planPan } from '../src/render/panPlan.ts';
 import { panFilter, WIDTH, HEIGHT } from '../src/render/panFilter.ts';
 
-const plan = planPan({ distancePx: 4290, targetPanMs: 20_000, holdTopMs: 1_000, holdEndMs: 1_800, fps: 60 });
+const plan = planPan({ distancePx: 4290, targetPanMs: 17_200, holdTopMs: 1_000, holdEndMs: 1_800, fps: 60 });
 
 describe('panFilter', () => {
   it('crops the frame the output needs', () => {
@@ -10,9 +10,9 @@ describe('panFilter', () => {
     expect([WIDTH, HEIGHT]).toEqual([1080, 1920]);
   });
 
-  it('offsets the crop by the frame number, times the step', () => {
+  it('offsets the crop by the share of the distance the frame has panned', () => {
     expect(panFilter(plan)).toContain(
-      `clip(n-${plan.holdTopFrames}\\,0\\,${plan.panFrames})*${plan.stepPx}`,
+      `round(clip(n-${plan.holdTopFrames}\\,0\\,${plan.panFrames})*${plan.distancePx}/${plan.panFrames})`,
     );
   });
 

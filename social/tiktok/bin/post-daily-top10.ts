@@ -94,7 +94,8 @@ async function main(): Promise<number> {
       {
         columnPath: column.columnPath,
         distancePx: column.distancePx,
-        stepPx: plan.stepPx,
+        pxPerFrame: Math.round(plan.pxPerFrame * 100) / 100,
+        pxPerSecond: Math.round(plan.pxPerFrame * env.VIDEO_FPS),
         totalFrames: plan.totalFrames,
         durationMs: Math.round(plan.durationMs),
       },

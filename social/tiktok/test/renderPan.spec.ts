@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execa } from 'execa';
-import { planPan } from '../src/render/panPlan.ts';
+import { offsetForFrame, planPan } from '../src/render/panPlan.ts';
 import { panFrames, renderPan } from '../src/render/renderPan.ts';
 import { WIDTH, HEIGHT } from '../src/render/panFilter.ts';
 
@@ -48,7 +48,7 @@ describe('renderPan', { timeout: 180_000 }, () => {
     return Array.from({ length: count }, (_, i) => stdout.subarray(i * size, (i + 1) * size));
   }
 
-  it('shifts by exactly the planned step, every frame, and matches the column it was cut from', async () => {
+  it('sits where the plan says, every frame, and matches the column it was cut from', async () => {
     const p = plan();
     const sequence = await panFrames({ columnPath: column }, p, dir, FPS);
     const frames = await greyFrames(sequence, p.totalFrames, WIDTH, HEIGHT);
@@ -59,10 +59,7 @@ describe('renderPan', { timeout: 180_000 }, () => {
 
     // Every frame is the column at the offset the plan says, to the byte.
     for (let n = 0; n < p.totalFrames; n += 1) {
-      const expected = Math.min(
-        Math.min(Math.max(n - p.holdTopFrames, 0), p.panFrames) * p.stepPx,
-        COLUMN_HEIGHT - HEIGHT,
-      );
+      const expected = Math.min(offsetForFrame(p, n), COLUMN_HEIGHT - HEIGHT);
       expect(Buffer.compare(frames[n], rowsOf(source, expected))).toBe(0);
     }
   });
