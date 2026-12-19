@@ -17,8 +17,9 @@ Daily 9:16 scroll capture of the Revue de presse top-10 publications, auto-poste
    **Content Posting API**). `video.publish` is gated behind TikTok's app
    audit and only appears in the Content Posting portal once that completes —
    add it later (and pass `TIKTOK_SCOPES=user.info.basic,video.upload,video.publish`
-   to `make tiktok-bootstrap`) when you need `PUBLISH_MODE=direct`. Add
-   `@revue_2_presse` as a Sandbox tester.
+   to `make tiktok-bootstrap`) when the studio page at `/studio/tiktok` is to
+   post publicly; this publisher never does. Add `@revue_2_presse` as a
+   Sandbox tester.
 2. Install workspace dependencies. This also seeds `.env.local` from the template
    if it's missing:
    ```
@@ -48,16 +49,24 @@ Daily 9:16 scroll capture of the Revue de presse top-10 publications, auto-poste
 
 ## Daily run
 
-- **CI**: `.github/workflows/tiktok-publish.yml` cron `30 21 * * *` UTC.
-- **Local**: `make tiktok-post` (mode from `PUBLISH_MODE`, defaults to `inbox`).
-- **Render only** (no TikTok POST): `make tiktok-post-dry`.
+- **Scheduled**: once a day, from the deployment's shared checkout, as the
+  equivalent of `make -C social/tiktok post-all` — one video per publisher
+  list (`fr`, then `coop-medias`), in sequence. A list that fails does not
+  stop the ones after it.
+- **One list**: `PUBLISHER_LIST=coop-medias make tiktok-post` (`fr` by default).
+- **Render only** (no TikTok POST): `make tiktok-post-dry`, or
+  `make -C social/tiktok post-all-dry` for every list.
 
-## Modes
+## What a run publishes
 
 | `PUBLISH_MODE` | Behavior |
 |---|---|
-| `inbox` (default) | Video lands in the `@revue_2_presse` TikTok inbox; finalise the post in the app. The CLI prints the suggested caption to stdout for copy-paste. |
-| `direct` | Video posted straight to the profile with the rendered French caption + cover frame from the final paused frame (`video_cover_timestamp_ms: 23500`). Requires the TikTok app to have completed audit. |
+| `inbox` (the only value) | Video lands in the `@revue_2_presse` TikTok inbox; finalise the post in the app. The CLI prints the suggested caption to stdout and writes it beside the video as `<date>[-<list>].caption.txt`. |
+
+Posting publicly is the studio page's job (`/studio/tiktok`), which holds the
+`video.publish` scope and the privacy choice TikTok requires a human to make.
+Any other `PUBLISH_MODE` is rejected by env validation (exit 2) and nothing is
+rendered or posted.
 
 ## Failure exit codes
 
@@ -68,6 +77,8 @@ Daily 9:16 scroll capture of the Revue de presse top-10 publications, auto-poste
 | 11 | Playwright navigation to `NUXT_CAPTURE_URL` failed |
 | 12 | Playwright produced no `.webm` |
 | 13 | `ffmpeg` failed |
+| 14 | Caption file could not be written |
+| 15 | The pan render failed |
 | 20 | `refresh_token` rejected — re-run `make tiktok-bootstrap` |
 | 21 | `client_key` / `client_secret` rejected |
 | 22 | TikTok init non-2xx |
