@@ -25,6 +25,9 @@ jobs:
           - workspace: social/bluesky
             test_script: test:run
             typecheck: true
+          - workspace: social/tiktok
+            test_script: test:run
+            typecheck: true
     defaults:
       run:
         working-directory: ${{ matrix.workspace }}
@@ -52,6 +55,30 @@ jobs:
         if: matrix.workspace == 'nuxt'
         run: pnpm install --frozen-lockfile
         working-directory: design-system
+      # test/transcode.spec.ts does not mock the encoder: it synthesises a webm
+      # with ffmpeg and asserts the result is a 1080x1920 H.264 yuv420p mp4,
+      # which is the publisher's whole job. The runner image carries no ffmpeg,
+      # so the spec dies on `spawn ffmpeg ENOENT`. Installing it keeps the test
+      # honest; skipping it would hand back the green-means-nothing this job
+      # exists to end. ffprobe, which the assertions read the streams with,
+      # comes from the same package.
+      - name: Install ffmpeg
+        if: matrix.workspace == 'social/tiktok'
+        run: sudo apt-get update && sudo apt-get install --yes ffmpeg
+      # social/tiktok ports nuxt/utils/addresses.ts, and
+      # test/siteAddresses.conformance.spec.ts imports the nuxt original to
+      # prove the two still agree on every list and day. The spec guards that
+      # import with `skipIf(!inMonorepo)`, so it skips in a standalone checkout
+      # of the publisher and RUNS here, where the whole repo is present.
+      # Importing it makes vitest read nuxt/tsconfig.json, which extends the
+      # generated ./.nuxt/tsconfig.json — absent until `nuxt prepare` has run.
+      # Without this step the spec fails with TSConfckParseError on a file
+      # social/tiktok does not own, which reads like a broken port rather than
+      # a missing build artifact.
+      - name: Prepare nuxt for the conformance spec
+        if: matrix.workspace == 'social/tiktok'
+        run: pnpm install --frozen-lockfile && pnpm exec nuxt prepare
+        working-directory: nuxt
       - name: Typecheck
         if: matrix.typecheck
         run: pnpm typecheck
