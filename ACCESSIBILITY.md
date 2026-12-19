@@ -138,8 +138,8 @@ so it claims no obligation and offers no recourse it could not honour.
 1. **The grid now exists** — see `ACCESSIBILITY-GRID.md`, built from the
    criteria as the DISIC/RGAA5 repository keeps them, one directory per
    criterion. Every applicable criterion is now decided — nothing is left
-   "à évaluer". 126 web criteria: **63 conformes, 2 non conformes, 61 non
-   applicables**, 65 applicable.
+   "à évaluer", and no failure. 126 web criteria: **65 conformes, 0 non
+   conformes, 61 non applicables**, 65 applicable.
 
    **7.2 was failing and is fixed.** The fallback used to blank the page —
    `body > *:not(noscript) { display: none }` — so a reader without
@@ -149,13 +149,22 @@ so it claims no obligation and offers no recourse it could not honour.
    `e2e/tests/no-javascript.spec.ts` runs with scripting switched off to
    keep it that way.
 
-   The two that still fail concern text reproduced verbatim from
-   elsewhere: **9.4**, because two posts in five carry a short quotation
-   and nothing on the page is a `<q>` or a `<blockquote>`; and **13.6**,
-   because nearly one post in two carries an emoji with neither an
-   alternative nor `aria-hidden`. Fixing either means rewriting a
-   third-party author's text, which is a decision this repository has not
-   taken.
+   **9.4 and 13.6 were the last two, and both are fixed.** They concerned
+   text reproduced verbatim: two posts in five carry a short quotation and
+   nothing on the page was a `<q>`; nearly one in two carries an emoji
+   with neither an alternative nor `aria-hidden`. The post body is now
+   segmented before rendering (`design-system/src/utils/post-text.ts`): a
+   guillemet run of four words or more becomes a `<q>`, with the marks
+   supplied by the stylesheet so they are not doubled, while a shorter run
+   is left alone because `« Le Canard »` is a masthead and not a citation.
+   Arrows and pointing hands, which only say "see the link", carry
+   `aria-hidden="true"`; every other emoji is left to be announced by name,
+   since that is the criterion's own second condition and an alternative
+   invented here would not be the author's.
+
+   What this does not amount to is an audit in valid form, and the
+   statement page says so rather than claiming a conformance the grid alone
+   cannot support.
 2. **Aptness, settled.** Heading logic holds: no skipped level on any of
    the nine views. Reading order holds: 47 focusable elements on the day
    page, no inversion between DOM order and visual order. Link wording

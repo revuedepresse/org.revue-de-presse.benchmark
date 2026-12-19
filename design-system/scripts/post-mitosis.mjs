@@ -82,7 +82,12 @@ if (existsSync(join(outputDir, 'vue', 'src', 'components'))) {
 // app imports that file once. Zero hydration warnings, all CSS still applies.
 const vueComponentsDir = join(outputDir, 'vue', 'src', 'components');
 if (existsSync(vueComponentsDir)) {
-  const STYLE_INTERP_RE = /<component :is="'style'">\{\{\s*\n?([\s\S]*?)\n?\s*\}\}<\/component>/g;
+  // Whitespace-tolerant: Mitosis does not always emit the attributes with
+  // single spaces, and a block it did not match was emitted verbatim as a
+  // <style> inside a <div>, which is invalid HTML and only showed up in the
+  // validity run on the pages that render that component.
+  const STYLE_INTERP_RE =
+    /<component\s+:is="'style'"\s*>\s*\{\{\s*\n?([\s\S]*?)\n?\s*\}\}\s*<\/component>/g;
   let patched = 0;
   for (const file of readdirSync(vueComponentsDir).filter((f) => f.endsWith('.vue'))) {
     const path = join(vueComponentsDir, file);

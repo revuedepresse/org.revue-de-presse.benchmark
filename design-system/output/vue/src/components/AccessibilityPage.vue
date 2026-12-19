@@ -10,10 +10,12 @@
     </p>
     <p>
       Les 126 critères du RGAA&nbsp;5 (version bêta) ont été passés en revue, un
-      par un. 65 s'appliquent à ce site&nbsp;: 63 sont respectés et 2 ne le sont
-      pas. Ces deux-là sont décrits ci-dessous plutôt que résumés par un taux,
-      et tant qu'ils ne sont pas corrigés l'état reste «&nbsp;non
-      conforme&nbsp;».
+      par un. 65 s'appliquent à ce site, et cette revue les trouve tous
+      respectés&nbsp;: aucun défaut connu ne subsiste. L'état annoncé reste
+      «&nbsp;non conforme&nbsp;» pour autant, et non parce qu'il resterait
+      quelque chose de cassé&nbsp;: déclarer une conformité suppose un audit en
+      forme valide, qui n'a pas été produit. C'est lui qui autorise la mention,
+      pas le nombre de critères atteints.
     </p>
     <h2 id="acc-done">Ce qui a été fait</h2>
     <ul aria-labelledby="acc-done">
@@ -82,24 +84,27 @@
     <h2 id="acc-limits">Ce qui reste à faire</h2>
     <ul aria-labelledby="acc-limits">
       <li>
-        Les deux critères en défaut portent sur du texte repris tel qu'il a été
-        publié ailleurs, et aucun n'est corrigé à ce jour.
+        Aucun audit en forme valide n'a été produit. C'est ce qui manque pour
+        déclarer une conformité, et c'est la seule raison pour laquelle l'état
+        annoncé plus haut n'est pas celui que la revue constate.
       </li>
       <li>
-        La pertinence des alternatives textuelles, la logique des titres et
-        l'ordre de lecture n'ont pas été évalués par une personne&nbsp;: un test
-        automatique vérifie qu'une alternative existe, pas qu'elle est juste.
-      </li>
-      <li>Le site n'a pas été parcouru avec un lecteur d'écran.</li>
-      <li>
-        <strong>Les citations courtes ne sont pas balisées</strong> (critère
-        9.4). Deux brèves sur cinq contiennent une citation entre guillemets,
-        reprise telle que publiée, sans balise de citation.
+        Le site n'a pas été parcouru avec un lecteur d'écran. L'ordre de
+        restitution, la logique des titres et la clarté des intitulés de liens
+        ont été vérifiés par mesure — ordre du code comparé à l'ordre visuel,
+        niveaux de titres, noms accessibles et leur contexte — ce qui n'est pas
+        la même chose que de les entendre.
       </li>
       <li>
-        <strong>Les émojis n'ont pas d'alternative</strong> (critère 13.6). Près
-        d'une brève sur deux en contient un, repris tel que publié, sans texte
-        de remplacement ni mise à l'écart des technologies d'assistance.
+        Deux fonctions demandent encore JavaScript&nbsp;: le changement de liste
+        et l'inscription à la lettre. Le reste du site se lit sans, et le
+        message affiché en l'absence de JavaScript le dit.
+      </li>
+      <li>
+        Les émojis repris dans les brèves sont laissés à la restitution des
+        technologies d'assistance, qui en annoncent le nom. Seules les flèches,
+        qui ne font que désigner un lien, en sont écartées. Écrire une
+        alternative à la place de l'auteur reviendrait à lui prêter des mots.
       </li>
     </ul>
     <h2 id="acc-contact">Signaler un problème</h2>
@@ -125,7 +130,9 @@ type AccessibilityPageProps = {
 // Two things are deliberate here. The state is stated as `non conforme`,
 // because a service with no audit in valid form is non conforme whatever its
 // fixes have achieved, and claiming better would be the one failure on this
-// page that would actually mislead a reader. And the statement is voluntary:
+// page that would actually mislead a reader. That still holds now that the
+// review finds every applicable criterion met: no known failure is not the
+// same thing as an audit, and the page says which of the two it has. And the statement is voluntary:
 // the site is not among the bodies article 47 of the 2005 law binds, so it
 // claims no obligation and offers no formal recourse it cannot honour — it
 // says what it aims at and what it has reached.

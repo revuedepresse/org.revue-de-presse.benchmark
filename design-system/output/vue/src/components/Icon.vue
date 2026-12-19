@@ -9,13 +9,7 @@
     :role="decorative ?? !ariaLabel ? undefined : 'img'"
   >
     <use :href="`#${name}`"></use>
-    <component :is="'style'">
-      {{
-        `
-        .rdp-icon { display: inline-block; vertical-align: middle; color: currentColor; }
-      `
-      }}
-    </component>
+    
   </svg>
 </template>
 

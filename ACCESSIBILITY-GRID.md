@@ -14,14 +14,14 @@ conforme.
 
 | Statut | Nombre |
 | --- | ---: |
-| Conforme | 63 |
-| Non conforme | 2 |
+| Conforme | 65 |
+| Non conforme | 0 |
 | À évaluer | 0 |
 | Non applicable | 61 |
 | **Total** | **126** |
 
 Critères applicables : **65** (61 non applicables).
-Conformes parmi les applicables : **63/65**.
+Conformes parmi les applicables : **65/65**.
 
 Chaque critère applicable est tranché : il ne reste aucun « à évaluer ». Le taux
 seul ne décide pas de l’état déclaré — une non-conformité bloquante suffit à
@@ -127,7 +127,7 @@ imposer « non conforme », quel que soit le pourcentage.
 | **9.1** | L’information est structurée par l’utilisation appropriée de titres | Conforme | Un seul h1 rendu par page dans chacun des deux états (JS actif / inactif), et aucun saut de niveau sur les 9 vues relevées. |
 | **9.2** | La structure du document est cohérente (hors cas particuliers) | Conforme | header, nav nommé, main, aside complémentaire unique et nommé, footer. |
 | **9.3** | Chaque liste est correctement structurée | Conforme | ul/ol/li corrects ; les listes de classements sont redevenues de vraies listes de boutons. |
-| **9.4** | Chaque citation est correctement indiquée | Non conforme | Sur 50 publications relevées en production, 20 contiennent une citation courte entre guillemets français. La page ne contient aucun élément q ni blockquote. |
+| **9.4** | Chaque citation est correctement indiquée | Conforme | Les citations courtes reprises dans les brèves sont balisées : le texte est découpé avant rendu et chaque passage entre guillemets d’au moins quatre mots devient un élément q, les guillemets étant alors rendus par la feuille de style pour ne pas être doublés. Les passages plus courts sont laissés tels quels : « Le Canard » est un titre de presse, pas une citation, et le balisage aurait affirmé le contraire. Aucun bloc de citation sur le site. |
 | **9.5** | Les balises ne sont pas utilisées uniquement à des fins de présentation | Conforme | Aucune balise structurante détournée à des fins de présentation. |
 
 ## Thème 10 — Présentation de l’information
@@ -193,7 +193,7 @@ imposer « non conforme », quel que soit le pourcentage.
 | **13.3** | Chaque document bureautique en téléchargement possède, si nécessaire, une version conforme au RGAA (hors cas particuliers) | Non applicable | Aucun document bureautique en téléchargement. |
 | **13.4** | Chaque document bureautique et sa version accessible offrent la même information (hors cas particuliers) | Non applicable | Voir 13.3. |
 | **13.5** | Pour chaque fonctionnalité de conversion d’un document, les informations relatives à l’accessibilité disponibles dans le document source sont conservées dans le document de destination | Non applicable | Aucune fonctionnalité de conversion de document. |
-| **13.6** | Chaque contenu cryptique (art ASCII, émoticone, syntaxe cryptique) a une alternative | Non conforme | Sur 50 publications relevées en production, 23 contiennent un émoji ou un symbole (➡, 👉, 🖤) sans alternative ni aria-hidden. |
+| **13.6** | Chaque contenu cryptique (art ASCII, émoticone, syntaxe cryptique) a une alternative | Conforme | Les flèches et mains pointées, qui tiennent lieu de « voir le lien » et ne disent rien que la phrase et le lien ne disent déjà, portent aria-hidden="true". Les autres émojis sont laissés à la restitution : leur nom est annoncé par les technologies d’assistance, ce qui est la seconde condition du test, et une alternative inventée ici ne serait pas celle de l’auteur. |
 | **13.7** | Chaque alternative de contenu cryptique (art ASCII, émoticône, syntaxe cryptique) est pertinente | Non applicable | Aucune alternative à évaluer, puisqu’il n’en existe pas (voir 13.6). |
 | **13.8** | Les changements brusques de luminosité ou les effets de flash sont correctement utilisés | Non applicable | Aucun effet de flash ni changement brusque de luminosité. |
 | **13.9** | Chaque contenu en mouvement ou clignotant est contrôlable par la personne utilisatrice | Non applicable | Aucun contenu en mouvement ou clignotant. |

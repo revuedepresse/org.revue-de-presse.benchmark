@@ -546,6 +546,15 @@
           text-decoration: none;
         }
         .rdp-bsky-post__author:hover strong { text-decoration: underline; }
+        /* The guillemets <q> generates, written out rather than left to the
+           user agent's idea of the document language. The characters are
+           literal — a guillemet and a no-break space — because a CSS escape
+           would have to survive both a template literal and the stylesheet
+           extractor, and it does not. */
+        .rdp-bsky-post__body q {
+          quotes: "« " " »";
+        }
+
         .rdp-bsky-post__handle {
           color: var(--color-light-grey);
           font-size: var(--font-size-publication-date);
