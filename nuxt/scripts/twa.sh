@@ -119,6 +119,28 @@ _load_signing_env() {
   done
 }
 
+# Say which file was built and what version Play reads from it. Two bundles
+# of the same name, one stale, is an upload rejected for a version code
+# already used.
+_report_artefacts() {
+  local aapt2 apk bundle line
+  bundle="$(pwd)/app-release-bundle.aab"
+  apk="$(pwd)/app-release-signed.apk"
+  [ -f "$bundle" ] || return 0
+  printf '\n'
+  aapt2="$(ls -d "${HOME}"/.bubblewrap/android_sdk/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1 || true)"
+  if [ -n "$aapt2" ] && [ -f "$apk" ]; then
+    line="$("$aapt2" dump badging "$apk" 2>/dev/null | head -1 || true)"
+    [ -n "$line" ] && printf 'Built %s\n' "${line#package: }"
+  fi
+  printf 'Upload this file:\n  %s\n' "$bundle"
+  { find "${HOME}/repositories" -name app-release-bundle.aab ! -path "$bundle" 2>/dev/null || true; } |
+    while read -r other; do
+      printf 'Older bundle of the same name, do NOT upload:\n  %s (%s)\n' \
+        "$other" "$(date -r "$other" '+%Y-%m-%d %H:%M' 2>/dev/null)"
+    done
+}
+
 build_twa() {
   if [ ! -f ./twa-manifest.json ]; then
     printf 'twa-manifest.json missing — run `make update-twa` first.\n' >&2
@@ -139,6 +161,7 @@ build_twa() {
     # Decline the 'twa-manifest.json changed' prompt — update just synced.
     printf 'n\n' | bubblewrap build --skipPwaValidation
   "
+  _report_artefacts
 }
 
 if [ "${1-}" = "install" ]; then install_bubblewrap; fi
