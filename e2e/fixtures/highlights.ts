@@ -32,13 +32,30 @@ function makeStatus(seed: number, i: number, ymd: string): Status {
     'lequipe.fr',
     'arretsurimages.net',
   ];
+// The shapes real posts come in, not just filler. Two in five quote someone
+// between guillemets and nearly one in two carries an emoji, so a fixture
+// made only of plain sentences exercised neither criterion 9.4 nor 13.6 and
+// let both regress unnoticed.
+//
+// The first line stays exactly what it was, and every line stays under the 40
+// characters leadSentence needs: a post long enough to read as a headline
+// would feed the page title and the meta description, which other tests pin.
+// Three shapes, not four: the home page shows three posts, so a fourth would
+// never be rendered there and the thing it exercises would go unchecked. The
+// plain sentence is still the first line of each of them.
+const SHAPES: ((ymd: string, n: number) => string)[] = [
+  (ymd, n) => `Synthetic post ${n} for ${ymd}.\n« une citation assez longue ».`,
+  (ymd, n) => `Synthetic post ${n} for ${ymd}.\n\u27a1 https://example.org/enquete`,
+  (ymd, n) => `Synthetic post ${n} for ${ymd}.\n\u{1f5a4}`,
+];
+
   const handle = handles[(seed + i) % handles.length];
   const status: Status = {
     screen_name: handle,
     publication_id: `synth-${ymd}-${i}`,
     url: `https://bsky.app/profile/${handle}/post/${ymd}-${i}`,
     avatar_url: `https://cdn.example/${handle}.jpg`,
-    text: `Synthetic post ${i + 1} for ${ymd}.`,
+    text: SHAPES[i % SHAPES.length](ymd, i + 1),
     reposts: 50 + ((seed + i) % 200),
     likes: 100 + ((seed * 3 + i) % 500),
     replies: 10 + ((seed + i * 2) % 80),

@@ -10,6 +10,8 @@ type TextFieldProps = {
   placeholder?: string;
   autocomplete?: string;
   error?: boolean;
+  /** Shown under the field and named by its `aria-describedby`. */
+  errorMessage?: string;
   required?: boolean;
 };
 
@@ -28,7 +30,14 @@ export default function TextField(props: TextFieldProps) {
         autocomplete={props.autocomplete}
         required={props.required}
         onInput={(event: any) => props.onChange?.(event.target.value)}
+        aria-invalid={props.error ? 'true' : undefined}
+        aria-describedby={`field-${props.name}-error`}
       />
+      <Show when={!!props.errorMessage}>
+        <p id={`field-${props.name}-error`} class="rdp-textfield__error" role="alert">
+          {props.errorMessage}
+        </p>
+      </Show>
       <style>{`
         .rdp-textfield { display: flex; flex-direction: column; gap: 4px; font-family: Roboto, sans-serif; }
         .rdp-textfield__label {
@@ -44,7 +53,16 @@ export default function TextField(props: TextFieldProps) {
           border-radius: var(--radius-default);
           font-size: var(--font-size-content);
         }
-        .rdp-textfield input:focus { outline: none; border-color: var(--color-brand-active); }
+        .rdp-textfield__error {
+          font-size: var(--font-size-publication-date);
+          color: var(--form-error-fg);
+          padding-left: var(--separation-1);
+          margin: 0;
+        }
+        .rdp-textfield input:focus-visible {
+          outline: 2px solid var(--focus-ring);
+          outline-offset: 2px;
+        }
         .rdp-textfield[data-error="true"] input { border-color: var(--input-border-error); }
       `}</style>
     </div>

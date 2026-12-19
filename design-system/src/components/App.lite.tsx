@@ -13,6 +13,9 @@ import TermsOfServicePage from './TermsOfServicePage.lite';
 import ContactPage from './ContactPage.lite';
 import SupportPage from './SupportPage.lite';
 import SourcesPage from './SourcesPage.lite';
+import AccessibilityPage from './AccessibilityPage.lite';
+import SitemapPage from './SitemapPage.lite';
+import type { SitemapDay, SitemapList } from './SitemapPage.lite';
 import FiltersSheet from './FiltersSheet.lite';
 import NewsletterPage from './NewsletterPage.lite';
 import IntroCard from './IntroCard.lite';
@@ -29,10 +32,16 @@ type ViewKey =
   | 'contact'
   | 'support'
   | 'sources'
+  | 'accessibility'
+  | 'sitemap'
   | 'newsletter'
   | 'newsletter-coop-medias';
 
 type AppProps = {
+  // Passed through to the site map, which lists them as plain links: the
+  // calendar it used to point at needs a script on the mobile layout.
+  recentDays?: SitemapDay[];
+  sitemapLists?: SitemapList[];
   layout?: 'mobile' | 'desktop';
   posts: BlueskyPost[];
   pickedDate: Date;
@@ -53,6 +62,8 @@ type AppProps = {
   newsletterSubscribeUrl?: string;
   /** The invitation to the newsletter in the footer, only shown when true (until its release). */
   showNewsletter?: boolean;
+  hrefForList?: (id: string) => string;
+  hrefForRanking?: (id: string) => string;
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;
   onDateSelect?: (date: Date) => void;
@@ -210,6 +221,9 @@ export default function App(props: AppProps) {
 
   return (
     <div class={`rdp-app rdp-app--${props.layout ?? 'desktop'}`} data-testid="app-shell">
+      <a class="rdp-app__skip-link" href="#contenu-principal">
+        {t('app.skip-to-content')}
+      </a>
       <div class="rdp-app__header-ribbon">
         <div class="rdp-app__header-inner">
           <AppHeader
@@ -225,7 +239,7 @@ export default function App(props: AppProps) {
 
       <Show when={(props.layout ?? 'desktop') === 'desktop'}>
         <div class="rdp-app__content">
-          <aside class="rdp-app__column">
+          <div class="rdp-app__column">
             <Sidebar
               lists={props.lists}
               selectedListId={props.selectedListId}
@@ -234,6 +248,8 @@ export default function App(props: AppProps) {
               minDate={props.minDate}
               today={props.today}
               hrefFor={props.hrefFor}
+              hrefForList={props.hrefForList}
+              hrefForRanking={props.hrefForRanking}
               locale={props.locale}
               onListSelect={(id: string) => state.selectList(id)}
               rankings={props.rankings}
@@ -245,12 +261,14 @@ export default function App(props: AppProps) {
               onContactClick={() => state.goTo('contact')}
               onSupportClick={() => state.goTo('support')}
               onSourcesClick={() => state.goTo('sources')}
+              onAccessibilityClick={() => state.goTo('accessibility')}
+              onSitemapClick={() => state.goTo('sitemap')}
               onNewsletterClick={() => state.goTo('newsletter')}
               showNewsletter={props.showNewsletter}
             />
-          </aside>
+          </div>
 
-          <main class="rdp-app__main" aria-busy={props.loading ? 'true' : undefined}>
+          <main id="contenu-principal" tabindex="-1" class="rdp-app__main" aria-busy={props.loading ? 'true' : undefined}>
             <Show when={state.currentView !== 'main'}>
               <button
                 type="button"
@@ -301,6 +319,12 @@ export default function App(props: AppProps) {
             <Show when={state.currentView === 'sources'}>
               <SourcesPage listId={props.selectedListId} />
             </Show>
+            <Show when={state.currentView === 'accessibility'}>
+              <AccessibilityPage />
+            </Show>
+            <Show when={state.currentView === 'sitemap'}>
+              <SitemapPage recentDays={props.recentDays} lists={props.sitemapLists} />
+            </Show>
             <Show when={state.currentView === 'newsletter'}>
               <NewsletterPage
                 edition="both"
@@ -319,7 +343,7 @@ export default function App(props: AppProps) {
       </Show>
 
       <Show when={(props.layout ?? 'desktop') === 'mobile'}>
-        <main class="rdp-app__mobile-main" aria-busy={props.loading ? 'true' : undefined}>
+        <main id="contenu-principal" tabindex="-1" class="rdp-app__mobile-main" aria-busy={props.loading ? 'true' : undefined}>
           <Show when={state.currentView !== 'main'}>
             <button
               type="button"
@@ -370,6 +394,12 @@ export default function App(props: AppProps) {
           <Show when={state.currentView === 'sources'}>
             <SourcesPage listId={props.selectedListId} />
           </Show>
+          <Show when={state.currentView === 'accessibility'}>
+            <AccessibilityPage />
+          </Show>
+          <Show when={state.currentView === 'sitemap'}>
+            <SitemapPage recentDays={props.recentDays} lists={props.sitemapLists} />
+          </Show>
           <Show when={state.currentView === 'newsletter'}>
             <NewsletterPage
               edition="both"
@@ -389,6 +419,8 @@ export default function App(props: AppProps) {
             onContactClick={() => state.goTo('contact')}
             onSupportClick={() => state.goTo('support')}
             onSourcesClick={() => state.goTo('sources')}
+            onAccessibilityClick={() => state.goTo('accessibility')}
+            onSitemapClick={() => state.goTo('sitemap')}
             onNewsletterClick={() => state.goTo('newsletter')}
             showNewsletter={props.showNewsletter}
           />
@@ -399,6 +431,8 @@ export default function App(props: AppProps) {
             selectedListId={props.selectedListId}
             rankings={props.rankings ?? []}
             selectedRankingId={props.selectedRankingId}
+            hrefForList={props.hrefForList}
+            hrefForRanking={props.hrefForRanking}
             onListSelect={(id: string) => {
               state.closeFilters();
               state.selectList(id);
@@ -441,6 +475,30 @@ export default function App(props: AppProps) {
 
       <style>{`
         .rdp-app {
+        /* Criterion 12.7. Off-screen until focused rather than hidden, so
+           it is the keyboard's first stop and nobody else's. */
+        .rdp-app__skip-link {
+          position: absolute;
+          left: -10000px;
+          top: 0;
+          z-index: 100;
+          padding: var(--separation-1) var(--separation-2);
+          background: var(--color-content-background);
+          color: var(--color-content-font);
+          font-family: Roboto, sans-serif;
+          font-size: var(--font-size-content);
+          border-radius: 0 0 var(--radius-default) 0;
+          text-decoration: underline;
+        }
+        .rdp-app__skip-link:focus {
+          left: 0;
+          outline: 2px solid var(--focus-ring);
+          outline-offset: -2px;
+        }
+        /* The skip link moves focus here; the target should not then draw a
+           ring of its own, having never been a control. */
+        .rdp-app__main:focus,
+        .rdp-app__mobile-main:focus { outline: none; }
           background: var(--color-taupe-grey);
           min-height: 100vh;
           font-family: Roboto, sans-serif;
@@ -543,6 +601,26 @@ export default function App(props: AppProps) {
           min-width: 0;
         }
         .rdp-app--mobile { --rdp-mobile-dock-height: 67px; }
+        /* WCAG 2.2 asks that a component taking focus not be hidden by content
+           the page itself put there, and the dock is fixed over the bottom of
+           the viewport. A browser scrolls a focused element into view without
+           accounting for an overlay, so anything that lands on the last line
+           above the fold ends up underneath the dock — post links, avatars,
+           author links and the footer links all did. Each focusable keeps the
+           dock's height clear beneath it when it is scrolled to. */
+        .rdp-app--mobile a,
+        .rdp-app--mobile button,
+        .rdp-app--mobile input,
+        .rdp-app--mobile select,
+        .rdp-app--mobile textarea,
+        .rdp-app--mobile [tabindex] {
+          scroll-margin-bottom: calc(var(--rdp-mobile-dock-height) + var(--separation-2));
+        }
+        /* The dock's own controls sit inside it and never scroll. */
+        .rdp-app--mobile .rdp-app__mobile-dock a,
+        .rdp-app--mobile .rdp-app__mobile-dock button {
+          scroll-margin-bottom: 0;
+        }
         /* Fixed dock + calendar sheet stay centred at the same max-width as
            the mobile column so a desktop browser previewing the mobile
            variant doesn't show full-viewport bottom UI. */

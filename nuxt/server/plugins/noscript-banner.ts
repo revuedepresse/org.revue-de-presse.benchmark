@@ -11,51 +11,69 @@ import { defineNitroPlugin } from 'nitropack/runtime/plugin';
 // The documents people are sent to read rather than to use: the legal notice
 // and privacy policy, and the terms of service.
 //
-// They are excluded from the banner because the banner does not merely warn,
-// it blanks: `body > *:not(noscript)` hides the page so that only the notice
-// shows. Everywhere else that is right — the site is an application and a
-// reader without JavaScript cannot work it. Here it is wrong twice over.
-// These documents are served complete in the HTML and need no script to be
-// read, and they are exactly the pages a reviewer visits with JavaScript off
-// — at TikTok, at an app store, at a registrar — where a page that answers
-// "JavaScript requis" and nothing else reads as a broken link. TikTok
-// rejected the privacy policy link on 2026-12-13 for that reason.
+// They carry no fallback at all. They are exactly the pages a reviewer visits
+// with JavaScript off — at TikTok, at an app store, at a registrar — where
+// even a notice strip is noise on a document that needs no script to be read.
+// TikTok rejected the privacy policy link on 2026-12-13 when the fallback
+// still blanked the page.
 export const LEGAL_DOCUMENT_PATHS = [
   '/mentions-legales',
   '/politique-de-confidentialite',
   '/conditions-utilisation',
 ] as const;
 
-const NOSCRIPT_BANNER_HTML = `<noscript>
+// The rules live in a <noscript> in the <head>, where the spec allows <style>
+// and <body> does not: an HTML validator reports `<style> element is not
+// permitted as content under <body>`, and criterion 8.2 counts that against
+// the page. Splitting costs nothing — <noscript> in the head is honoured the
+// same way — and the <div> still cannot go there, which is what the hook
+// comment above is about.
+// The styling lives in a <noscript> in the <head>, where the spec allows
+// <style> and <body> does not.
+//
+// It used to carry `body > *:not(noscript) { display: none }`, which blanked
+// the page so that only the warning showed. That hid content the server had
+// already rendered: the ranked publications, their links, the calendar's day
+// links and every static page are in the HTML whether or not a script runs.
+// Criterion 7.2 asks that the page shown without JavaScript give access to
+// similar content, and a blank page gives access to none — so the rule is
+// gone and the notice sits above the content instead of over it.
+const NOSCRIPT_STYLE_HTML = `<noscript>
   <style>
-    body > *:not(noscript) { display: none !important; }
     .rdp-noscript-banner {
-      position: fixed; inset: 0; z-index: 2147483647;
-      display: flex; align-items: center; justify-content: center;
-      margin: 0; padding: 24px;
+      margin: 0; padding: 12px 24px;
       background: #006663; color: #fff;
       font: 16px/1.5 'Roboto', system-ui, -apple-system, sans-serif;
       text-align: center;
     }
-    .rdp-noscript-banner-inner { max-width: 560px; }
-    .rdp-noscript-banner h1 {
-      margin: 0 0 12px;
-      font: 600 1.5rem/1.3 'Signika', system-ui, sans-serif;
-    }
-    .rdp-noscript-banner p { margin: 0; opacity: 0.92; }
+    .rdp-noscript-banner-inner { max-width: 720px; margin: 0 auto; }
+    .rdp-noscript-banner p { margin: 0; }
+    .rdp-noscript-banner strong { font-weight: 600; }
   </style>
-  <div class="rdp-noscript-banner" role="alert" aria-live="polite">
+</noscript>`;
+
+// role="alert" already implies an assertive live region, so aria-live on top
+// of it is both redundant and contradictory; the role alone is correct.
+//
+// bodyPrepend rather than bodyAppend, so the notice precedes the content it
+// qualifies in both reading order and tab order.
+const NOSCRIPT_BANNER_HTML = `<noscript>
+  <div class="rdp-noscript-banner" role="alert">
     <div class="rdp-noscript-banner-inner">
-      <h1>JavaScript requis</h1>
-      <p>Revue de presse nécessite JavaScript pour son bon fonctionnement.</p>
+      <p>
+        <strong>JavaScript est d\u00e9sactiv\u00e9.</strong>
+        Les br\u00e8ves du jour et les pages de ce site restent lisibles, et le
+        calendrier reste navigable. Le changement de liste et l\u0027inscription
+        \u00e0 la lettre demandent JavaScript.
+      </p>
     </div>
   </div>
 </noscript>`;
 
-// The banner for one request, or the empty string where the page must stay
-// readable without it. Exported on its own so the choice can be tested
-// without standing up a renderer.
-export function noscriptBannerFor(path: string): string {
+// Whether this request gets the fallback at all. Both halves ask the same
+// question: a page that took the blanking rule without the banner would go
+// blank with nothing to explain why.
+function wantsNoscriptFallback(path: string): boolean {
   // Compare the path alone: a query string belongs to the visit, not the
   // document, and a trailing slash names the same page. Matching on the raw
   // value would have let `…/mentions-legales?utm_source=tiktok` — which is
@@ -63,13 +81,18 @@ export function noscriptBannerFor(path: string): string {
   // blanking banner.
   const route = (path.split('?')[0] ?? '').replace(/\/+$/, '') || '/';
 
-  if ((LEGAL_DOCUMENT_PATHS as readonly string[]).includes(route)) {
+  return !(LEGAL_DOCUMENT_PATHS as readonly string[]).includes(route);
+}
 
-    return '';
+// The two halves of the fallback for one request, or the empty string where
+// the page must stay readable without it. Exported on their own so the choice
+// can be tested without standing up a renderer.
+export function noscriptStyleFor(path: string): string {
+  return wantsNoscriptFallback(path) ? NOSCRIPT_STYLE_HTML : '';
+}
 
-  }
-
-  return NOSCRIPT_BANNER_HTML;
+export function noscriptBannerFor(path: string): string {
+  return wantsNoscriptFallback(path) ? NOSCRIPT_BANNER_HTML : '';
 }
 
 export default defineNitroPlugin((nitroApp) => {
@@ -82,6 +105,7 @@ export default defineNitroPlugin((nitroApp) => {
 
     }
 
-    html.bodyAppend.push(banner);
+    html.head.push(noscriptStyleFor(event.path));
+    html.bodyPrepend.push(banner);
   });
 });

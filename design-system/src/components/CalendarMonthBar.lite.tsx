@@ -32,8 +32,8 @@ export default function CalendarMonthBar(props: CalendarMonthBarProps) {
     },
     get titleAriaKey(): string {
       const m: ViewMode = props.viewMode ?? 'day';
-      if (m === 'day') return 'actions.pick-month.aria-label';
-      if (m === 'month') return 'actions.pick-year.aria-label';
+      if (m === 'day') return 'actions.pick-month.aria-label-for';
+      if (m === 'month') return 'actions.pick-year.aria-label-for';
       return 'calendar.year-picker.heading';
     },
     get prevAriaKey(): string {
@@ -51,7 +51,7 @@ export default function CalendarMonthBar(props: CalendarMonthBarProps) {
       <button
         type="button"
         class="rdp-calendar-month-bar__pill"
-        aria-label={t(state.titleAriaKey, undefined, props.locale ?? 'fr-FR')}
+        aria-label={t(state.titleAriaKey, { label: state.title }, props.locale ?? 'fr-FR')}
         onClick={() => props.onTitleClick?.()}
       >
         <Icon name="pick-item" size={16} decorative={true} />
@@ -156,7 +156,8 @@ export default function CalendarMonthBar(props: CalendarMonthBarProps) {
           align-items: center;
           justify-content: center;
         }
-        .rdp-calendar-month-bar__btn:hover { color: var(--color-brand-active); }
+        .rdp-calendar-month-bar__btn:hover { color: var(--link-fg-on-light-hover); }
+        .rdp-calendar-month-bar__btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
         .rdp-calendar-month-bar__btn[aria-disabled=true] {
           color: var(--color-light-grey);
           cursor: not-allowed;

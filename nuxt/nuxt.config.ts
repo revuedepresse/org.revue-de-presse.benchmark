@@ -94,7 +94,12 @@ export default defineNuxtConfig({
         },
       }
     : {
-        host: '127.0.0.1',
+        // Same hostname without TLS, so the dev app answers at
+        // local.revue-de-presse.org either way — /etc/hosts points it at
+        // 127.0.0.1, so this still binds the loopback and localhost keeps
+        // working. Only the scheme differs: NUXT_DEV_TLS=1 serves https
+        // using .certs/, which is not committed.
+        host: 'local.revue-de-presse.org',
         port: 3000,
       },
 

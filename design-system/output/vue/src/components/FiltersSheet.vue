@@ -1,5 +1,10 @@
 <template>
-  <div class="rdp-filters-sheet" role="dialog" aria-modal="true">
+  <div
+    class="rdp-filters-sheet"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="t('filters.dialog.aria-label')"
+  >
     <div
       class="rdp-filters-sheet__scrim"
       aria-hidden="true"
@@ -10,6 +15,7 @@
         <SnapshotsList
           :items="lists"
           :selectedId="selectedListId"
+          :hrefFor="hrefForList"
           :onSelect="(id) => onListSelect?.(id)"
         ></SnapshotsList>
       </template>
@@ -19,6 +25,7 @@
           headingKey="ranking-list.heading"
           :items="rankings"
           :selectedId="selectedRankingId"
+          :hrefFor="hrefForRanking"
           :onSelect="(id) => onRankingSelect?.(id)"
         ></SnapshotsList>
       </template>
@@ -29,12 +36,15 @@
 
 <script setup lang="ts">
 import SnapshotsList from "./SnapshotsList.vue";
+import { t } from "../utils/i18n";
 
 type ListItem = {
   id: string;
   label: string;
 };
 type FiltersSheetProps = {
+  hrefForList?: (id: string) => string;
+  hrefForRanking?: (id: string) => string;
   lists: ListItem[];
   selectedListId?: string;
   rankings: ListItem[];

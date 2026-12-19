@@ -1,5 +1,16 @@
 <template>
-  <table class="rdp-date-grid" role="grid">
+  <table class="rdp-date-grid">
+    <caption class="rdp-date-grid__caption">
+      {{
+        t(
+          "calendar.caption",
+          {
+            month: monthLabel,
+          },
+          locale ?? "fr-FR"
+        )
+      }}
+    </caption>
     <thead>
       <tr>
         <template :key="index" v-for="(w, index) in weekdays">
@@ -16,10 +27,8 @@
         <tr>
           <template :key="index" v-for="(d, index) in row">
             <td
-              role="gridcell"
               data-testid="calendar-date"
-              :aria-selected="isSelected(d) ? 'true' : 'false'"
-              :aria-disabled="isDisabled(d) ? 'true' : undefined"
+              :aria-current="isSelected(d) ? 'date' : undefined"
               :data-other-month="d.getMonth() !== month ? 'true' : undefined"
               :data-future="isDisabled(d) ? 'true' : undefined"
               :data-date="ymd(d)"
@@ -56,6 +65,7 @@
 import { computed, ref } from "vue";
 
 import { t } from "../utils/i18n";
+import { formatDate } from "../utils/intl";
 import type { Locale } from "../utils/i18n";
 const ymd = (d: Date): string => {
   const y = d.getFullYear();
@@ -100,6 +110,13 @@ const weekdays = ref([
   "sunday",
 ]);
 
+const monthLabel = computed(() => {
+  return formatDate(
+    new Date(props.year, props.month, 1),
+    "monthYear",
+    props.locale ?? "fr-FR"
+  );
+});
 const rows = computed(() => {
   const first = new Date(props.year, props.month, 1);
   const offset = (first.getDay() + 6) % 7;

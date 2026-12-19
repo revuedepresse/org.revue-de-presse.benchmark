@@ -1,5 +1,6 @@
 import { useStore } from '@builder.io/mitosis';
 import { displayUrl, isTruncatedUrl } from '../utils/display-url';
+import { refinePostText } from '../utils/post-text';
 import { t } from '../utils/i18n';
 import { formatDate, formatTime } from '../utils/intl';
 import MetricsBar from './MetricsBar.lite';
@@ -16,6 +17,11 @@ export type BlueskyPost = {
   metrics: { replies: number; reposts: number; likes: number };
   hasMedia?: boolean;
   publicationUrl?: string;
+  // The language of the post text, when the source states one, as a BCP 47
+  // tag. Left undefined the body declares nothing and inherits the page's
+  // French: a lang="" is invalid, and defaulting to "fr" would assert a
+  // language the source never claimed.
+  lang?: string;
 };
 
 type BlueskyPostCardProps = {
@@ -25,7 +31,7 @@ type BlueskyPostCardProps = {
   hideMetrics?: boolean;
 };
 
-type Segment = { kind: 'text' | 'mention' | 'url'; value: string; href: string };
+type Segment = { kind: 'text' | 'mention' | 'url' | 'quote' | 'decoration'; value: string; href: string };
 
 
 
@@ -83,7 +89,18 @@ export default function BlueskyPostCard(props: BlueskyPostCardProps) {
       if (last < text.length) {
         out.push({ kind: 'text', value: text.slice(last), href: '' });
       }
-      return out;
+
+      const refined: Segment[] = [];
+      for (const seg of out) {
+        if (seg.kind === 'text') {
+          for (const piece of refinePostText(seg.value)) {
+            refined.push({ kind: piece.kind, value: piece.value, href: '' });
+          }
+        } else {
+          refined.push(seg);
+        }
+      }
+      return refined;
     },
   });
 
@@ -143,11 +160,17 @@ export default function BlueskyPostCard(props: BlueskyPostCardProps) {
             </span>
           </a>
         </header>
-        <p class="rdp-bsky-post__body">
+        <p class="rdp-bsky-post__body" lang={props.post.lang ?? undefined}>
           <For each={state.bodySegments}>
             {(seg) => (
               <>
                 <Show when={seg.kind === 'text'}>{seg.value}</Show>
+                <Show when={seg.kind === 'quote'}>
+                  <q>{seg.value}</q>
+                </Show>
+                <Show when={seg.kind === 'decoration'}>
+                  <span aria-hidden="true">{seg.value}</span>
+                </Show>
                 <Show when={seg.kind === 'mention'}>
                   <a
                     class="rdp-bsky-post__body-link rdp-bsky-post__body-link--mention"
@@ -247,6 +270,15 @@ export default function BlueskyPostCard(props: BlueskyPostCardProps) {
           text-decoration: none;
         }
         .rdp-bsky-post__author:hover strong { text-decoration: underline; }
+        /* The guillemets <q> generates, written out rather than left to the
+           user agent's idea of the document language. The characters are
+           literal — a guillemet and a no-break space — because a CSS escape
+           would have to survive both a template literal and the stylesheet
+           extractor, and it does not. */
+        .rdp-bsky-post__body q {
+          quotes: "« " " »";
+        }
+
         .rdp-bsky-post__handle {
           color: var(--color-light-grey);
           font-size: var(--font-size-publication-date);

@@ -41,10 +41,13 @@ export default function NewsletterPage(props: NewsletterPageProps) {
   }, [props.edition]);
 
   return (
-    <article class="rdp-newsletter-page" data-edition={props.frenchMediaOnly ? 'fr' : state.choice}>
+    <article class="rdp-document rdp-newsletter-page" data-edition={props.frenchMediaOnly ? 'fr' : state.choice}>
       <h1>{t(props.frenchMediaOnly ? 'newsletter.fr-only.heading' : 'newsletter.heading')}</h1>
       <p>{t(props.frenchMediaOnly ? 'newsletter.fr-only.intro' : 'newsletter.intro')}</p>
 
+      {/* A plain form post, with no script between the button and the server:
+          the browser submits it on its own, which is what criterion 7.2 asks
+          of a page shown without JavaScript. Nothing intercepts submit. */}
       <form
         class="rdp-newsletter-page__form"
         method="post"
@@ -92,6 +95,9 @@ export default function NewsletterPage(props: NewsletterPageProps) {
             </For>
           </div>
         </Show>
+        <p class="rdp-newsletter-page__required-note">
+          {t('newsletter.required-note')}
+        </p>
         <label class="rdp-newsletter-page__label" for="newsletter-email">
           {t('newsletter.form.email.label')}
         </label>
@@ -127,33 +133,27 @@ export default function NewsletterPage(props: NewsletterPageProps) {
       </p>
 
       <style>{`
-        .rdp-newsletter-page {
-          background: var(--color-white);
-          border-radius: var(--radius-default);
-          padding: var(--separation-3);
-          font-family: Roboto, sans-serif;
-          color: var(--color-content-text);
-        }
-        .rdp-newsletter-page h1 {
-          font-family: Signika, sans-serif;
-          color: var(--color-brand);
-          margin: 0 0 var(--separation-2);
-        }
+
         .rdp-newsletter-page h2 {
           font-family: Signika, sans-serif;
           color: var(--color-brand);
           font-size: var(--font-size-status-text);
           margin: var(--separation-3) 0 var(--separation-1);
         }
-        .rdp-newsletter-page p { margin: 0 0 var(--separation-1); }
-        .rdp-newsletter-page a { color: var(--color-brand); }
-        .rdp-newsletter-page ul { padding-left: var(--separation-3); margin: var(--separation-1) 0; }
-        .rdp-newsletter-page li { margin: 0 0 var(--separation-1); }
+
         .rdp-newsletter-page__form {
           margin: var(--separation-2) 0 0;
           display: flex;
           flex-direction: column;
           gap: var(--separation-0);
+        }
+        /* The criterion takes a general mention placed before the fields, as
+           long as it is visible and exposed. The required attribute on the
+           input alone is neither: a sighted person never sees it. */
+        .rdp-newsletter-page__required-note {
+          margin: 0 0 var(--separation-1);
+          font-size: var(--font-size-publication-date);
+          color: var(--color-content-text);
         }
         .rdp-newsletter-page__label {
           font-size: var(--font-size-publication-date);
@@ -175,7 +175,7 @@ export default function NewsletterPage(props: NewsletterPageProps) {
           background: var(--color-white);
         }
         .rdp-newsletter-page__input:focus {
-          outline: 2px solid var(--color-brand-active);
+          outline: 2px solid var(--focus-ring);
           outline-offset: 1px;
         }
         .rdp-newsletter-page__submit {

@@ -5,6 +5,7 @@ import MonthPicker from './MonthPicker.lite';
 import YearPicker from './YearPicker.lite';
 import CalendarActionBar from './CalendarActionBar.lite';
 import CalendarMonthBar from './CalendarMonthBar.lite';
+import { t } from '../utils/i18n';
 import type { Locale } from '../utils/i18n';
 
 type CalendarProps = {
@@ -170,6 +171,7 @@ export default function Calendar(props: CalendarProps) {
     <div
       class={`rdp-calendar rdp-calendar--${props.presentation ?? 'inline'}`}
       role="dialog"
+      aria-label={t('calendar.dialog.aria-label', undefined, props.locale ?? 'fr-FR')}
       aria-modal={props.presentation === 'sheet' ? 'true' : 'false'}
       data-testid="calendar"
     >

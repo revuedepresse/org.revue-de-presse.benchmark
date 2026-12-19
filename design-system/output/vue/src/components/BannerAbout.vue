@@ -45,44 +45,63 @@
       <Icon name="introducing" :size="24" :decorative="true"></Icon
       ><span>{{ t("footer.about.heading") }}</span>
     </h2>
-    <p class="rdp-banner-about__paragraph">
-      <a
-        class="rdp-banner-about__outer-link"
-        data-testid="view-button"
-        data-view="legal"
-        :href="legalNoticeHref ?? '/mentions-legales'"
-        @click="async (event) => handleLegalClick(event)"
-        >{{ t("footer.about.privacy-policy") }}</a
-      ><br /><a
-        class="rdp-banner-about__outer-link"
-        data-testid="view-button"
-        data-view="terms"
-        :href="termsOfServiceHref ?? '/conditions-utilisation'"
-        @click="async (event) => handleTermsClick(event)"
-        >{{ t("footer.about.terms-of-service") }}</a
-      ><br /><a
-        class="rdp-banner-about__outer-link"
-        data-testid="view-button"
-        data-view="contact"
-        :href="contactHref ?? '/nous-contacter'"
-        @click="async (event) => handleContactClick(event)"
-        >{{ t("footer.about.contact") }}</a
-      ><br /><a
-        class="rdp-banner-about__outer-link"
-        data-testid="view-button"
-        data-view="support"
-        :href="supportHref ?? '/nous-soutenir'"
-        @click="async (event) => handleSupportClick(event)"
-        >{{ t("footer.about.support") }}</a
-      ><br /><a
-        class="rdp-banner-about__outer-link"
-        data-testid="view-button"
-        data-view="sources"
-        :href="sourcesHref ?? '/sources'"
-        @click="async (event) => handleSourcesClick(event)"
-        >{{ t("footer.about.sources") }}</a
-      ><br />
-    </p>
+    <nav
+      class="rdp-banner-about__nav"
+      :aria-label="t('footer.about.nav-label')"
+    >
+      <p class="rdp-banner-about__paragraph">
+        <a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="legal"
+          :href="legalNoticeHref ?? '/mentions-legales'"
+          @click="async (event) => handleLegalClick(event)"
+          >{{ t("footer.about.privacy-policy") }}</a
+        ><br /><a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="terms"
+          :href="termsOfServiceHref ?? '/conditions-utilisation'"
+          @click="async (event) => handleTermsClick(event)"
+          >{{ t("footer.about.terms-of-service") }}</a
+        ><br /><a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="contact"
+          :href="contactHref ?? '/nous-contacter'"
+          @click="async (event) => handleContactClick(event)"
+          >{{ t("footer.about.contact") }}</a
+        ><br /><a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="support"
+          :href="supportHref ?? '/nous-soutenir'"
+          @click="async (event) => handleSupportClick(event)"
+          >{{ t("footer.about.support") }}</a
+        ><br /><a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="sources"
+          :href="sourcesHref ?? '/sources'"
+          @click="async (event) => handleSourcesClick(event)"
+          >{{ t("footer.about.sources") }}</a
+        ><br /><a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="accessibility"
+          :href="accessibilityHref ?? '/accessibilite'"
+          @click="async (event) => handleAccessibilityClick(event)"
+          >{{ t("footer.about.accessibility") }}</a
+        ><br /><a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="sitemap"
+          :href="sitemapHref ?? '/plan-du-site'"
+          @click="async (event) => handleSitemapClick(event)"
+          >{{ t("footer.about.sitemap") }}</a
+        ><br />
+      </p>
+    </nav>
     <h2 class="rdp-banner-about__title rdp-banner-about__title--funding">
       <Icon name="funding" :size="24" :decorative="true"></Icon
       ><span>{{ t("footer.pro-bono.heading") }}</span>
@@ -158,6 +177,8 @@ type BannerAboutProps = {
   contactHref?: string;
   supportHref?: string;
   sourcesHref?: string;
+  accessibilityHref?: string;
+  sitemapHref?: string;
   subscribeHref?: string;
   newsletterHref?: string;
   /** The invitation to the newsletter under the Google Play badge, only shown when true (until its release). */
@@ -167,6 +188,8 @@ type BannerAboutProps = {
   onContactClick?: (event?: Event) => void;
   onSupportClick?: (event?: Event) => void;
   onSourcesClick?: (event?: Event) => void;
+  onAccessibilityClick?: (event?: Event) => void;
+  onSitemapClick?: (event?: Event) => void;
   onNewsletterClick?: (event?: Event) => void;
 };
 
@@ -204,6 +227,18 @@ function handleSourcesClick(event: any) {
   if (props.onSourcesClick) {
     event.preventDefault();
     props.onSourcesClick();
+  }
+}
+function handleAccessibilityClick(event: any) {
+  if (props.onAccessibilityClick) {
+    event.preventDefault();
+    props.onAccessibilityClick();
+  }
+}
+function handleSitemapClick(event: any) {
+  if (props.onSitemapClick) {
+    event.preventDefault();
+    props.onSitemapClick();
   }
 }
 function handleNewsletterClick(event: any) {

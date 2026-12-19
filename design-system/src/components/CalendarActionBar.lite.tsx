@@ -25,7 +25,11 @@ export default function CalendarActionBar(props: CalendarActionBarProps) {
       <button
         type="button"
         class="rdp-calendar-action-bar__pill"
-        aria-label={t('actions.pick-month.aria-label', undefined, props.locale ?? 'fr-FR')}
+        aria-label={t(
+          'actions.pick-day.aria-label-for',
+          { label: formatLegacyShortDay(props.date, props.locale ?? 'fr-FR') },
+          props.locale ?? 'fr-FR',
+        )}
         onClick={() => props.onPillClick?.()}
       >
         <Icon name="pick-day" size={16} decorative={true} />

@@ -1,6 +1,6 @@
 <template>
   <article
-    class="rdp-newsletter-page"
+    class="rdp-document rdp-newsletter-page"
     :data-edition="frenchMediaOnly ? 'fr' : choice"
   >
     <h1>
@@ -58,6 +58,9 @@
         </div>
       </template>
 
+      <p class="rdp-newsletter-page__required-note">
+        {{ t("newsletter.required-note") }}
+      </p>
       <label class="rdp-newsletter-page__label" for="newsletter-email">{{
         t("newsletter.form.email.label")
       }}</label>

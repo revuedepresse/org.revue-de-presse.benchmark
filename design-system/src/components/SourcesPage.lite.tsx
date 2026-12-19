@@ -19,7 +19,7 @@ export default function SourcesPage(props: SourcesPageProps) {
   });
 
   return (
-    <article class="rdp-sources-page">
+    <article class="rdp-document rdp-sources-page">
       <h1>Sources des brèves</h1>
       <p>
         {/* The comma right after the link, with no line break in between: the
@@ -41,7 +41,7 @@ export default function SourcesPage(props: SourcesPageProps) {
         </Show>
       </p>
 
-      <ul class="rdp-sources-page__list" role="list">
+      <ul class="rdp-sources-page__list">
         <For each={state.sortedRoster}>
           {(row: SourceRow) => (
             <li class="rdp-sources-page__item">
@@ -73,19 +73,7 @@ export default function SourcesPage(props: SourcesPageProps) {
         La popularité est déduite des partages des publications sur Bluesky : « Fin de journée » compte ceux de toute la journée de publication, « Première mesure » ceux relevés à la première collecte de chaque publication.
       </p>
       <style>{`
-        .rdp-sources-page {
-          background: var(--color-white);
-          border-radius: var(--radius-default);
-          padding: var(--separation-3);
-          font-family: Roboto, sans-serif;
-          color: var(--color-content-text);
-        }
-        .rdp-sources-page h1 {
-          font-family: Signika, sans-serif;
-          color: var(--color-brand);
-          margin: 0 0 var(--separation-2);
-        }
-        .rdp-sources-page p { margin: 0 0 var(--separation-1); }
+
         .rdp-sources-page__internal-link,
         .rdp-sources-page__external-link { color: var(--color-brand); }
 

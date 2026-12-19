@@ -1,6 +1,7 @@
 import Calendar from './Calendar.lite';
 import BannerAbout from './BannerAbout.lite';
 import SnapshotsList from './SnapshotsList.lite';
+import { t } from '../utils/i18n';
 import type { Locale } from '../utils/i18n';
 
 type ListItem = { id: string; label: string };
@@ -14,6 +15,8 @@ type SidebarProps = {
   yearRange: { min: number; max: number };
   minDate?: Date;
   locale?: Locale;
+  hrefForList?: (id: string) => string;
+  hrefForRanking?: (id: string) => string;
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;
   onDateSelect?: (date: Date) => void;
@@ -22,6 +25,8 @@ type SidebarProps = {
   onContactClick?: (event?: Event) => void;
   onSupportClick?: (event?: Event) => void;
   onSourcesClick?: (event?: Event) => void;
+  onAccessibilityClick?: (event?: Event) => void;
+  onSitemapClick?: (event?: Event) => void;
   onNewsletterClick?: (event?: Event) => void;
   showNewsletter?: boolean;
   // The day the site considers current. The calendar gates which days can be
@@ -38,7 +43,7 @@ type SidebarProps = {
 
 export default function Sidebar(props: SidebarProps) {
   return (
-    <aside class="rdp-sidebar">
+    <aside class="rdp-sidebar" aria-label={t('sidebar.aria-label')}>
       <Calendar
         selectedDate={props.selectedDate}
         locale={props.locale}
@@ -52,6 +57,7 @@ export default function Sidebar(props: SidebarProps) {
         <SnapshotsList
           items={props.lists ?? []}
           selectedId={props.selectedListId}
+          hrefFor={props.hrefForList}
           onSelect={(id: string) => props.onListSelect?.(id)}
         />
       </Show>
@@ -60,6 +66,7 @@ export default function Sidebar(props: SidebarProps) {
           items={props.rankings ?? []}
           selectedId={props.selectedRankingId}
           headingKey="ranking-list.heading"
+          hrefFor={props.hrefForRanking}
           onSelect={(id: string) => props.onRankingSelect?.(id)}
         />
       </Show>
@@ -69,6 +76,8 @@ export default function Sidebar(props: SidebarProps) {
         onContactClick={() => props.onContactClick?.()}
         onSupportClick={() => props.onSupportClick?.()}
         onSourcesClick={() => props.onSourcesClick?.()}
+        onAccessibilityClick={() => props.onAccessibilityClick?.()}
+        onSitemapClick={() => props.onSitemapClick?.()}
         onNewsletterClick={() => props.onNewsletterClick?.()}
         showNewsletter={props.showNewsletter}
       />

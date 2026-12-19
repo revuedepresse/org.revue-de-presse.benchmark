@@ -1,5 +1,5 @@
 <template>
-  <aside class="rdp-sidebar">
+  <aside class="rdp-sidebar" :aria-label="t('sidebar.aria-label')">
     <Calendar
       :selectedDate="selectedDate"
       :locale="locale"
@@ -13,6 +13,7 @@
       <SnapshotsList
         :items="lists ?? []"
         :selectedId="selectedListId"
+        :hrefFor="hrefForList"
         :onSelect="(id) => onListSelect?.(id)"
       ></SnapshotsList>
     </template>
@@ -22,6 +23,7 @@
         headingKey="ranking-list.heading"
         :items="rankings ?? []"
         :selectedId="selectedRankingId"
+        :hrefFor="hrefForRanking"
         :onSelect="(id) => onRankingSelect?.(id)"
       ></SnapshotsList>
     </template>
@@ -32,6 +34,8 @@
       :onContactClick="(event) => onContactClick?.()"
       :onSupportClick="(event) => onSupportClick?.()"
       :onSourcesClick="(event) => onSourcesClick?.()"
+      :onAccessibilityClick="(event) => onAccessibilityClick?.()"
+      :onSitemapClick="(event) => onSitemapClick?.()"
       :onNewsletterClick="(event) => onNewsletterClick?.()"
       :showNewsletter="showNewsletter"
     ></BannerAbout
@@ -43,6 +47,7 @@
 import Calendar from "./Calendar.vue";
 import BannerAbout from "./BannerAbout.vue";
 import SnapshotsList from "./SnapshotsList.vue";
+import { t } from "../utils/i18n";
 import type { Locale } from "../utils/i18n";
 
 type ListItem = {
@@ -61,6 +66,8 @@ type SidebarProps = {
   };
   minDate?: Date;
   locale?: Locale;
+  hrefForList?: (id: string) => string;
+  hrefForRanking?: (id: string) => string;
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;
   onDateSelect?: (date: Date) => void;
@@ -69,6 +76,8 @@ type SidebarProps = {
   onContactClick?: (event?: Event) => void;
   onSupportClick?: (event?: Event) => void;
   onSourcesClick?: (event?: Event) => void;
+  onAccessibilityClick?: (event?: Event) => void;
+  onSitemapClick?: (event?: Event) => void;
   onNewsletterClick?: (event?: Event) => void;
   showNewsletter?: boolean;
   // The day the site considers current. The calendar gates which days can be

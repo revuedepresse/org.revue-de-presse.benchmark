@@ -3,6 +3,9 @@
     data-testid="app-shell"
     :class="`rdp-app rdp-app--${layout ?? 'desktop'}`"
   >
+    <a class="rdp-app__skip-link" href="#contenu-principal">{{
+      t("app.skip-to-content")
+    }}</a>
     <div class="rdp-app__header-ribbon">
       <div class="rdp-app__header-inner">
         <AppHeader
@@ -18,7 +21,7 @@
 
     <template v-if="(layout ?? 'desktop') === 'desktop'">
       <div class="rdp-app__content">
-        <aside class="rdp-app__column">
+        <div class="rdp-app__column">
           <Sidebar
             :lists="lists"
             :selectedListId="selectedListId"
@@ -27,6 +30,8 @@
             :minDate="minDate"
             :today="today"
             :hrefFor="hrefFor"
+            :hrefForList="hrefForList"
+            :hrefForRanking="hrefForRanking"
             :locale="locale"
             :onListSelect="(id) => selectList(id)"
             :rankings="rankings"
@@ -38,11 +43,18 @@
             :onContactClick="(event) => goTo('contact')"
             :onSupportClick="(event) => goTo('support')"
             :onSourcesClick="(event) => goTo('sources')"
+            :onAccessibilityClick="(event) => goTo('accessibility')"
+            :onSitemapClick="(event) => goTo('sitemap')"
             :onNewsletterClick="(event) => goTo('newsletter')"
             :showNewsletter="showNewsletter"
           ></Sidebar>
-        </aside>
-        <main class="rdp-app__main" :aria-busy="loading ? 'true' : undefined">
+        </div>
+        <main
+          id="contenu-principal"
+          tabindex="-1"
+          class="rdp-app__main"
+          :aria-busy="loading ? 'true' : undefined"
+        >
           <template v-if="currentView !== 'main'">
             <button
               type="button"
@@ -129,6 +141,17 @@
             <SourcesPage :listId="selectedListId"></SourcesPage>
           </template>
 
+          <template v-if="currentView === 'accessibility'">
+            <AccessibilityPage></AccessibilityPage>
+          </template>
+
+          <template v-if="currentView === 'sitemap'">
+            <SitemapPage
+              :recentDays="recentDays"
+              :lists="sitemapLists"
+            ></SitemapPage>
+          </template>
+
           <template v-if="currentView === 'newsletter'">
             <NewsletterPage
               edition="both"
@@ -149,6 +172,8 @@
 
     <template v-if="(layout ?? 'desktop') === 'mobile'">
       <main
+        id="contenu-principal"
+        tabindex="-1"
         class="rdp-app__mobile-main"
         :aria-busy="loading ? 'true' : undefined"
       >
@@ -236,6 +261,17 @@
           <SourcesPage :listId="selectedListId"></SourcesPage>
         </template>
 
+        <template v-if="currentView === 'accessibility'">
+          <AccessibilityPage></AccessibilityPage>
+        </template>
+
+        <template v-if="currentView === 'sitemap'">
+          <SitemapPage
+            :recentDays="recentDays"
+            :lists="sitemapLists"
+          ></SitemapPage>
+        </template>
+
         <template v-if="currentView === 'newsletter'">
           <NewsletterPage
             edition="both"
@@ -257,6 +293,8 @@
           :onContactClick="(event) => goTo('contact')"
           :onSupportClick="(event) => goTo('support')"
           :onSourcesClick="(event) => goTo('sources')"
+          :onAccessibilityClick="(event) => goTo('accessibility')"
+          :onSitemapClick="(event) => goTo('sitemap')"
           :onNewsletterClick="(event) => goTo('newsletter')"
           :showNewsletter="showNewsletter"
         ></BannerAbout>
@@ -268,6 +306,8 @@
           :selectedListId="selectedListId"
           :rankings="rankings ?? []"
           :selectedRankingId="selectedRankingId"
+          :hrefForList="hrefForList"
+          :hrefForRanking="hrefForRanking"
           :onListSelect="
             (id) => {
               closeFilters();
@@ -335,6 +375,9 @@ import TermsOfServicePage from "./TermsOfServicePage.vue";
 import ContactPage from "./ContactPage.vue";
 import SupportPage from "./SupportPage.vue";
 import SourcesPage from "./SourcesPage.vue";
+import AccessibilityPage from "./AccessibilityPage.vue";
+import SitemapPage from "./SitemapPage.vue";
+import type { SitemapDay, SitemapList } from "./SitemapPage.vue";
 import FiltersSheet from "./FiltersSheet.vue";
 import NewsletterPage from "./NewsletterPage.vue";
 import IntroCard from "./IntroCard.vue";
@@ -353,9 +396,15 @@ type ViewKey =
   | "contact"
   | "support"
   | "sources"
+  | "accessibility"
+  | "sitemap"
   | "newsletter"
   | "newsletter-coop-medias";
 type AppProps = {
+  // Passed through to the site map, which lists them as plain links: the
+  // calendar it used to point at needs a script on the mobile layout.
+  recentDays?: SitemapDay[];
+  sitemapLists?: SitemapList[];
   layout?: "mobile" | "desktop";
   posts: BlueskyPost[];
   pickedDate: Date;
@@ -379,6 +428,8 @@ type AppProps = {
   newsletterSubscribeUrl?: string;
   /** The invitation to the newsletter in the footer, only shown when true (until its release). */
   showNewsletter?: boolean;
+  hrefForList?: (id: string) => string;
+  hrefForRanking?: (id: string) => string;
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;
   onDateSelect?: (date: Date) => void;

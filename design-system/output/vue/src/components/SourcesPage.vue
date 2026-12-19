@@ -1,5 +1,5 @@
 <template>
-  <article class="rdp-sources-page">
+  <article class="rdp-document rdp-sources-page">
     <h1>Sources des brèves</h1>
     <p>
       Les brèves de publications sont&nbsp;
@@ -23,7 +23,7 @@
         <span>.</span>
       </template>
     </p>
-    <ul class="rdp-sources-page__list" role="list">
+    <ul class="rdp-sources-page__list">
       <template :key="index" v-for="(row, index) in sortedRoster">
         <li class="rdp-sources-page__item">
           <a

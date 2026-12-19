@@ -8,6 +8,8 @@ type BannerAboutProps = {
   contactHref?: string;
   supportHref?: string;
   sourcesHref?: string;
+  accessibilityHref?: string;
+  sitemapHref?: string;
   subscribeHref?: string;
   newsletterHref?: string;
   /** The invitation to the newsletter under the Google Play badge, only shown when true (until its release). */
@@ -17,6 +19,8 @@ type BannerAboutProps = {
   onContactClick?: (event?: Event) => void;
   onSupportClick?: (event?: Event) => void;
   onSourcesClick?: (event?: Event) => void;
+  onAccessibilityClick?: (event?: Event) => void;
+  onSitemapClick?: (event?: Event) => void;
   onNewsletterClick?: (event?: Event) => void;
 };
 
@@ -53,6 +57,18 @@ export default function BannerAbout(props: BannerAboutProps) {
       if (props.onSourcesClick) {
         event.preventDefault();
         props.onSourcesClick();
+      }
+    },
+    handleAccessibilityClick(event: any) {
+      if (props.onAccessibilityClick) {
+        event.preventDefault();
+        props.onAccessibilityClick();
+      }
+    },
+    handleSitemapClick(event: any) {
+      if (props.onSitemapClick) {
+        event.preventDefault();
+        props.onSitemapClick();
       }
     },
     handleNewsletterClick(event: any) {
@@ -115,6 +131,7 @@ export default function BannerAbout(props: BannerAboutProps) {
         <Icon name="introducing" size={24} decorative={true} />
         <span>{t('footer.about.heading')}</span>
       </h2>
+      <nav class="rdp-banner-about__nav" aria-label={t('footer.about.nav-label')}>
       <p class="rdp-banner-about__paragraph">
         <a
           class="rdp-banner-about__outer-link"
@@ -166,7 +183,28 @@ export default function BannerAbout(props: BannerAboutProps) {
           {t('footer.about.sources')}
         </a>
         <br />
+        <a
+          class="rdp-banner-about__outer-link"
+          href={props.accessibilityHref ?? '/accessibilite'}
+          onClick={(event: any) => state.handleAccessibilityClick(event)}
+          data-testid="view-button"
+          data-view="accessibility"
+        >
+          {t('footer.about.accessibility')}
+        </a>
+        <br />
+        <a
+          class="rdp-banner-about__outer-link"
+          href={props.sitemapHref ?? '/plan-du-site'}
+          onClick={(event: any) => state.handleSitemapClick(event)}
+          data-testid="view-button"
+          data-view="sitemap"
+        >
+          {t('footer.about.sitemap')}
+        </a>
+        <br />
       </p>
+      </nav>
 
       <h2 class="rdp-banner-about__title rdp-banner-about__title--funding">
         <Icon name="funding" size={24} decorative={true} />
@@ -335,6 +373,17 @@ export default function BannerAbout(props: BannerAboutProps) {
         .rdp-banner-about__copyright {
           margin: auto;
           margin-bottom: var(--separation-2);
+        }
+        /* Criterion 10.13 (new in RGAA 5): an interactive target is at
+           least 24x24px. These five are a list of destinations rather than
+           links inside a sentence, so the inline exception does not cover
+           them — at 14px on a 1.4 line they measured about 20px tall. The
+           links in the prose above keep the exception and are left alone. */
+        .rdp-banner-about__nav .rdp-banner-about__outer-link {
+          display: inline-flex;
+          align-items: center;
+          min-height: 24px;
+          padding: 2px 0;
         }
         .rdp-banner-about__copyright .rdp-banner-about__outer-link,
         .rdp-banner-about__copyright-footer .rdp-banner-about__outer-link {

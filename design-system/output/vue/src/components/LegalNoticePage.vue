@@ -1,5 +1,5 @@
 <template>
-  <article class="rdp-legal-notice">
+  <article class="rdp-document rdp-document--prose rdp-legal-notice">
     <h1>Politique de confidentialité</h1>
     <p>En vigueur au {{ effectiveAt ?? "27/05/26" }}</p>
     <p>

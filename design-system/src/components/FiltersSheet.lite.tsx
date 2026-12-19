@@ -1,8 +1,11 @@
 import SnapshotsList from './SnapshotsList.lite';
+import { t } from '../utils/i18n';
 
 type ListItem = { id: string; label: string };
 
 type FiltersSheetProps = {
+  hrefForList?: (id: string) => string;
+  hrefForRanking?: (id: string) => string;
   lists: ListItem[];
   selectedListId?: string;
   rankings: ListItem[];
@@ -16,7 +19,12 @@ type FiltersSheetProps = {
 // bottom dock like the calendar.
 export default function FiltersSheet(props: FiltersSheetProps) {
   return (
-    <div class="rdp-filters-sheet" role="dialog" aria-modal="true">
+    <div
+      class="rdp-filters-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('filters.dialog.aria-label')}
+    >
       <div
         class="rdp-filters-sheet__scrim"
         onClick={() => props.onDismiss?.()}
@@ -27,6 +35,7 @@ export default function FiltersSheet(props: FiltersSheetProps) {
           <SnapshotsList
             items={props.lists}
             selectedId={props.selectedListId}
+            hrefFor={props.hrefForList}
             onSelect={(id: string) => props.onListSelect?.(id)}
           />
         </Show>
@@ -35,6 +44,7 @@ export default function FiltersSheet(props: FiltersSheetProps) {
             items={props.rankings}
             selectedId={props.selectedRankingId}
             headingKey="ranking-list.heading"
+            hrefFor={props.hrefForRanking}
             onSelect={(id: string) => props.onRankingSelect?.(id)}
           />
         </Show>

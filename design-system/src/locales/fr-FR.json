@@ -188,5 +188,18 @@
   "pages.sources.title": "Sources des brèves",
   "pages.sources.intro": "Les brèves de publications sont triées par popularité, au choix en fin de journée ou à leur première mesure. Elles proviennent des comptes Bluesky de médias français.",
   "pages.sources.footnote": "La popularité est déduite des partages des publications sur Bluesky : « Fin de journée » compte ceux de toute la journée de publication, « Première mesure » ceux relevés à la première collecte de chaque publication.",
-  "header.wordmark": "Revue de presse"
+  "header.wordmark": "Revue de presse",
+  "app.skip-to-content": "Aller au contenu principal",
+  "footer.about.nav-label": "À propos du site",
+  "calendar.caption": "Publications de {month}",
+  "actions.pick-day.aria-label-for": "{label}, sélectionner un autre jour",
+  "actions.pick-month.aria-label-for": "{label}, sélectionner un autre mois",
+  "actions.pick-year.aria-label-for": "{label}, sélectionner une autre année",
+  "sidebar.aria-label": "Choisir un jour, une liste et un classement",
+  "calendar.dialog.aria-label": "Choisir un jour",
+  "filters.dialog.aria-label": "Filtrer les publications",
+  "snapshots-list.dialog.aria-label": "Choisir une liste",
+  "footer.about.accessibility": "Accessibilité",
+  "newsletter.required-note": "Tous les champs sont obligatoires.",
+  "footer.about.sitemap": "Plan du site"
 }

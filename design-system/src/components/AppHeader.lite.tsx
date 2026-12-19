@@ -71,7 +71,7 @@ export default function AppHeader(props: AppHeaderProps) {
         }
         .rdp-app-header__myspace {
           margin-left: auto;
-          color: var(--color-brand-active);
+          color: var(--link-fg-on-light);
           text-decoration: none;
           font-family: Roboto, sans-serif;
           font-size: var(--font-size-content);

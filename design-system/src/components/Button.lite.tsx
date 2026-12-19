@@ -56,10 +56,11 @@ export default function Button(props: ButtonProps) {
           transition: background 120ms;
         }
         .rdp-button:hover { background: var(--button-bg-primary-hover); }
+        .rdp-button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
         .rdp-button:disabled { background: var(--button-bg-disabled); cursor: not-allowed; }
         .rdp-button--secondary {
           background: var(--button-bg-secondary);
-          color: var(--color-brand-active);
+          color: var(--button-fg-secondary);
           border: 1px solid var(--button-border-secondary);
         }
         .rdp-button--scrollTop, .rdp-button--avatar {
