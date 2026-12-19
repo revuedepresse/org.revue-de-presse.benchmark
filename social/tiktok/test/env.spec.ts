@@ -170,3 +170,22 @@ describe('ITEMS_PER_VIDEO', () => {
     expect(() => loadEnv()).toThrow(/ITEMS_PER_VIDEO/);
   });
 });
+
+describe('VIDEO_FPS', () => {
+  it('renders at 60 frames a second unless told otherwise', () => {
+    stubAll({ DRY_RUN: 'true', ITEMS_PER_VIDEO: '10' });
+    expect(loadEnv().VIDEO_FPS).toBe(60);
+  });
+
+  it('takes a rate within what a player will accept', () => {
+    stubAll({ DRY_RUN: 'true', ITEMS_PER_VIDEO: '10', VIDEO_FPS: '30' });
+    expect(loadEnv().VIDEO_FPS).toBe(30);
+  });
+
+  it('refuses a rate no player would show, or a fractional one', () => {
+    for (const VIDEO_FPS of ['120', '12', '59.94']) {
+      stubAll({ DRY_RUN: 'true', ITEMS_PER_VIDEO: '10', VIDEO_FPS });
+      expect(() => loadEnv()).toThrow(/VIDEO_FPS/);
+    }
+  });
+});

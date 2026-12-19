@@ -88,8 +88,8 @@ export function createRevueDePresseClient(opts: {
     });
   }
 
-  function adapt(body: HydraCollection): Highlight[] {
-    const members = body['hydra:member'] ?? body.member ?? [];
+  function adapt(body: HydraCollection, limit: number): Highlight[] {
+    const members = (body['hydra:member'] ?? body.member ?? []).slice(0, limit);
     return members.map((h) => ({
       screenName: h.screenName,
       publicationId: h.publicationId,
@@ -108,7 +108,7 @@ export function createRevueDePresseClient(opts: {
       if (!res.ok) {
         throw new UpstreamError(res.status, `Highlights fetch failed: ${res.status}`);
       }
-      return adapt((await res.json()) as HydraCollection);
+      return adapt((await res.json()) as HydraCollection, query.limit ?? DEFAULT_LIMIT);
     },
   };
 }
