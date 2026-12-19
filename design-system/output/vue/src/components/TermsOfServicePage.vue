@@ -37,7 +37,8 @@
     </p>
     <ul>
       <li>
-        Bluesky&nbsp;:<a
+        Bluesky&nbsp;:
+        <a
           href="https://bsky.app/profile/revue-de-presse.org"
           rel="noreferrer nofollow noopener"
           target="_blank"
@@ -87,9 +88,8 @@
       de procéder à des fouilles de textes et de données sur cette base de
       données à des fins commerciales, y compris pour l'entraînement de systèmes
       d'intelligence artificielle. Cette réservation est exprimée sous forme
-      lisible par machine à l'adresse<a href="/.well-known/tdmrep.json"
-        >/.well-known/tdmrep.json</a
-      >.
+      lisible par machine à l'adresse
+      <a href="/.well-known/tdmrep.json">/.well-known/tdmrep.json</a>.
     </p>
     <p>
       La consultation individuelle, la citation et les usages non commerciaux —
@@ -109,9 +109,8 @@
     <h2>ARTICLE 6 – DONNÉES PERSONNELLES</h2>
     <p>
       Les modalités détaillées de collecte et de traitement des données
-      personnelles sont décrites dans la<a
-        href="/mentions-legales#confidentialite"
-      >
+      personnelles sont décrites dans la
+      <a href="/mentions-legales#confidentialite">
         politique de confidentialité
       </a>
       du Site.

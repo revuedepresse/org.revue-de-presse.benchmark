@@ -26,9 +26,8 @@
     <h2>Soyez partie prenante du projet</h2>
     <p>
       <strong>
-        Contribuez directement au<a href="https://revue-de-presse.org"
-          >projet</a
-        ></strong
+        Contribuez directement au
+        <a href="https://revue-de-presse.org">projet</a></strong
       >
       en nous offrant de la visibilité autour de vous lorsque vous&nbsp;:
     </p>
