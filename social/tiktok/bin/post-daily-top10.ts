@@ -1,18 +1,19 @@
 #!/usr/bin/env tsx
 import { config as dotenvConfig } from 'dotenv';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pino from 'pino';
 
 import { loadEnv } from '../src/env.ts';
 import {
-  recordScroll,
   RenderInvariantError,
   RenderNavigationError,
   RenderArtifactError,
 } from '../src/render/recordScroll.ts';
-import { transcode } from '../src/render/transcode.ts';
+import { captureColumn } from '../src/render/captureColumn.ts';
+import { planPan } from '../src/render/panPlan.ts';
+import { renderPan, RenderPanError } from '../src/render/renderPan.ts';
 import { createRevueDePresseClient } from '../src/revueDePresseClient.ts';
 import { buildCaption } from '../src/caption.ts';
 import { writeCaptionFile } from '../src/captionFile.ts';
@@ -66,38 +67,54 @@ async function main(): Promise<number> {
 
   await mkdir(OUT_DIR, { recursive: true });
 
-  let webmPath: string;
-  let leadingMs: number;
   const fileBase = env.OUT_VARIANT
     ? `${date}-${env.OUT_VARIANT}`
     : list === 'fr'
       ? date
       : `${date}-${list}`;
+  const mp4Path = resolve(OUT_DIR, `${fileBase}.mp4`);
+
   try {
-    ({ webmPath, leadingMs } = await recordScroll({
+    const column = await captureColumn({
       baseUrl: env.NUXT_CAPTURE_URL,
       date,
       list,
       itemLimit: env.ITEMS_PER_VIDEO,
       outDir: OUT_DIR,
       fileBase,
-    }));
-    logger.info({ webmPath, leadingMs }, 'recordScroll done');
+    });
+    const plan = planPan({
+      distancePx: column.distancePx,
+      targetPanMs: column.targetPanMs,
+      holdTopMs: column.holdTopMs,
+      holdEndMs: column.holdEndMs,
+      fps: env.VIDEO_FPS,
+    });
+    logger.info(
+      {
+        columnPath: column.columnPath,
+        distancePx: column.distancePx,
+        stepPx: plan.stepPx,
+        totalFrames: plan.totalFrames,
+        durationMs: Math.round(plan.durationMs),
+      },
+      'column captured',
+    );
+
+    await renderPan(column, plan, mp4Path, env.VIDEO_FPS);
+    logger.info({ mp4Path }, 'pan rendered');
+
+    // Kept until the render has succeeded, so a failure leaves the frames it
+    // failed on to look at.
+    await rm(column.columnPath, { force: true });
+    if (column.dockPath !== undefined) await rm(column.dockPath, { force: true });
   } catch (e) {
     if (e instanceof RenderInvariantError) { logger.error({ err: e.message }, 'invariant'); return 10; }
     if (e instanceof RenderNavigationError) { logger.error({ err: e.message }, 'nav'); return 11; }
     if (e instanceof RenderArtifactError) { logger.error({ err: e.message }, 'artifact'); return 12; }
+    if (e instanceof RenderPanError) { logger.error({ err: e.message }, 'pan'); return 15; }
     logger.error({ err: (e as Error).message }, 'render');
     return 1;
-  }
-
-  const mp4Path = webmPath.replace(/\.webm$/, '.mp4');
-  try {
-    await transcode(webmPath, mp4Path, { trimStartSec: leadingMs / 1000 });
-    logger.info({ mp4Path }, 'transcode done');
-  } catch (e) {
-    logger.error({ err: (e as Error).message }, 'ffmpeg');
-    return 13;
   }
 
   const client = createRevueDePresseClient({

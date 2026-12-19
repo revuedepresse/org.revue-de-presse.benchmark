@@ -61,6 +61,12 @@ const EnvSchema = z.object({
     .min(1, 'ITEMS_PER_VIDEO must rank at least one post')
     .max(20, 'ITEMS_PER_VIDEO must not exceed 20')
     .default(3),
+  VIDEO_FPS:                  z.coerce
+    .number()
+    .int('VIDEO_FPS must be a whole number')
+    .min(24, 'VIDEO_FPS must be at least 24')
+    .max(60, 'VIDEO_FPS must not exceed 60')
+    .default(60),
   LOG_LEVEL:                  z.string().default('info'),
   TZ:                          z.string().default('Europe/Paris'),
   OUT_VARIANT:                z
