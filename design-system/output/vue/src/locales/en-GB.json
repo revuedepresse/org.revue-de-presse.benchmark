@@ -199,5 +199,7 @@
   "calendar.dialog.aria-label": "Choose a day",
   "filters.dialog.aria-label": "Filter the posts",
   "snapshots-list.dialog.aria-label": "Choose a list",
-  "footer.about.accessibility": "Accessibility"
+  "footer.about.accessibility": "Accessibility",
+  "newsletter.required-note": "All fields are required.",
+  "footer.about.sitemap": "Site map"
 }

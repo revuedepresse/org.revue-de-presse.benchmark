@@ -9,6 +9,7 @@ type BannerAboutProps = {
   supportHref?: string;
   sourcesHref?: string;
   accessibilityHref?: string;
+  sitemapHref?: string;
   subscribeHref?: string;
   newsletterHref?: string;
   /** The invitation to the newsletter under the Google Play badge, only shown when true (until its release). */
@@ -19,6 +20,7 @@ type BannerAboutProps = {
   onSupportClick?: (event?: Event) => void;
   onSourcesClick?: (event?: Event) => void;
   onAccessibilityClick?: (event?: Event) => void;
+  onSitemapClick?: (event?: Event) => void;
   onNewsletterClick?: (event?: Event) => void;
 };
 
@@ -61,6 +63,12 @@ export default function BannerAbout(props: BannerAboutProps) {
       if (props.onAccessibilityClick) {
         event.preventDefault();
         props.onAccessibilityClick();
+      }
+    },
+    handleSitemapClick(event: any) {
+      if (props.onSitemapClick) {
+        event.preventDefault();
+        props.onSitemapClick();
       }
     },
     handleNewsletterClick(event: any) {
@@ -183,6 +191,16 @@ export default function BannerAbout(props: BannerAboutProps) {
           data-view="accessibility"
         >
           {t('footer.about.accessibility')}
+        </a>
+        <br />
+        <a
+          class="rdp-banner-about__outer-link"
+          href={props.sitemapHref ?? '/plan-du-site'}
+          onClick={(event: any) => state.handleSitemapClick(event)}
+          data-testid="view-button"
+          data-view="sitemap"
+        >
+          {t('footer.about.sitemap')}
         </a>
         <br />
       </p>

@@ -38,17 +38,17 @@ once in `design-system/src/components/*.lite.tsx` and propagates.
   (#007976) works on light ground, reached through `--link-fg-on-light`,
   `--focus-ring`, `--checkbox-accent`, `--button-fg-secondary`.
   `--color-light-grey` #657786 → #596977.
-- **Focus (10.7).** The field components swapped `outline: none` for a
+- **Focus (10.5).** The field components swapped `outline: none` for a
   border-colour change that never reached 3:1; the calendar's day links had
   no focus style at all.
-- **Skip link (12.7)**, off-screen until focused.
+- **Skip link (12.5)**, off-screen until focused.
 - **Named regions (9.2, 12.6).** The footer's site links sit in a `<nav>`.
-- **Errors tied to fields (11.10).** `aria-invalid` and `aria-describedby`
+- **Errors tied to fields (11.14).** `aria-invalid` and `aria-describedby`
   existed nowhere in the design system before this.
 - **The calendar stopped claiming a grid (7.1).** `role="grid"`/`gridcell`
   promised arrow keys and roving focus never written; the days were already
   real links in a real table.
-- **Label in name (11.8).** Both calendar pills showed a date or month and
+- **Label in name (11.9).** Both calendar pills showed a date or month and
   answered to neither — the `aria-label` named only the purpose.
 - **Target size (10.13, new in RGAA 5).** The footer's five site links
   measured ~20px. The prose links keep the inline exception.
@@ -84,7 +84,14 @@ maybe a third of the criteria: the part that is a fact about the rendered
 page rather than a judgement about its content. What follows is the work
 that could be settled by running something and checking the result.
 
-### Source validity (8.2) — done
+### HTML validity — done (and not the criterion I thought)
+
+RGAA 5 has no source-validity criterion: RGAA 4's 8.2 asked for valid code,
+and in RGAA 5 the number belongs to "La langue définie par défaut est
+pertinente". The gate still earns its place, because what it found were ARIA
+faults that land on 7.1, 9.x and 12.6 — but it is not criterion 8.2, and
+earlier commit messages here that said so were working from memory rather
+than from the published référentiel.
 
 A validator over the ten served pages found 310 problems, and one family was
 ours: dropping `role="gridcell"` left `aria-disabled` on an implicit
@@ -103,7 +110,7 @@ one is a title over 70 characters, where 8.6 asks for relevance rather than
 brevity. Both rules are off in `e2e/tests/html-validity.spec.ts` with those
 reasons written down.
 
-### Keyboard traps and focus (10.7, 12.x) — done
+### Keyboard traps and focus (10.5, 10.6, 12.7, 12.8) — done
 
 A keyboard trap is the clearest *point bloquant* there is: one is enough to
 make a service non conforme whatever its score. Nothing static can rule one
@@ -128,23 +135,21 @@ so it claims no obligation and offers no recourse it could not honour.
 
 ### What is left, and why no tool will close it
 
-1. **The applicable-criteria grid does not exist.** Which of the 126 web
-   criteria apply to each of the 8 views has not been enumerated, so the
-   denominator of any conformance rate is unknown. Themes 15, 16 and 17 fall
-   away, and theme 4 while the app serves no media — a voice-over (stage 4)
-   would bring it back. The beta référentiel's criteria list was published
-   on 2026-12-17 and has not been worked through here; the rows must come
-   from that document, not from memory.
+1. **The grid now exists** — see `ACCESSIBILITY-GRID.md`, built from the
+   criteria as the DISIC/RGAA5 repository keeps them, one directory per
+   criterion. 126 web criteria: 56 conformes, 1 non conforme, 11 à évaluer,
+   58 non applicables. The single remaining failure is 8.3.
 2. **Aptness, not presence.** Every image has an alt and every icon is
    hidden, which a tool can say. Whether each alt is *right* — the three
    post avatars carry `alt=""`, defensible because the outlet name sits
    beside them in text, and arguable either way — is a human judgement. So
    are heading logic and reading order.
 3. **No screen-reader pass.** The site has not been navigated with one.
-4. **Language of passages (8.8).** Only `lang="fr"`, on the root. The feed
+4. **Language of passages (8.3).** Only `lang="fr"`, on the root. The feed
    gives no per-post language, so English excerpts cannot be marked without
    guessing at detection; recorded as a known limitation on the statement
-   page rather than papered over.
+   page rather than papered over. There is no criterion 8.8 — theme 8 stops
+   at 8.7.
 
 ## What the palette change does and does not touch
 

@@ -199,5 +199,7 @@
   "calendar.dialog.aria-label": "Choisir un jour",
   "filters.dialog.aria-label": "Filtrer les publications",
   "snapshots-list.dialog.aria-label": "Choisir une liste",
-  "footer.about.accessibility": "Accessibilité"
+  "footer.about.accessibility": "Accessibilité",
+  "newsletter.required-note": "Tous les champs sont obligatoires.",
+  "footer.about.sitemap": "Plan du site"
 }

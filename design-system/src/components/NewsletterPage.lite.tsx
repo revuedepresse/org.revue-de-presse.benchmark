@@ -92,6 +92,9 @@ export default function NewsletterPage(props: NewsletterPageProps) {
             </For>
           </div>
         </Show>
+        <p class="rdp-newsletter-page__required-note">
+          {t('newsletter.required-note')}
+        </p>
         <label class="rdp-newsletter-page__label" for="newsletter-email">
           {t('newsletter.form.email.label')}
         </label>
@@ -140,6 +143,14 @@ export default function NewsletterPage(props: NewsletterPageProps) {
           display: flex;
           flex-direction: column;
           gap: var(--separation-0);
+        }
+        /* The criterion takes a general mention placed before the fields, as
+           long as it is visible and exposed. The required attribute on the
+           input alone is neither: a sighted person never sees it. */
+        .rdp-newsletter-page__required-note {
+          margin: 0 0 var(--separation-1);
+          font-size: var(--font-size-publication-date);
+          color: var(--color-content-text);
         }
         .rdp-newsletter-page__label {
           font-size: var(--font-size-publication-date);

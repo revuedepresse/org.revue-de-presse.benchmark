@@ -1042,6 +1042,14 @@
           flex-direction: column;
           gap: var(--separation-0);
         }
+        /* The criterion takes a general mention placed before the fields, as
+           long as it is visible and exposed. The required attribute on the
+           input alone is neither: a sighted person never sees it. */
+        .rdp-newsletter-page__required-note {
+          margin: 0 0 var(--separation-1);
+          font-size: var(--font-size-publication-date);
+          color: var(--color-content-text);
+        }
         .rdp-newsletter-page__label {
           font-size: var(--font-size-publication-date);
           font-weight: bold;
@@ -1200,6 +1208,12 @@
           min-width: 0;
         }
         .rdp-sidebar > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+
+/* SitemapPage */
+.rdp-sitemap-page code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+          font-size: 0.95em;
+        }
 
 /* SnapshotsList */
 .rdp-snapshots-list {

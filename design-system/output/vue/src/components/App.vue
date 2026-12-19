@@ -42,6 +42,7 @@
             :onSupportClick="(event) => goTo('support')"
             :onSourcesClick="(event) => goTo('sources')"
             :onAccessibilityClick="(event) => goTo('accessibility')"
+            :onSitemapClick="(event) => goTo('sitemap')"
             :onNewsletterClick="(event) => goTo('newsletter')"
             :showNewsletter="showNewsletter"
           ></Sidebar>
@@ -140,6 +141,10 @@
 
           <template v-if="currentView === 'accessibility'">
             <AccessibilityPage></AccessibilityPage>
+          </template>
+
+          <template v-if="currentView === 'sitemap'">
+            <SitemapPage></SitemapPage>
           </template>
 
           <template v-if="currentView === 'newsletter'">
@@ -255,6 +260,10 @@
           <AccessibilityPage></AccessibilityPage>
         </template>
 
+        <template v-if="currentView === 'sitemap'">
+          <SitemapPage></SitemapPage>
+        </template>
+
         <template v-if="currentView === 'newsletter'">
           <NewsletterPage
             edition="both"
@@ -277,6 +286,7 @@
           :onSupportClick="(event) => goTo('support')"
           :onSourcesClick="(event) => goTo('sources')"
           :onAccessibilityClick="(event) => goTo('accessibility')"
+          :onSitemapClick="(event) => goTo('sitemap')"
           :onNewsletterClick="(event) => goTo('newsletter')"
           :showNewsletter="showNewsletter"
         ></BannerAbout>
@@ -356,6 +366,7 @@ import ContactPage from "./ContactPage.vue";
 import SupportPage from "./SupportPage.vue";
 import SourcesPage from "./SourcesPage.vue";
 import AccessibilityPage from "./AccessibilityPage.vue";
+import SitemapPage from "./SitemapPage.vue";
 import FiltersSheet from "./FiltersSheet.vue";
 import NewsletterPage from "./NewsletterPage.vue";
 import IntroCard from "./IntroCard.vue";
@@ -375,6 +386,7 @@ type ViewKey =
   | "support"
   | "sources"
   | "accessibility"
+  | "sitemap"
   | "newsletter"
   | "newsletter-coop-medias";
 type AppProps = {

@@ -24,6 +24,7 @@ type SidebarProps = {
   onSupportClick?: (event?: Event) => void;
   onSourcesClick?: (event?: Event) => void;
   onAccessibilityClick?: (event?: Event) => void;
+  onSitemapClick?: (event?: Event) => void;
   onNewsletterClick?: (event?: Event) => void;
   showNewsletter?: boolean;
   // The day the site considers current. The calendar gates which days can be
@@ -72,6 +73,7 @@ export default function Sidebar(props: SidebarProps) {
         onSupportClick={() => props.onSupportClick?.()}
         onSourcesClick={() => props.onSourcesClick?.()}
         onAccessibilityClick={() => props.onAccessibilityClick?.()}
+        onSitemapClick={() => props.onSitemapClick?.()}
         onNewsletterClick={() => props.onNewsletterClick?.()}
         showNewsletter={props.showNewsletter}
       />

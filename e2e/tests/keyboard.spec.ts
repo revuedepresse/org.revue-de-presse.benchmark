@@ -11,6 +11,7 @@ const ROUTES = [
   '/',
   '/sources',
   '/accessibilite',
+  '/plan-du-site',
   '/mentions-legales',
   '/conditions-utilisation',
   '/nous-contacter',

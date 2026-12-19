@@ -14,14 +14,14 @@ conforme.
 
 | Statut | Nombre |
 | --- | ---: |
-| Conforme | 52 |
-| Non conforme | 4 |
+| Conforme | 56 |
+| Non conforme | 1 |
 | À évaluer | 11 |
-| Non applicable | 59 |
+| Non applicable | 58 |
 | **Total** | **126** |
 
-Critères applicables : **67** (59 non applicables).
-Conformes parmi les applicables : **52/67**.
+Critères applicables : **68** (58 non applicables).
+Conformes parmi les applicables : **56/68**.
 
 Le taux ne vaut rien tant que les critères « à évaluer » ne sont pas tranchés, et
 deux non-conformités suffisent à interdire la mention « partiellement conforme ».
@@ -160,7 +160,7 @@ deux non-conformités suffisent à interdire la mention « partiellement conform
 | **11.7** | Les items de même nature d’une liste de choix sont regroupés de manière pertinente | Non applicable | Aucune liste de choix à regrouper (pas de select à optgroup). |
 | **11.8** | Chaque bouton a un intitulé visible et un nom accessible. | Conforme | Chaque bouton a un intitulé visible et un nom accessible. |
 | **11.9** | L’intitulé visible et le nom accessible de chaque bouton sont pertinents (hors cas particuliers) | Conforme | Corrigé : les pastilles du calendrier affichaient une date et répondaient à un autre nom. Le nom accessible reprend désormais le texte visible. |
-| **11.10** | Le caractère obligatoire ou facultatif de chaque champ de saisie est identifiable (hors cas particuliers) | Non conforme | Le champ e-mail est required sans aucune indication visible du caractère obligatoire, ni sur l’étiquette ni en mention générale. |
+| **11.10** | Le caractère obligatoire ou facultatif de chaque champ de saisie est identifiable (hors cas particuliers) | Conforme | Corrigé : une mention générale « Tous les champs sont obligatoires. » précède les champs, visible et restituée. |
 | **11.11** | Le type de donnée et/ou le format attendu est disponible pour chaque champ de formulaire, si nécessaire | Conforme | type="email" porte le format attendu. |
 | **11.12** | La saisie est facilitée pour chaque champ qui attend une donnée de la personne utilisatrice | Conforme | autocomplete="email". |
 | **11.13** | Chaque information précédemment saisie par la personne utilisatrice est préremplie ou sélectionnable (hors cas particuliers) | Non applicable | Formulaire en une étape : aucune information n’est redemandée. |
@@ -172,10 +172,10 @@ deux non-conformités suffisent à interdire la mention « partiellement conform
 
 | Critère | Énoncé | Statut | Constat |
 | --- | --- | --- | --- |
-| **12.1** | Chaque ensemble de pages dispose d'au moins deux systèmes de navigation (hors cas particuliers) | Non conforme | Un seul système de navigation : le menu de pied de page. Le critère en exige deux parmi menu, plan du site et moteur de recherche ; il n’existe ni plan du site ni recherche. |
+| **12.1** | Chaque ensemble de pages dispose d'au moins deux systèmes de navigation (hors cas particuliers) | Conforme | Corrigé : /plan-du-site s’ajoute au menu de pied de page, ce qui fait deux systèmes sur les trois que le critère propose. |
 | **12.2** | Chaque système de navigation est toujours à la même place (hors cas particuliers) | Conforme | En-tête, barre latérale et pied de page au même endroit sur toutes les vues. |
 | **12.3** | Chaque mécanisme d'aide est toujours à la même place (hors cas particuliers) | Conforme | Le lien « Nous contacter » occupe la même place dans le pied de page de chaque vue. |
-| **12.4** | Le « plan du site » est pertinent | Non applicable | Aucun plan du site (voir 12.1). |
+| **12.4** | Le « plan du site » est pertinent | Conforme | Le plan nomme les publications du jour, l’archive datée et ses trois listes, les pages à propos et les mentions. |
 | **12.5** | Un lien d’évitement ou d’accès rapide à la zone de contenu principal est présent | Conforme | Lien d’évitement ajouté, premier arrêt de tabulation, déplace réellement le focus. |
 | **12.6** | Les zones de regroupement de contenus présentes dans plusieurs documents (à l’exception des zones principales constituant la structure du document) peuvent être atteintes ou évitées, si nécessaire | Conforme | Les régions sont nommées et atteignables ; le lien d’évitement contourne l’en-tête et la barre latérale. |
 | **12.7** | L’ordre de tabulation au clavier est cohérent | Conforme | L’ordre de tabulation suit l’ordre du DOM, qui suit l’ordre visuel, vérifié sur 9 routes. |
@@ -210,7 +210,7 @@ deux non-conformités suffisent à interdire la mention « partiellement conform
 
 | Critère | Énoncé | Statut | Constat |
 | --- | --- | --- | --- |
-| **14.1** | Les informations décrivant le service incluent les fonctionnalités d’accessibilité disponibles, leur exploitation, le service support et la compatibilité avec les technologies d'assistance | Non conforme | /accessibilite décrit les fonctionnalités, liste les non-conformités et donne un contact, mais ne fournit pas le guide d’utilisation des fonctionnalités d’accessibilité que demande le test 2. |
+| **14.1** | Les informations décrivant le service incluent les fonctionnalités d’accessibilité disponibles, leur exploitation, le service support et la compatibilité avec les technologies d'assistance | Conforme | /accessibilite réunit les quatre tests : description des fonctionnalités, guide d’utilisation, liste des non-conformités et contact. |
 | **14.2** | Le mécanisme d'activation de chaque fonctionnalité d'accessibilité nécessaire pour répondre à un besoin spécifique est adapté à ce besoin (hors cas particuliers) | Non applicable | Aucune fonctionnalité d’accessibilité à activer : tout est actif par défaut. |
 
 ## Thème 15 — Outils d’édition

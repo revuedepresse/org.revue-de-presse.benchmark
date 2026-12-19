@@ -95,6 +95,12 @@ const STATIC_PAGE_META: Partial<Record<string, { title: string; description: str
       "Les conditions d'utilisation de revue-de-presse.org : ce que le site publie, " +
       'ce que vous pouvez en reprendre, et à quelles conditions.',
   },
+  sitemap: {
+    title: 'Plan du site — Revue de presse',
+    description:
+      'Toutes les sections de revue-de-presse.org : les publications du jour, ' +
+      'les journées archivées, les sources, la lettre et les mentions légales.',
+  },
   accessibility: {
     title: 'Accessibilité — Revue de presse',
     description:

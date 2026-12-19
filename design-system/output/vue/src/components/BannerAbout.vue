@@ -92,6 +92,13 @@
           :href="accessibilityHref ?? '/accessibilite'"
           @click="async (event) => handleAccessibilityClick(event)"
           >{{ t("footer.about.accessibility") }}</a
+        ><br /><a
+          class="rdp-banner-about__outer-link"
+          data-testid="view-button"
+          data-view="sitemap"
+          :href="sitemapHref ?? '/plan-du-site'"
+          @click="async (event) => handleSitemapClick(event)"
+          >{{ t("footer.about.sitemap") }}</a
         ><br />
       </p>
     </nav>
@@ -171,6 +178,7 @@ type BannerAboutProps = {
   supportHref?: string;
   sourcesHref?: string;
   accessibilityHref?: string;
+  sitemapHref?: string;
   subscribeHref?: string;
   newsletterHref?: string;
   /** The invitation to the newsletter under the Google Play badge, only shown when true (until its release). */
@@ -181,6 +189,7 @@ type BannerAboutProps = {
   onSupportClick?: (event?: Event) => void;
   onSourcesClick?: (event?: Event) => void;
   onAccessibilityClick?: (event?: Event) => void;
+  onSitemapClick?: (event?: Event) => void;
   onNewsletterClick?: (event?: Event) => void;
 };
 
@@ -224,6 +233,12 @@ function handleAccessibilityClick(event: any) {
   if (props.onAccessibilityClick) {
     event.preventDefault();
     props.onAccessibilityClick();
+  }
+}
+function handleSitemapClick(event: any) {
+  if (props.onSitemapClick) {
+    event.preventDefault();
+    props.onSitemapClick();
   }
 }
 function handleNewsletterClick(event: any) {

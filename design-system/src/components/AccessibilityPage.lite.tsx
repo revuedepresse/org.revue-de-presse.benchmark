@@ -62,6 +62,36 @@ export default function AccessibilityPage(props: AccessibilityPageProps) {
         </li>
       </ul>
 
+      <h2 id="acc-guide">Comment utiliser ces fonctionnalités</h2>
+      <ul aria-labelledby="acc-guide">
+        <li>
+          <strong>Aller directement au contenu</strong>&nbsp;: appuyez sur la
+          touche Tab dès l'arrivée sur une page. Le premier élément atteint est
+          le lien «&nbsp;Aller au contenu principal&nbsp;»&nbsp;; validez-le
+          avec Entrée pour sauter l'en-tête et la barre latérale.
+        </li>
+        <li>
+          <strong>Parcourir au clavier</strong>&nbsp;: Tab avance d'un élément,
+          Maj+Tab recule, Entrée suit un lien ou actionne un bouton. L'élément
+          qui a le focus est entouré d'un trait de couleur.
+        </li>
+        <li>
+          <strong>Choisir un jour</strong>&nbsp;: le calendrier est un tableau
+          de liens. Chaque jour disponible s'atteint au clavier et s'ouvre avec
+          Entrée&nbsp;; le jour affiché est annoncé comme tel.
+        </li>
+        <li>
+          <strong>Agrandir le texte</strong>&nbsp;: utilisez le zoom de votre
+          navigateur (Ctrl et + sur PC, Cmd et + sur Mac). La mise en page
+          reste utilisable jusqu'à 200&nbsp;% sans défilement horizontal.
+        </li>
+        <li>
+          <strong>Naviguer par régions</strong>&nbsp;: avec un lecteur d'écran,
+          les régions en-tête, navigation, contenu principal, panneau latéral
+          et pied de page sont nommées et peuvent être atteintes directement.
+        </li>
+      </ul>
+
       <h2 id="acc-limits">Ce qui reste à faire</h2>
       <ul aria-labelledby="acc-limits">
         <li>
