@@ -20,10 +20,10 @@ import { refinePostText } from '../../src/utils/post-text';
 
 describe('quotations inside reproduced post text', () => {
   it('marks a quoted sentence as a quotation, without its guillemets', () => {
-    const pieces = refinePostText('Il a dit : « Nous sommes borgnes de la réalité ».');
+    const pieces = refinePostText('Il a dit : « la nuit a été plus longue que prévu ».');
 
     const quote = pieces.find((p) => p.kind === 'quote');
-    expect(quote?.value).toBe('Nous sommes borgnes de la réalité');
+    expect(quote?.value).toBe('la nuit a été plus longue que prévu');
     expect(pieces.map((p) => p.value).join('')).not.toContain('«');
   });
 

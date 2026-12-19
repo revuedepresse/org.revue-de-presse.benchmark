@@ -23,7 +23,7 @@ export type TextPiece = {
 const DECORATIVE = /[\u27A1\u2B05\u2B06\u2B07\u2192\u2190\u2191\u2193\u25B6\u25C0]\uFE0F?|[\u{1F446}-\u{1F449}]\uFE0F?|\u{1F447}\uFE0F?|\u{1F517}\uFE0F?/gu;
 
 // A quotation, not a name: enough words that it reads as something said.
-// « Le Canard » is a newspaper; « Nous sommes borgnes de la réalité » is a
+// « Le Canard » is a newspaper; « la nuit a été plus longue que prévu » is a
 // citation, and only the second wants a <q>.
 const MIN_WORDS_IN_A_CITATION = 4;
 
