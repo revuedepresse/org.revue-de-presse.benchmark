@@ -1,9 +1,7 @@
 <template>
   <article class="rdp-accessibility-page">
     <h1>Accessibilité</h1>
-    <p class="rdp-accessibility-page__state">
-      État de conformité au RGAA&nbsp;: <strong>non conforme</strong>.
-    </p>
+    <p>État de conformité au RGAA&nbsp;: <strong>non conforme</strong>.</p>
     <p>
       Revue de presse n'entre pas dans le champ de l'article 47 de la loi
       n°&nbsp;2005-102 du 11&nbsp;février 2005&nbsp;: ce site n'est pas soumis à
@@ -70,11 +68,9 @@
     <p>
       Toute difficulté rencontrée sur ce site peut être signalée à l'adresse
       suivante&nbsp;:
-      <br /><a
-        class="rdp-accessibility-page__email"
-        :href="`mailto:${email ?? 'contact@revue-de-presse.org'}`"
-        >{{ email ?? "contact@revue-de-presse.org" }}</a
-      >
+      <br /><a :href="`mailto:${email ?? 'contact@revue-de-presse.org'}`">{{
+        email ?? "contact@revue-de-presse.org"
+      }}</a>
     </p>
     
   </article>

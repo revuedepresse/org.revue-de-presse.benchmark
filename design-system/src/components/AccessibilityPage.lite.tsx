@@ -17,7 +17,7 @@ export default function AccessibilityPage(props: AccessibilityPageProps) {
     <article class="rdp-accessibility-page">
       <h1>Accessibilité</h1>
 
-      <p class="rdp-accessibility-page__state">
+      <p>
         État de conformité au RGAA&nbsp;: <strong>non conforme</strong>.
       </p>
 
@@ -91,7 +91,6 @@ export default function AccessibilityPage(props: AccessibilityPageProps) {
         suivante&nbsp;:
         <br />
         <a
-          class="rdp-accessibility-page__email"
           href={`mailto:${props.email ?? 'contact@revue-de-presse.org'}`}
         >
           {props.email ?? 'contact@revue-de-presse.org'}
@@ -102,38 +101,41 @@ export default function AccessibilityPage(props: AccessibilityPageProps) {
         .rdp-accessibility-page {
           background: var(--color-white);
           border-radius: var(--radius-default);
-          padding: var(--separation-4);
-          color: var(--color-content-text);
+          padding: var(--separation-3);
           font-family: Roboto, sans-serif;
-          line-height: 1.6;
+          color: var(--color-content-text);
         }
         .rdp-accessibility-page h1 {
           font-family: Signika, sans-serif;
-          font-size: var(--font-size-5);
-          margin: 0 0 var(--separation-3);
+          color: var(--color-brand);
+          margin: 0 0 var(--separation-2);
         }
         .rdp-accessibility-page h2 {
           font-family: Signika, sans-serif;
-          font-size: var(--font-size-3);
-          margin: var(--separation-4) 0 var(--separation-2);
+          color: var(--color-brand);
+          font-size: var(--font-size-status-text);
+          margin: var(--separation-2) 0 var(--separation-1);
         }
-        .rdp-accessibility-page__state {
-          margin: 0 0 var(--separation-3);
+        .rdp-accessibility-page p {
+          margin: 0 0 var(--separation-2);
+          line-height: var(--line-height-base);
         }
         .rdp-accessibility-page ul {
-          margin: 0;
-          padding-left: var(--separation-4);
+          margin: 0 0 var(--separation-2);
+          padding-left: var(--separation-3);
+          line-height: var(--line-height-base);
         }
         .rdp-accessibility-page li {
-          margin-bottom: var(--separation-2);
+          margin: 0 0 var(--separation-1);
         }
-        .rdp-accessibility-page__email {
+        .rdp-accessibility-page a {
           color: var(--link-fg-on-light);
+          text-decoration: underline;
         }
-        .rdp-accessibility-page__email:hover {
+        .rdp-accessibility-page a:hover {
           color: var(--link-fg-on-light-hover);
         }
-        .rdp-accessibility-page__email:focus-visible {
+        .rdp-accessibility-page a:focus-visible {
           outline: 2px solid var(--focus-ring);
           outline-offset: 2px;
         }
