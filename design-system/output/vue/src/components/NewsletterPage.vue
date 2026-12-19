@@ -1,6 +1,6 @@
 <template>
   <article
-    class="rdp-newsletter-page"
+    class="rdp-document rdp-newsletter-page"
     :data-edition="frenchMediaOnly ? 'fr' : choice"
   >
     <h1>

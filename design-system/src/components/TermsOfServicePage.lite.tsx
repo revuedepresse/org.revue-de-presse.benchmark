@@ -7,7 +7,7 @@ type TermsOfServicePageProps = {
 
 export default function TermsOfServicePage(props: TermsOfServicePageProps) {
   return (
-    <article class="rdp-terms-of-service">
+    <article class="rdp-document rdp-document--prose rdp-terms-of-service">
       <h1>Conditions d'utilisation</h1>
       <p>En vigueur au {props.effectiveAt ?? '27/05/26'}</p>
 
@@ -149,40 +149,7 @@ export default function TermsOfServicePage(props: TermsOfServicePageProps) {
       </p>
 
       <style>{`
-        .rdp-terms-of-service {
-          background: var(--color-white);
-          border-radius: var(--radius-default);
-          padding: var(--separation-3);
-          font-family: Roboto, sans-serif;
-          color: var(--color-content-text);
-        }
-        .rdp-terms-of-service h1 {
-          font-family: Signika, sans-serif;
-          color: var(--color-brand);
-          margin: 0 0 var(--separation-2);
-        }
-        .rdp-terms-of-service h2 {
-          font-family: Signika, sans-serif;
-          color: var(--color-brand);
-          font-size: var(--font-size-status-text);
-          margin: var(--separation-2) 0 var(--separation-1);
-        }
-        .rdp-terms-of-service p {
-          margin: 0 0 var(--separation-2);
-          line-height: var(--line-height-base);
-        }
-        .rdp-terms-of-service ul {
-          margin: 0 0 var(--separation-2);
-          padding-left: var(--separation-3);
-          line-height: var(--line-height-base);
-        }
-        .rdp-terms-of-service li {
-          margin: 0 0 var(--separation-1);
-        }
-        .rdp-terms-of-service a {
-          color: var(--color-brand);
-          text-decoration: underline;
-        }
+
       `}</style>
     </article>
   );

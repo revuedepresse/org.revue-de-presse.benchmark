@@ -1,0 +1,82 @@
+/* The document card.
+ *
+ * Seven page components each declared this same white card in their own
+ * <style> block — background, radius, padding, colour, font — byte-identical
+ * seven times over. That is how one of them could reach for a spacing token
+ * that does not exist and sit visibly wrong beside the others without
+ * anything noticing: there was no shared shape to be wrong about.
+ *
+ * `.rdp-document` is that shape. A page keeps its own class for whatever is
+ * genuinely its own, and adds `.rdp-document--prose` when it is a long-form
+ * document rather than a page of controls: the two differ only in the
+ * rhythm between paragraphs and lists.
+ */
+
+.rdp-document {
+  background: var(--color-white);
+  border-radius: var(--radius-default);
+  padding: var(--separation-3);
+  color: var(--color-content-text);
+  font-family: Roboto, sans-serif;
+}
+
+.rdp-document h1 {
+  font-family: Signika, sans-serif;
+  color: var(--color-brand);
+  margin: 0 0 var(--separation-2);
+}
+
+.rdp-document h2 {
+  font-family: Signika, sans-serif;
+  color: var(--color-brand);
+  font-size: var(--font-size-status-text);
+  margin: var(--separation-2) 0 var(--separation-1);
+}
+
+.rdp-document p {
+  margin: 0 0 var(--separation-1);
+}
+
+/* Prose lists only. A list the page has named — SourcesPage's roster, say —
+ * is the page's own business, and a bare `.rdp-document ul` would outrank
+ * the page's class and re-indent it.
+ */
+.rdp-document ul:not([class]) {
+  margin: var(--separation-1) 0;
+  padding-left: var(--separation-3);
+}
+
+.rdp-document ul:not([class]) > li {
+  margin: 0 0 var(--separation-1);
+}
+
+/* Links on light ground: the token carries the contrast the palette work
+ * established, and the underline means colour is not the only thing marking
+ * a link inside running text.
+ */
+.rdp-document a {
+  color: var(--link-fg-on-light);
+  text-decoration: underline;
+}
+
+.rdp-document a:hover {
+  color: var(--link-fg-on-light-hover);
+}
+
+.rdp-document a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Long-form documents: more air between paragraphs, and a line height set
+ * for reading rather than for scanning a short page of controls.
+ */
+.rdp-document--prose p,
+.rdp-document--prose ul:not([class]) {
+  margin: 0 0 var(--separation-2);
+  line-height: var(--line-height-base);
+}
+
+.rdp-document--prose ul:not([class]) {
+  padding-left: var(--separation-3);
+}

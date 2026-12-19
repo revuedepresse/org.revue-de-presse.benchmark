@@ -1,5 +1,5 @@
 <template>
-  <article class="rdp-support-page">
+  <article class="rdp-document rdp-support-page">
     <h1>Nous soutenir</h1>
     <h2>Projet citoyen, ouvert et libre</h2>
     <p>

@@ -1,5 +1,5 @@
 <template>
-  <article class="rdp-accessibility-page">
+  <article class="rdp-document rdp-document--prose rdp-accessibility-page">
     <h1>Accessibilité</h1>
     <p>État de conformité au RGAA&nbsp;: <strong>non conforme</strong>.</p>
     <p>

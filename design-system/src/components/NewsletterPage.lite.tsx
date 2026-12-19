@@ -41,7 +41,7 @@ export default function NewsletterPage(props: NewsletterPageProps) {
   }, [props.edition]);
 
   return (
-    <article class="rdp-newsletter-page" data-edition={props.frenchMediaOnly ? 'fr' : state.choice}>
+    <article class="rdp-document rdp-newsletter-page" data-edition={props.frenchMediaOnly ? 'fr' : state.choice}>
       <h1>{t(props.frenchMediaOnly ? 'newsletter.fr-only.heading' : 'newsletter.heading')}</h1>
       <p>{t(props.frenchMediaOnly ? 'newsletter.fr-only.intro' : 'newsletter.intro')}</p>
 
@@ -127,28 +127,14 @@ export default function NewsletterPage(props: NewsletterPageProps) {
       </p>
 
       <style>{`
-        .rdp-newsletter-page {
-          background: var(--color-white);
-          border-radius: var(--radius-default);
-          padding: var(--separation-3);
-          font-family: Roboto, sans-serif;
-          color: var(--color-content-text);
-        }
-        .rdp-newsletter-page h1 {
-          font-family: Signika, sans-serif;
-          color: var(--color-brand);
-          margin: 0 0 var(--separation-2);
-        }
+
         .rdp-newsletter-page h2 {
           font-family: Signika, sans-serif;
           color: var(--color-brand);
           font-size: var(--font-size-status-text);
           margin: var(--separation-3) 0 var(--separation-1);
         }
-        .rdp-newsletter-page p { margin: 0 0 var(--separation-1); }
-        .rdp-newsletter-page a { color: var(--color-brand); }
-        .rdp-newsletter-page ul { padding-left: var(--separation-3); margin: var(--separation-1) 0; }
-        .rdp-newsletter-page li { margin: 0 0 var(--separation-1); }
+
         .rdp-newsletter-page__form {
           margin: var(--separation-2) 0 0;
           display: flex;

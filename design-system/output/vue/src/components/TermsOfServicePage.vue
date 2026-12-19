@@ -1,5 +1,5 @@
 <template>
-  <article class="rdp-terms-of-service">
+  <article class="rdp-document rdp-document--prose rdp-terms-of-service">
     <h1>Conditions d'utilisation</h1>
     <p>En vigueur au {{ effectiveAt ?? "27/05/26" }}</p>
     <p>

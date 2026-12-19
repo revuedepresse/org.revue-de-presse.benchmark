@@ -7,7 +7,7 @@ type LegalNoticePageProps = {
 
 export default function LegalNoticePage(props: LegalNoticePageProps) {
   return (
-    <article class="rdp-legal-notice">
+    <article class="rdp-document rdp-document--prose rdp-legal-notice">
       <h1>Politique de confidentialité</h1>
       <p>En vigueur au {props.effectiveAt ?? '27/05/26'}</p>
       <p>
@@ -109,32 +109,7 @@ export default function LegalNoticePage(props: LegalNoticePageProps) {
       </p>
 
       <style>{`
-        .rdp-legal-notice {
-          background: var(--color-white);
-          border-radius: var(--radius-default);
-          padding: var(--separation-3);
-          font-family: Roboto, sans-serif;
-          color: var(--color-content-text);
-        }
-        .rdp-legal-notice h1 {
-          font-family: Signika, sans-serif;
-          color: var(--color-brand);
-          margin: 0 0 var(--separation-2);
-        }
-        .rdp-legal-notice h2 {
-          font-family: Signika, sans-serif;
-          color: var(--color-brand);
-          font-size: var(--font-size-status-text);
-          margin: var(--separation-2) 0 var(--separation-1);
-        }
-        .rdp-legal-notice p {
-          margin: 0 0 var(--separation-2);
-          line-height: var(--line-height-base);
-        }
-        .rdp-legal-notice a {
-          color: var(--color-brand);
-          text-decoration: underline;
-        }
+
       `}</style>
     </article>
   );

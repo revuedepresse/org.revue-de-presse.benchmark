@@ -14,7 +14,7 @@ type AccessibilityPageProps = {
 // says what it aims at and what it has reached.
 export default function AccessibilityPage(props: AccessibilityPageProps) {
   return (
-    <article class="rdp-accessibility-page">
+    <article class="rdp-document rdp-document--prose rdp-accessibility-page">
       <h1>Accessibilité</h1>
 
       <p>
@@ -98,47 +98,7 @@ export default function AccessibilityPage(props: AccessibilityPageProps) {
       </p>
 
       <style>{`
-        .rdp-accessibility-page {
-          background: var(--color-white);
-          border-radius: var(--radius-default);
-          padding: var(--separation-3);
-          font-family: Roboto, sans-serif;
-          color: var(--color-content-text);
-        }
-        .rdp-accessibility-page h1 {
-          font-family: Signika, sans-serif;
-          color: var(--color-brand);
-          margin: 0 0 var(--separation-2);
-        }
-        .rdp-accessibility-page h2 {
-          font-family: Signika, sans-serif;
-          color: var(--color-brand);
-          font-size: var(--font-size-status-text);
-          margin: var(--separation-2) 0 var(--separation-1);
-        }
-        .rdp-accessibility-page p {
-          margin: 0 0 var(--separation-2);
-          line-height: var(--line-height-base);
-        }
-        .rdp-accessibility-page ul {
-          margin: 0 0 var(--separation-2);
-          padding-left: var(--separation-3);
-          line-height: var(--line-height-base);
-        }
-        .rdp-accessibility-page li {
-          margin: 0 0 var(--separation-1);
-        }
-        .rdp-accessibility-page a {
-          color: var(--link-fg-on-light);
-          text-decoration: underline;
-        }
-        .rdp-accessibility-page a:hover {
-          color: var(--link-fg-on-light-hover);
-        }
-        .rdp-accessibility-page a:focus-visible {
-          outline: 2px solid var(--focus-ring);
-          outline-offset: 2px;
-        }
+
       `}</style>
     </article>
   );
