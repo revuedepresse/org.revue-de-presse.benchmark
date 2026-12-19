@@ -6,7 +6,7 @@ const TICK_MS = 16;
 
 export const SCROLL_SPEED_PX_PER_SEC = 280;
 export const MIN_SCROLL_MS = 3_000;
-export const MS_PER_POST = 2_000;
+export const MS_PER_POST = 1_720;
 export const MAX_SCROLL_MS = SCROLL_MS;
 
 export function scrollMsFor(targetY: number, itemsShown = 1): number {
