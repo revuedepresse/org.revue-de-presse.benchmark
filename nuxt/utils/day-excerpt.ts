@@ -8,13 +8,16 @@ const HANDLE = /(?<!\w)@[\w.-]+/g;
 const INVISIBLE = /[‎‏‪-‮⁦-⁩]/g;
 const APPENDED =
   /(?:\s*(?:⤵|👉|➡|➦|↪|⬇|▶|🔗)).*$|\s*\bPar\s+\S.*$|\s*\b(?:Lire|À lire|A lire|Suivre|En direct|Notre direct|Notre live|Thread|Abonnés)\b.*$/su;
-const LEADING = /^[^\w«"“]+/u;
+const LEADING = /^[^\p{L}\p{N}«"“[]+/u;
+const KICKER = /^\[[^\]]*\]\s*/u;
+const TRAILING = /[\s,;:·—–(\[]+$/u;
 const END = /(?<![A-ZÀ-Þ])\.(?=\s|$)|\n/u;
 
 const balanced = (s: string): boolean =>
   s.split('«').length === s.split('»').length &&
   s.split('“').length === s.split('”').length &&
   s.split('(').length === s.split(')').length &&
+  s.split('[').length === s.split(']').length &&
   (s.match(/"/g)?.length ?? 0) % 2 === 0;
 
 const SLURS = [
@@ -39,10 +42,10 @@ type HasText = { body: string };
 
 const firstSentenceOf = (line: string): string => {
   let t = line.replace(/\s+/g, ' ').trim();
-  t = t.replace(APPENDED, '').replace(LEADING, '');
+  t = t.replace(APPENDED, '').replace(LEADING, '').replace(KICKER, '').replace(LEADING, '');
   const end = END.exec(t);
   if (end) t = t.slice(0, end.index + (t[end.index] === '.' ? 1 : 0));
-  return t.replace(/[\s,;:·—–(\[]+$/u, '').trim();
+  return t.replace(TRAILING, '').trim();
 };
 
 export const leadSentence = (text: string): string => {
@@ -164,6 +167,13 @@ export const dayLeads = (posts: HasText[]): DayLeads => {
 // sentence itself is already bounded; this only keeps the date in view.
 const HEADLINE = 110;
 
+const withoutOrphanBracket = (kept: string): string => {
+  const open = kept.lastIndexOf('[');
+  if (open === -1 || kept.indexOf(']', open) !== -1) return kept;
+  const before = kept.slice(0, open).replace(TRAILING, '');
+  return before.length > 0 ? before : kept;
+};
+
 // The lead as a title says it: whole when it fits, and otherwise cut at a
 // word and marked, so a reader can see the sentence goes on rather than
 // meeting it broken off mid-thought.
@@ -171,6 +181,6 @@ export const headlineOf = (sentence: string): string => {
   if (sentence.length <= HEADLINE) return sentence;
   const window = sentence.slice(0, HEADLINE);
   const cut = window.lastIndexOf(' ');
-  const kept = (cut > 0 ? window.slice(0, cut) : window).replace(/[\s,;:·—–(\[]+$/u, '');
+  const kept = withoutOrphanBracket((cut > 0 ? window.slice(0, cut) : window).replace(TRAILING, ''));
   return `${kept}…`;
 };
