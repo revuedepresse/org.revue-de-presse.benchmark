@@ -102,13 +102,53 @@ update_twa() {
   _pin_gradle_overrides
 }
 
+# Signing passwords come from the environment, or from ./.env when it holds
+# them. An exported value always wins, so CI can pass them without a file.
+_load_signing_env() {
+  local env_file="./.env" name value
+  [ -f "$env_file" ] || return 0
+  for name in BUBBLEWRAP_KEYSTORE_PASSWORD BUBBLEWRAP_KEY_PASSWORD; do
+    [ -n "${!name:-}" ] && continue
+    value="$(sed -nE "s/^[[:space:]]*(export[[:space:]]+)?${name}=(.*)$/\\2/p" "$env_file" | tail -1)"
+    value="${value%$'\r'}"
+    case "$value" in
+      \"*\") value="${value#\"}"; value="${value%\"}" ;;
+      \'*\') value="${value#\'}"; value="${value%\'}" ;;
+    esac
+    [ -n "$value" ] && export "$name=$value"
+  done
+}
+
+# Say which file was built and what version Play reads from it. Two bundles
+# of the same name, one stale, is an upload rejected for a version code
+# already used.
+_report_artefacts() {
+  local aapt2 apk bundle line
+  bundle="$(pwd)/app-release-bundle.aab"
+  apk="$(pwd)/app-release-signed.apk"
+  [ -f "$bundle" ] || return 0
+  printf '\n'
+  aapt2="$(ls -d "${HOME}"/.bubblewrap/android_sdk/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1 || true)"
+  if [ -n "$aapt2" ] && [ -f "$apk" ]; then
+    line="$("$aapt2" dump badging "$apk" 2>/dev/null | head -1 || true)"
+    [ -n "$line" ] && printf 'Built %s\n' "${line#package: }"
+  fi
+  printf 'Upload this file:\n  %s\n' "$bundle"
+  { find "${HOME}/repositories" -name app-release-bundle.aab ! -path "$bundle" 2>/dev/null || true; } |
+    while read -r other; do
+      printf 'Older bundle of the same name, do NOT upload:\n  %s (%s)\n' \
+        "$other" "$(date -r "$other" '+%Y-%m-%d %H:%M' 2>/dev/null)"
+    done
+}
+
 build_twa() {
   if [ ! -f ./twa-manifest.json ]; then
     printf 'twa-manifest.json missing — run `make update-twa` first.\n' >&2
     return 1
   fi
+  _load_signing_env
   if [ -z "${BUBBLEWRAP_KEYSTORE_PASSWORD:-}" ] || [ -z "${BUBBLEWRAP_KEY_PASSWORD:-}" ]; then
-    printf 'Set BUBBLEWRAP_KEYSTORE_PASSWORD and BUBBLEWRAP_KEY_PASSWORD to sign non-interactively, or run `bubblewrap build` directly.\n' >&2
+    printf 'No signing passwords. Put BUBBLEWRAP_KEYSTORE_PASSWORD and BUBBLEWRAP_KEY_PASSWORD in nuxt/.env, or export them, or run `bubblewrap build` directly.\n' >&2
     return 1
   fi
   # Run update + build inside one local-manifest session so neither call
@@ -121,6 +161,7 @@ build_twa() {
     # Decline the 'twa-manifest.json changed' prompt — update just synced.
     printf 'n\n' | bubblewrap build --skipPwaValidation
   "
+  _report_artefacts
 }
 
 if [ "${1-}" = "install" ]; then install_bubblewrap; fi

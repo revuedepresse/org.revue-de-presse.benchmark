@@ -10,12 +10,15 @@ const twaManifest = read('../twa-manifest.json');
 
 const ORIGIN = 'https://revue-de-presse.org';
 describe('launcher shortcuts', () => {
-  // The launcher offers the French media top 10 alone; a shortcut per list
-  // would need its own label and icon, so the lists are picked in the app.
-  it('open the French media top 10 from the installed web app, and name no list', () => {
-    expect(webManifest.shortcuts.map((s: { url: string }) => s.url)).toEqual(['/']);
-    expect(JSON.stringify(webManifest)).not.toContain('liste=');
-    expect(JSON.stringify(twaManifest)).not.toContain('liste=');
+  // One shortcut per list. The two beyond the French media were held back
+  // while those lists were still behind ?apercu=1; they are public now, and
+  // each has an address of its own that opens it directly.
+  it('open each list from the installed web app', () => {
+    expect(webManifest.shortcuts.map((s: { url: string }) => s.url)).toEqual([
+      '/',
+      '/?liste=coop-medias',
+      '/?liste=fr-coop-medias',
+    ]);
     for (const shortcut of webManifest.shortcuts) {
       // Android launcher limits: long label up to 25 characters, short label up to 10.
       expect(shortcut.name.length).toBeLessThanOrEqual(25);
@@ -44,10 +47,17 @@ describe('launcher shortcuts', () => {
 });
 
 describe('Android app version', () => {
-  it('moves to 27, the version of the bundle built for Play', () => {
-    expect(twaManifest.appVersionCode).toBe(27);
-    expect(twaManifest.appVersionName).toBe('27');
-    expect(twaManifest.appVersion).toBe('27');
+  // Three fields carry it, and Play rejects an upload whose code does not
+  // exceed the last one. The bump before this left appVersion behind.
+  it('moves to 28, the version of the bundle built for Play', () => {
+    expect(twaManifest.appVersionCode).toBe(28);
+    expect(twaManifest.appVersionName).toBe('28');
+    expect(twaManifest.appVersion).toBe('28');
+  });
+
+  it('carries the same number in all three fields', () => {
+    expect(String(twaManifest.appVersionCode)).toBe(twaManifest.appVersionName);
+    expect(twaManifest.appVersion).toBe(twaManifest.appVersionName);
   });
 
   // Play's automatic protection (the integrity check it adds to the uploaded

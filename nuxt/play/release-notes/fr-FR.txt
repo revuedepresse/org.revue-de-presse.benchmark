@@ -1,0 +1,9 @@
+Nouveau : un raccourci par liste. Appui long sur l'icône pour ouvrir
+directement les médias français, Coop-médias, ou les deux réunies.
+
+Le site s'est aussi amélioré depuis la dernière version :
+• contraste renforcé et mise au point visible au clavier
+• citations et intitulés mieux annoncés par les lecteurs d'écran
+• typographie française : guillemets et espaces insécables
+• affichage plus rapide à l'ouverture
+• une page Accessibilité qui dit où en est le site

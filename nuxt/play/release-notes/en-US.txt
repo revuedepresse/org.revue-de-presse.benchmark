@@ -1,0 +1,9 @@
+New: one shortcut per list. Long-press the icon to open French media,
+Coop-médias, or both lists together.
+
+The site has also improved since the last version:
+• stronger colour contrast and a visible keyboard focus
+• citations and labels better announced by screen readers
+• French typography: guillemets and non-breaking spaces
+• faster first paint
+• a new Accessibility page stating where the site stands
