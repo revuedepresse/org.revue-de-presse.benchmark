@@ -15,6 +15,7 @@ import SupportPage from './SupportPage.lite';
 import SourcesPage from './SourcesPage.lite';
 import AccessibilityPage from './AccessibilityPage.lite';
 import SitemapPage from './SitemapPage.lite';
+import type { SitemapDay } from './SitemapPage.lite';
 import FiltersSheet from './FiltersSheet.lite';
 import NewsletterPage from './NewsletterPage.lite';
 import IntroCard from './IntroCard.lite';
@@ -37,6 +38,9 @@ type ViewKey =
   | 'newsletter-coop-medias';
 
 type AppProps = {
+  // Passed through to the site map, which lists them as plain links: the
+  // calendar it used to point at needs a script on the mobile layout.
+  recentDays?: SitemapDay[];
   layout?: 'mobile' | 'desktop';
   posts: BlueskyPost[];
   pickedDate: Date;
@@ -314,7 +318,7 @@ export default function App(props: AppProps) {
               <AccessibilityPage />
             </Show>
             <Show when={state.currentView === 'sitemap'}>
-              <SitemapPage />
+              <SitemapPage recentDays={props.recentDays} />
             </Show>
             <Show when={state.currentView === 'newsletter'}>
               <NewsletterPage
@@ -389,7 +393,7 @@ export default function App(props: AppProps) {
             <AccessibilityPage />
           </Show>
           <Show when={state.currentView === 'sitemap'}>
-            <SitemapPage />
+            <SitemapPage recentDays={props.recentDays} />
           </Show>
           <Show when={state.currentView === 'newsletter'}>
             <NewsletterPage

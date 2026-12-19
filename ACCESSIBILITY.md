@@ -137,15 +137,33 @@ so it claims no obligation and offers no recourse it could not honour.
 
 1. **The grid now exists** — see `ACCESSIBILITY-GRID.md`, built from the
    criteria as the DISIC/RGAA5 repository keeps them, one directory per
-   criterion. 126 web criteria: 56 conformes, **0 non conformes**, 11 à
-   évaluer, 59 non applicables — 67 applicable. No known failure remains;
-   what stands between this and a conformance claim is the eleven criteria
-   no tool here decides.
-2. **Aptness, not presence.** Every image has an alt and every icon is
-   hidden, which a tool can say. Whether each alt is *right* — the three
-   post avatars carry `alt=""`, defensible because the outlet name sits
-   beside them in text, and arguable either way — is a human judgement. So
-   are heading logic and reading order.
+   criterion. Every applicable criterion is now decided — nothing is left
+   "à évaluer". 126 web criteria: **63 conformes, 2 non conformes, 61 non
+   applicables**, 65 applicable.
+
+   **7.2 was failing and is fixed.** The fallback used to blank the page —
+   `body > *:not(noscript) { display: none }` — so a reader without
+   JavaScript saw a warning and nothing else, while the ranked
+   publications sat in the HTML the server had already sent. The rule is
+   gone: the warning now precedes the content instead of covering it, and
+   `e2e/tests/no-javascript.spec.ts` runs with scripting switched off to
+   keep it that way.
+
+   The two that still fail concern text reproduced verbatim from
+   elsewhere: **9.4**, because two posts in five carry a short quotation
+   and nothing on the page is a `<q>` or a `<blockquote>`; and **13.6**,
+   because nearly one post in two carries an emoji with neither an
+   alternative nor `aria-hidden`. Fixing either means rewriting a
+   third-party author's text, which is a decision this repository has not
+   taken.
+2. **Aptness, settled.** Heading logic holds: no skipped level on any of
+   the nine views. Reading order holds: 47 focusable elements on the day
+   page, no inversion between DOM order and visual order. Link wording
+   holds: 35 links, 35 distinct names, none pointing two ways; the calendar
+   days announce a bare number, but the caption names the month and the
+   column header the weekday, which is what criterion 6.2 means by link
+   context. Alt text is apt — the three post avatars carry `alt=""`, which
+   the outlet name beside them justifies.
 3. **No screen-reader pass.** The site has not been navigated with one.
 4. **Language of passages (8.3) — not a failure after all.** This was
    recorded as a non-conformity on the strength of an assumption, never a

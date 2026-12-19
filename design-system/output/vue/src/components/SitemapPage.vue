@@ -13,6 +13,18 @@
         4&nbsp;mars&nbsp;2025.
       </li>
       <li>
+        Les dernières journées, directement&nbsp;:
+        <ul class="rdp-sitemap-page__days">
+          <template v-if="recentDays">
+            <template :key="day.href" v-for="(day, index) in recentDays">
+              <li>
+                <a :href="day.href">{{ day.label }}</a>
+              </li>
+            </template>
+          </template>
+        </ul>
+      </li>
+      <li>
         Trois listes sont proposées pour chaque journée&nbsp;: médias français,
         Coop-médias, et les deux réunies. Le sélecteur de listes se trouve sous
         le calendrier.
@@ -53,3 +65,31 @@
     
   </article>
 </template>
+
+<script setup lang="ts">
+// The site map, and the second navigation system criterion 12.1 asks for: it
+// wants two of {menu, plan du site, moteur de recherche}, and the footer menu
+// was the only one.
+//
+// It is also the one page that says out loud what the site contains. The
+// dated pages are the bulk of it — three lists times every day since the
+// first — so the map names the entry points to that archive rather than
+// pretending to list it: the sitemap.xml exists for machines, and a page that
+// printed tens of thousands of links would be a worse answer than one that
+// explains where they are.
+//
+// It does carry the recent editions, though. Pointing at the calendar alone
+// assumed the calendar was there, and on a phone it sits behind a sheet a
+// script opens: with JavaScript off, nothing in the served page led to any
+// other day. A bounded list of the latest days is a way in that needs no
+// script, and someone can walk back from any of them.
+export type SitemapDay = {
+  href: string;
+  label: string;
+};
+export interface SitemapPageProps {
+  recentDays?: SitemapDay[];
+}
+
+const props = defineProps<SitemapPageProps>();
+</script>

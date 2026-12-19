@@ -1,3 +1,5 @@
+import { For, Show } from '@builder.io/mitosis';
+
 // The site map, and the second navigation system criterion 12.1 asks for: it
 // wants two of {menu, plan du site, moteur de recherche}, and the footer menu
 // was the only one.
@@ -8,7 +10,15 @@
 // pretending to list it: the sitemap.xml exists for machines, and a page that
 // printed tens of thousands of links would be a worse answer than one that
 // explains where they are.
-export default function SitemapPage() {
+//
+// It does carry the recent editions, though. Pointing at the calendar alone
+// assumed the calendar was there, and on a phone it sits behind a sheet a
+// script opens: with JavaScript off, nothing in the served page led to any
+// other day. A bounded list of the latest days is a way in that needs no
+// script, and someone can walk back from any of them.
+export type SitemapDay = { href: string; label: string };
+
+export default function SitemapPage(props: { recentDays?: SitemapDay[] }) {
   return (
     <article class="rdp-document rdp-document--prose rdp-sitemap-page">
       <h1>Plan du site</h1>
@@ -23,6 +33,20 @@ export default function SitemapPage() {
           Chaque journée a sa page, à l'adresse <code>/aaaa-mm-jj</code>. Le
           calendrier de la barre latérale ouvre n'importe quelle journée
           depuis le 4&nbsp;mars&nbsp;2025.
+        </li>
+        <li>
+          Les dernières journées, directement&nbsp;:
+          <ul class="rdp-sitemap-page__days">
+            <Show when={props.recentDays}>
+              <For each={props.recentDays}>
+                {(day: SitemapDay) => (
+                  <li key={day.href}>
+                    <a href={day.href}>{day.label}</a>
+                  </li>
+                )}
+              </For>
+            </Show>
+          </ul>
         </li>
         <li>
           Trois listes sont proposées pour chaque journée&nbsp;: médias
@@ -67,6 +91,13 @@ export default function SitemapPage() {
       </ul>
 
       <style>{`
+  .rdp-sitemap-page__days {
+    margin: var(--separation-1) 0 0;
+    padding-left: var(--separation-2);
+    list-style: none;
+  }
+  .rdp-sitemap-page__days > li { margin: 0 0 var(--separation-1); }
+
         .rdp-sitemap-page code {
           font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
           font-size: 0.95em;

@@ -14,17 +14,18 @@ conforme.
 
 | Statut | Nombre |
 | --- | ---: |
-| Conforme | 56 |
-| Non conforme | 0 |
-| À évaluer | 11 |
-| Non applicable | 59 |
+| Conforme | 63 |
+| Non conforme | 2 |
+| À évaluer | 0 |
+| Non applicable | 61 |
 | **Total** | **126** |
 
-Critères applicables : **67** (59 non applicables).
-Conformes parmi les applicables : **56/67**.
+Critères applicables : **65** (61 non applicables).
+Conformes parmi les applicables : **63/65**.
 
-Le taux ne vaut rien tant que les critères « à évaluer » ne sont pas tranchés, et
-deux non-conformités suffisent à interdire la mention « partiellement conforme ».
+Chaque critère applicable est tranché : il ne reste aucun « à évaluer ». Le taux
+seul ne décide pas de l’état déclaré — une non-conformité bloquante suffit à
+imposer « non conforme », quel que soit le pourcentage.
 
 
 ## Thème 1 — Images
@@ -95,17 +96,17 @@ deux non-conformités suffisent à interdire la mention « partiellement conform
 | Critère | Énoncé | Statut | Constat |
 | --- | --- | --- | --- |
 | **6.1** | Chaque lien a un nom accessible | Conforme | axe (link-name) passe sur les 13 routes, dans les deux mises en page. |
-| **6.2** | Chaque lien est explicite | À évaluer | Jugement partiel : horodatage et pseudo sont explicites dans le contexte de leur carte. À confirmer par une lecture au lecteur d’écran, qui est le contexte réel du critère. |
+| **6.2** | Chaque lien est explicite | Conforme | Relevé sur la page du jour : 35 liens, 35 noms distincts, aucun nom menant à deux destinations. Les jours du calendrier n’annoncent qu’un chiffre, mais le contexte le complète — la légende nomme le mois et l’en-tête de colonne le jour de la semaine. Le lien Play Store tient son nom de l’alternative de son image. |
 
 ## Thème 7 — Scripts et composants d’interfaces
 
 | Critère | Énoncé | Statut | Constat |
 | --- | --- | --- | --- |
 | **7.1** | Chaque composant d’interface est, si nécessaire, compatible avec les technologies d’assistance (hors cas particuliers) | Conforme | Les rôles mensongers ont été retirés : plus de role="grid"/"gridcell" ni de listbox sans navigation par flèches. Les dialogues et la région complémentaire sont nommés. |
-| **7.2** | Pour chaque script ayant une alternative, cette alternative est pertinente | À évaluer | Le repli sans JavaScript masque la page au lieu de la remplacer. C’est un avertissement, pas une alternative ; sa pertinence relève d’un arbitrage éditorial. |
+| **7.2** | Pour chaque script ayant une alternative, cette alternative est pertinente | Conforme | Le repli n’efface plus la page. Le contenu est rendu par le serveur et reste visible sans JavaScript : la page du jour sert ses brèves classées et les pages statiques se lisent entièrement. L’archive reste atteignable sur les deux mises en page — par les jours du calendrier, qui sont des liens, et, là où la mise en page mobile place le calendrier derrière un panneau qu’un script ouvre, par le plan du site, qui liste les dernières journées. L’avertissement précède le contenu au lieu de le recouvrir et dit ce qui demande encore JavaScript : le changement de liste et l’inscription à la lettre. |
 | **7.3** | Chaque composant d’interface est atteignable et contrôlable par le clavier et tout dispositif de pointage (hors cas particuliers) | Conforme | Parcours complet de l’ordre de tabulation sur 9 routes : tout composant est atteint et actionnable. |
 | **7.4** | La personne utilisatrice est avertie ou a le contrôle de chaque changement de contexte | Conforme | Les changements de vue passent par de vrais liens ; aucun changement de contexte automatique. |
-| **7.5** | Les messages d'état sont correctement restitués par les technologies d’assistance | À évaluer | aria-busy sur le contenu principal et role="alert" sur les erreurs ; la restitution effective demande un lecteur d’écran. |
+| **7.5** | Les messages d'état sont correctement restitués par les technologies d’assistance | Conforme | Le message d’indisponibilité du service utilise role="status", ce que demande le test 1 pour l’état de l’application ; les erreurs de champ utilisent role="alert", ce que demande le test 2. |
 
 ## Thème 8 — Éléments obligatoires
 
@@ -126,7 +127,7 @@ deux non-conformités suffisent à interdire la mention « partiellement conform
 | **9.1** | L’information est structurée par l’utilisation appropriée de titres | Conforme | Un seul h1 rendu par page dans chacun des deux états (JS actif / inactif), et aucun saut de niveau sur les 9 vues relevées. |
 | **9.2** | La structure du document est cohérente (hors cas particuliers) | Conforme | header, nav nommé, main, aside complémentaire unique et nommé, footer. |
 | **9.3** | Chaque liste est correctement structurée | Conforme | ul/ol/li corrects ; les listes de classements sont redevenues de vraies listes de boutons. |
-| **9.4** | Chaque citation est correctement indiquée | À évaluer | Les extraits de publications sont des reproductions. Les baliser en blockquote est défendable et n’est pas fait ; arbitrage éditorial. |
+| **9.4** | Chaque citation est correctement indiquée | Non conforme | Sur 50 publications relevées en production, 20 contiennent une citation courte entre guillemets français. La page ne contient aucun élément q ni blockquote. |
 | **9.5** | Les balises ne sont pas utilisées uniquement à des fins de présentation | Conforme | Aucune balise structurante détournée à des fins de présentation. |
 
 ## Thème 10 — Présentation de l’information
@@ -135,16 +136,16 @@ deux non-conformités suffisent à interdire la mention « partiellement conform
 | --- | --- | --- | --- |
 | **10.1** | Les feuilles de styles sont utilisées pour contrôler la présentation de l’information | Conforme | Toute la présentation passe par des feuilles de styles ; plus aucun style en ligne depuis la compilation Mitosis. |
 | **10.2** | Le contenu visible porteur d’information est restitué aux technologies d’assistance | Conforme | Aucun contenu visible perdu lorsque les styles sont désactivés. |
-| **10.3** | Le contenu est restitué dans un ordre qui permet sa compréhension au travers de technologies d'assistance | À évaluer | L’ordre du DOM suit l’ordre visuel sur les vues relevées, mais la compréhension de l’ordre de restitution se juge au lecteur d’écran. |
+| **10.3** | Le contenu est restitué dans un ordre qui permet sa compréhension au travers de technologies d'assistance | Conforme | 47 éléments atteignables au clavier sur la page du jour, aucune inversion entre l’ordre du DOM et l’ordre visuel. |
 | **10.4** | Le texte peut être redimensionné jusqu’à 200% sans l’aide d’une technologie d’assistance et sans perte de contenu ou de fonctionnalité (hors cas particuliers) | Conforme | Texte porté à 200 % sans perte : test dédié dans accessibility.spec.ts. |
 | **10.5** | La prise de focus est visible pour chaque élément recevant le focus | Conforme | Chaque arrêt de tabulation porte un indicateur visible, vérifié sur 9 routes. |
 | **10.6** | Chaque composant d'interface recevant le focus est au minimum partiellement visible (hors cas particuliers) | Conforme | Corrigé : le dock fixe masquait entièrement les éléments prenant le focus en bas de fenêtre sur mobile. |
-| **10.7** | Les déclarations de couleurs de fond d’élément et de police sont correctement utilisées | À évaluer | Les couleurs viennent toutes de tokens appariés ; un relevé exhaustif fond/police reste à faire. |
+| **10.7** | Les déclarations de couleurs de fond d’élément et de police sont correctement utilisées | Conforme | Les seules déclarations de couleur sans fond portent sur .rdp-icon, qui ne contient pas de texte ; la seule déclaration de fond sans couleur porte sur html et body, qui fixent la couleur du texte par ailleurs. |
 | **10.8** | Les contenus cachés et les éléments décoratifs sont ignorés par les technologies d’assistance | Conforme | Contenus masqués et décoratifs ignorés : aria-hidden sur les icônes, lien d’évitement hors écran jusqu’au focus. |
 | **10.9** | L'information véhiculée uniquement par la forme, la taille ou la position a une alternative | Conforme | Aucune information portée uniquement par la forme, la taille ou la position. |
 | **10.10** | L’alternative de l'information véhiculée uniquement par la forme, la taille ou la position est pertinente | Non applicable | Voir 10.9. |
 | **10.11** | Les contenus peuvent être présentés sans perte d’information ou de fonctionnalité et sans avoir recours à un double défilement vertical et horizontal (hors cas particuliers) | Conforme | 320 px sans double défilement : test dédié. |
-| **10.12** | Les propriétés d’espacement du texte peuvent être redéfinies par la personne utilisatrice sans perte de contenu ou de fonctionnalité (hors cas particuliers) | À évaluer | Les propriétés d’espacement du texte ne sont pas testées ; le critère est automatisable et ne l’est pas encore. |
+| **10.12** | Les propriétés d’espacement du texte peuvent être redéfinies par la personne utilisatrice sans perte de contenu ou de fonctionnalité (hors cas particuliers) | Conforme | Espacements redéfinis selon WCAG (interligne 1,5, lettres 0,12em, mots 0,16em, paragraphes 2em) : 82 éléments porteurs de texte, aucun tronqué. |
 | **10.13** | La taille de la cible pour les éléments interactifs est d'au moins 24px par 24px (hors cas particuliers) | Conforme | 24 px minimum : axe (target-size) passe, après élargissement des liens de pied de page. |
 
 ## Thème 11 — Formulaires
@@ -165,7 +166,7 @@ deux non-conformités suffisent à interdire la mention « partiellement conform
 | **11.12** | La saisie est facilitée pour chaque champ qui attend une donnée de la personne utilisatrice | Conforme | autocomplete="email". |
 | **11.13** | Chaque information précédemment saisie par la personne utilisatrice est préremplie ou sélectionnable (hors cas particuliers) | Non applicable | Formulaire en une étape : aucune information n’est redemandée. |
 | **11.14** | Les erreurs de saisie sont explicites | Conforme | aria-invalid et aria-describedby relient le message d’erreur à son champ ; le message porte role="alert". |
-| **11.15** | Le contrôle de saisie est accompagné, si nécessaire, des types, formats de données ou suggestions des valeurs attendues | À évaluer | Le contrôle de saisie s’appuie sur type="email" ; la présence d’une suggestion de correction n’est pas évaluée. |
+| **11.15** | Le contrôle de saisie est accompagné, si nécessaire, des types, formats de données ou suggestions des valeurs attendues | Non applicable | Aucune erreur de saisie à accompagner : le seul message est un état de disponibilité du service, et type="email" laisse le contrôle de format au navigateur. |
 | **11.16** | La personne utilisatrice peut modifier, mettre à jour ou récupérer les données saisies dans chaque formulaire qui modifie ou supprime des données, ou qui transmet des réponses à un test ou à un examen, ou dont la validation a des conséquences financières ou juridiques | Non applicable | Aucun formulaire à conséquence juridique ou financière, ni test ou examen. |
 
 ## Thème 12 — Navigation
@@ -192,8 +193,8 @@ deux non-conformités suffisent à interdire la mention « partiellement conform
 | **13.3** | Chaque document bureautique en téléchargement possède, si nécessaire, une version conforme au RGAA (hors cas particuliers) | Non applicable | Aucun document bureautique en téléchargement. |
 | **13.4** | Chaque document bureautique et sa version accessible offrent la même information (hors cas particuliers) | Non applicable | Voir 13.3. |
 | **13.5** | Pour chaque fonctionnalité de conversion d’un document, les informations relatives à l’accessibilité disponibles dans le document source sont conservées dans le document de destination | Non applicable | Aucune fonctionnalité de conversion de document. |
-| **13.6** | Chaque contenu cryptique (art ASCII, émoticone, syntaxe cryptique) a une alternative | À évaluer | Aucun contenu cryptique dans les publications relevées, mais le flux est repris tel quel : un émoji peut apparaître à tout moment. |
-| **13.7** | Chaque alternative de contenu cryptique (art ASCII, émoticône, syntaxe cryptique) est pertinente | À évaluer | Voir 13.6. |
+| **13.6** | Chaque contenu cryptique (art ASCII, émoticone, syntaxe cryptique) a une alternative | Non conforme | Sur 50 publications relevées en production, 23 contiennent un émoji ou un symbole (➡, 👉, 🖤) sans alternative ni aria-hidden. |
+| **13.7** | Chaque alternative de contenu cryptique (art ASCII, émoticône, syntaxe cryptique) est pertinente | Non applicable | Aucune alternative à évaluer, puisqu’il n’en existe pas (voir 13.6). |
 | **13.8** | Les changements brusques de luminosité ou les effets de flash sont correctement utilisés | Non applicable | Aucun effet de flash ni changement brusque de luminosité. |
 | **13.9** | Chaque contenu en mouvement ou clignotant est contrôlable par la personne utilisatrice | Non applicable | Aucun contenu en mouvement ou clignotant. |
 | **13.10** | Le contenu proposé est consultable quelle que soit l’orientation de l’écran (hors cas particuliers) | Conforme | Consultable dans les deux orientations ; aucune contrainte d’orientation. |
@@ -204,7 +205,7 @@ deux non-conformités suffisent à interdire la mention « partiellement conform
 | **13.15** | Les fonctionnalités qui impliquent un mouvement de l’appareil ou vers l’appareil peuvent être satisfaites de manière alternative (hors cas particuliers) | Non applicable | Aucune fonctionnalité liée au mouvement de l’appareil. |
 | **13.16** | Pour chaque application qui intègre une fonctionnalité de répétition des touches, la répétition est ajustable (hors cas particuliers) | Non applicable | Aucune répétition de touches. |
 | **13.17** | Pour chaque composant de verrouillage des touches d'un clavier virtuel ou d'un composant à bascule, son état est restitué d’une part de manière visuelle et d’autre part de manière haptique ou sonore | Non applicable | Aucun clavier virtuel ni composant à bascule verrouillable. |
-| **13.18** | Un mode de l'interface conserve les préférences de la personne utilisatrice (hors cas particulier) | À évaluer | La liste et le classement choisis sont portés par l’URL ; la conservation des préférences entre visites n’est pas évaluée. |
+| **13.18** | Un mode de l'interface conserve les préférences de la personne utilisatrice (hors cas particulier) | Conforme | Aucune taille de police fixée en pixels sur la racine, donc les réglages de police de la personne utilisatrice s’appliquent ; rien ne neutralise forced-color-adjust, donc les réglages de couleurs et de contrastes passent ; aucun mouvement à suspendre. |
 
 ## Thème 14 — Documentation et fonctionnalités d’accessibilité
 

@@ -144,7 +144,7 @@
           </template>
 
           <template v-if="currentView === 'sitemap'">
-            <SitemapPage></SitemapPage>
+            <SitemapPage :recentDays="recentDays"></SitemapPage>
           </template>
 
           <template v-if="currentView === 'newsletter'">
@@ -261,7 +261,7 @@
         </template>
 
         <template v-if="currentView === 'sitemap'">
-          <SitemapPage></SitemapPage>
+          <SitemapPage :recentDays="recentDays"></SitemapPage>
         </template>
 
         <template v-if="currentView === 'newsletter'">
@@ -367,6 +367,7 @@ import SupportPage from "./SupportPage.vue";
 import SourcesPage from "./SourcesPage.vue";
 import AccessibilityPage from "./AccessibilityPage.vue";
 import SitemapPage from "./SitemapPage.vue";
+import type { SitemapDay } from "./SitemapPage.vue";
 import FiltersSheet from "./FiltersSheet.vue";
 import NewsletterPage from "./NewsletterPage.vue";
 import IntroCard from "./IntroCard.vue";
@@ -390,6 +391,9 @@ type ViewKey =
   | "newsletter"
   | "newsletter-coop-medias";
 type AppProps = {
+  // Passed through to the site map, which lists them as plain links: the
+  // calendar it used to point at needs a script on the mobile layout.
+  recentDays?: SitemapDay[];
   layout?: "mobile" | "desktop";
   posts: BlueskyPost[];
   pickedDate: Date;

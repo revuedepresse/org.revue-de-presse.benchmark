@@ -30,12 +30,11 @@ export default function AccessibilityPage(props: AccessibilityPageProps) {
       </p>
 
       <p>
-        Les 126 critères du RGAA&nbsp;5 (version bêta) ont été passés en revue.
-        67 s'appliquent à ce site&nbsp;; 56 sont respectés, aucun n'est en
-        défaut, et 11 restent à évaluer&nbsp;: ce sont ceux qui demandent un
-        jugement humain ou un lecteur d'écran, et ils ne sont pas comptés comme
-        conformes. Tant qu'ils ne sont pas tranchés, aucun taux ne peut être
-        annoncé et l'état reste «&nbsp;non conforme&nbsp;».
+        Les 126 critères du RGAA&nbsp;5 (version bêta) ont été passés en revue,
+        un par un. 65 s'appliquent à ce site&nbsp;: 63 sont respectés et 2 ne
+        le sont pas. Ces deux-là sont décrits ci-dessous plutôt que résumés
+        par un taux, et tant qu'ils ne sont pas corrigés l'état reste
+        «&nbsp;non conforme&nbsp;».
       </p>
 
       <h2 id="acc-done">Ce qui a été fait</h2>
@@ -103,9 +102,8 @@ export default function AccessibilityPage(props: AccessibilityPageProps) {
       <h2 id="acc-limits">Ce qui reste à faire</h2>
       <ul aria-labelledby="acc-limits">
         <li>
-          L'audit n'est pas achevé&nbsp;: la revue des critères est faite, mais
-          onze d'entre eux restent ouverts, et c'est leur examen qui
-          permettrait de déclarer une conformité.
+          Les deux critères en défaut portent sur du texte repris tel qu'il a
+          été publié ailleurs, et aucun n'est corrigé à ce jour.
         </li>
         <li>
           La pertinence des alternatives textuelles, la logique des titres et
@@ -117,9 +115,15 @@ export default function AccessibilityPage(props: AccessibilityPageProps) {
           Le site n'a pas été parcouru avec un lecteur d'écran.
         </li>
         <li>
-          Onze critères restent à évaluer, dont la clarté des intitulés de
-          liens à l'écoute, l'ordre de restitution du contenu et le sort du
-          repli affiché lorsque JavaScript est désactivé.
+          <strong>Les citations courtes ne sont pas balisées</strong> (critère
+          9.4). Deux brèves sur cinq contiennent une citation entre
+          guillemets, reprise telle que publiée, sans balise de citation.
+        </li>
+        <li>
+          <strong>Les émojis n'ont pas d'alternative</strong> (critère 13.6).
+          Près d'une brève sur deux en contient un, repris tel que publié,
+          sans texte de remplacement ni mise à l'écart des technologies
+          d'assistance.
         </li>
       </ul>
 

@@ -17,6 +17,7 @@ import {
 
 import type { ViewKey } from '~/types/page-meta';
 import { dayLeads, headlineOf } from '~/utils/day-excerpt';
+import { readableDate } from '~/utils/markdown-digest';
 import { titleWithHeadline } from '~/utils/page-meta-text';
 
 const props = defineProps<{
@@ -70,6 +71,24 @@ function yesterday(): Date {
   d.setHours(0, 0, 0, 0);
   return d;
 }
+
+// The site map carries the recent editions as plain links, because the
+// calendar it used to point at is behind a script on mobile. Fourteen days
+// is a fortnight of walking-back room without turning the map into the
+// archive; it stops at the list's first collected day.
+const RECENT_DAYS_ON_SITEMAP = 14;
+
+const recentDays = computed(() => {
+  const out: { href: string; label: string }[] = [];
+  const start = props.initialDate ?? yesterday();
+  for (let i = 0; i < RECENT_DAYS_ON_SITEMAP; i += 1) {
+    const d = new Date(start);
+    d.setDate(d.getDate() - i);
+    if (d < minDate.value) break;
+    out.push({ href: `/${ymd(d)}`, label: readableDate(ymd(d)) });
+  }
+  return out;
+});
 
 // The calendar starts on the selected list's first collected day.
 const minDate = computed(() => firstDayOf(selectedListId.value));
@@ -288,6 +307,7 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :today="siteToday"
     :href-for="hrefForDate"
     :loading="loading"
+    :recent-days="recentDays"
     :initial-view="props.initialView ?? 'main'"
     :empty-message-key="props.emptyMessageKey"
     :notice-message-key="props.noticeMessageKey"

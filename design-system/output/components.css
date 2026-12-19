@@ -1210,7 +1210,14 @@
         .rdp-sidebar > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
 
 /* SitemapPage */
-.rdp-sitemap-page code {
+.rdp-sitemap-page__days {
+    margin: var(--separation-1) 0 0;
+    padding-left: var(--separation-2);
+    list-style: none;
+  }
+  .rdp-sitemap-page__days > li { margin: 0 0 var(--separation-1); }
+
+        .rdp-sitemap-page code {
           font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
           font-size: 0.95em;
         }
