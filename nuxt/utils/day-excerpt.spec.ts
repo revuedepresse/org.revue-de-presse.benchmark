@@ -324,3 +324,74 @@ describe('dayLeads', () => {
     expect(dayLeads([{ body: 'Trop court' }])).toEqual({ title: undefined, digest: [] });
   });
 });
+
+describe('square brackets', () => {
+  const STREETPRESS =
+    '[🔴 INFO STREETPRESS] Le fils du directeur général de la police nationale est un cadre d’un groupe néofasciste';
+
+  it('never orphans the closing bracket of a kicker', () => {
+    expect(leadSentence(STREETPRESS)).not.toContain(']');
+  });
+
+  it('drops the kicker whole and keeps the sentence it labels', () => {
+    expect(leadSentence(STREETPRESS)).toBe(
+      'Le fils du directeur général de la police nationale est un cadre d’un groupe néofasciste',
+    );
+  });
+
+  it('drops a kicker whatever decoration precedes it', () => {
+    expect(
+      leadSentence('🔴 [INFO] Le fils du directeur général de la police est un cadre néofasciste'),
+    ).toBe('Le fils du directeur général de la police est un cadre néofasciste');
+  });
+
+  it('keeps a bracket the sentence itself needs', () => {
+    const lead = 'Le ministre affirme que « [les chiffres] ne disent rien du chômage réel ».';
+    expect(leadSentence(lead)).toBe(lead);
+  });
+
+  it('refuses a sentence whose brackets do not close', () => {
+    expect(
+      excerptFor([post('Une phrase avec [un crochet ouvert qui ne se referme jamais ici.')]),
+    ).toBeUndefined();
+  });
+
+  it('offers the next post rather than a broken bracket', () => {
+    expect(
+      excerptFor([
+        post('Une phrase avec [un crochet ouvert qui ne se referme jamais ici.'),
+        post('TotalEnergies condamnée pour pratiques commerciales trompeuses.'),
+      ]),
+    ).toBe('TotalEnergies condamnée pour pratiques commerciales trompeuses.');
+  });
+
+  it('does not let the title’s own cut orphan an opening bracket', () => {
+    const lead = `${'a'.repeat(80)} [une précision que la coupe laisse ouverte]`;
+    const out = headlineOf(lead);
+    expect(out).not.toContain('[');
+    expect(out.endsWith('…')).toBe(true);
+  });
+
+  it('leaves a bracket the cut keeps whole', () => {
+    const lead = `[kicker] ${'a'.repeat(80)} et la suite de la phrase qui dépasse la limite`;
+    expect(headlineOf(lead)).toContain('[kicker]');
+  });
+});
+
+describe('an accented capital opens a sentence like any other letter', () => {
+  it('keeps it where a decoration strip once ate it', () => {
+    for (const lead of [
+      'À Gaza, la famine s’installe durablement selon les observateurs internationaux',
+      'Élisabeth Borne annonce une réforme du lycée professionnel pour la rentrée',
+      'Édouard Philippe se déclare candidat à l’élection présidentielle de 2027',
+    ]) {
+      expect(leadSentence(lead)).toBe(lead);
+    }
+  });
+
+  it('still strips the decoration in front of it', () => {
+    expect(
+      leadSentence('🔴 À Gaza, la famine s’installe durablement selon les observateurs'),
+    ).toBe('À Gaza, la famine s’installe durablement selon les observateurs');
+  });
+});
