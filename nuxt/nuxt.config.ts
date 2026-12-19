@@ -81,7 +81,7 @@ export default defineNuxtConfig({
   // it, because the directory that triggers it never reaches CI.
   srcDir: '.',
 
-  devtools: { enabled: true },
+  devtools: { enabled: process.env.NUXT_DEVTOOLS !== 'false' },
   ssr: true,
 
   devServer: devTls
@@ -106,6 +106,10 @@ export default defineNuxtConfig({
   runtimeConfig: {
     apiBaseUrl: '',
     apiClientSecret: '',
+    tiktokClientKey: '',
+    tiktokClientSecret: '',
+    tiktokRefreshToken: '',
+    tiktokRenderDir: '',
     public: {
       // Ranking the API applies without ?ranking= (HIGHLIGHTS_DEFAULT_RANKING
       // on the API side, end-of-day in production); the ranking picker shows
@@ -140,7 +144,7 @@ export default defineNuxtConfig({
   // is the per-component CSS we strip from the Mitosis-emitted Vue files
   // (see design-system/scripts/post-mitosis.mjs) to avoid Vue SSR hydration
   // warnings.
-  css: ['@tokens/tokens.css', '@design-system-css'],
+  css: [],
 
   vite: {
     server: {
@@ -187,6 +191,7 @@ export default defineNuxtConfig({
       '/[day]',
       '/[day]/**',
       '/bluesky-callback',
+      '/studio/**',
       '/lettre-quotidienne',
       '/lettre-quotidienne-coop-medias',
     ],

@@ -1,6 +1,6 @@
 import type { Ref } from 'vue';
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
-import { cleanText } from '../utils/clean-text';
+import { renderPostBody } from '../utils/clean-text';
 import { formatYmd } from '../utils/dates';
 
 // Shape returned by /api/twitter/highlights — observed payload:
@@ -48,7 +48,7 @@ function mapStatus(raw: RawStatus, fallbackDate: string): BlueskyPost {
     authorName: deriveAuthorName(handle),
     authorHandle: handle,
     authorAvatarUrl: item.avatar_url,
-    body: cleanText(item.text ?? ''),
+    body: renderPostBody(item.text ?? ''),
     publishedAt: new Date(item.date ?? fallbackDate),
     metrics: {
       replies: item.replies ?? 0,

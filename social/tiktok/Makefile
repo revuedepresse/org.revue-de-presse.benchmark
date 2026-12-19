@@ -1,0 +1,49 @@
+SHELL:=/bin/bash
+.ONESHELL:
+.PHONY: install bootstrap post post-dry test typecheck help
+
+install: ## Install Node dependencies (and seed .env.local from .env.local.dist if missing)
+	@pnpm install
+	@if [ ! -f .env.local ]; then cp .env.local.dist .env.local; echo "✓ created .env.local from template — fill in the missing values"; fi
+	@# .env.local carries the TikTok Login Kit credentials. `cp` inherits the
+	@# umask (0644 on the production host), so tighten unconditionally rather
+	@# than only on creation — that also repairs deploys seeded before this
+	@# line existed.
+	@chmod 600 .env.local
+
+bootstrap: ## Interactive: print TikTok Login Kit auth URL, complete OAuth, persist refresh_token
+	@pnpm bootstrap
+
+bootstrap-studio: ## Interactive, with the Direct Post scope /studio/tiktok needs
+	@pnpm bootstrap:studio
+
+bootstrap-begin: ## Print the authorize URL on stdout, remember the verifier, do not prompt
+	@pnpm -s bootstrap:begin
+
+bootstrap-complete: ## Finish the exchange from CALLBACK_URL, do not prompt
+	@test -n "$(CALLBACK_URL)" || (echo "CALLBACK_URL=... is required" >&2; exit 64)
+	@pnpm -s bootstrap:complete '$(CALLBACK_URL)'
+
+
+post: ## Cron entry: render scroll capture + publish to TikTok
+	@pnpm post
+
+post-dry: ## Same as `post` but skips the TikTok publish call
+	@pnpm post:dry
+
+post-all: ## Cron entry: one video per publisher list, in sequence
+	@PUBLISHER_LIST=fr $(MAKE) --no-print-directory post
+	@PUBLISHER_LIST=coop-medias $(MAKE) --no-print-directory post
+
+post-all-dry: ## Same as `post-all` but publishes nothing
+	@PUBLISHER_LIST=fr $(MAKE) --no-print-directory post-dry
+	@PUBLISHER_LIST=coop-medias $(MAKE) --no-print-directory post-dry
+
+test: ## Run unit tests
+	@pnpm test:run
+
+typecheck: ## Run tsc --noEmit
+	@pnpm typecheck
+
+help: ## Show this help
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
