@@ -4,6 +4,8 @@ import { t } from '../utils/i18n';
 type ListItem = { id: string; label: string };
 
 type FiltersSheetProps = {
+  hrefForList?: (id: string) => string;
+  hrefForRanking?: (id: string) => string;
   lists: ListItem[];
   selectedListId?: string;
   rankings: ListItem[];
@@ -33,6 +35,7 @@ export default function FiltersSheet(props: FiltersSheetProps) {
           <SnapshotsList
             items={props.lists}
             selectedId={props.selectedListId}
+            hrefFor={props.hrefForList}
             onSelect={(id: string) => props.onListSelect?.(id)}
           />
         </Show>
@@ -41,6 +44,7 @@ export default function FiltersSheet(props: FiltersSheetProps) {
             items={props.rankings}
             selectedId={props.selectedRankingId}
             headingKey="ranking-list.heading"
+            hrefFor={props.hrefForRanking}
             onSelect={(id: string) => props.onRankingSelect?.(id)}
           />
         </Show>

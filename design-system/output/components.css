@@ -1258,6 +1258,10 @@
         }
         .rdp-snapshots-list__row { display: block; }
         .rdp-snapshots-list__item {
+          /* It is a link now, not a button: it needs the box back, and none
+             of the underline and inherited link colour that come with one. */
+          text-decoration: none;
+          color: inherit;
           display: flex;
           width: 100%;
           box-sizing: border-box;

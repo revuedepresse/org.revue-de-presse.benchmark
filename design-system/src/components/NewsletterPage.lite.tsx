@@ -45,6 +45,9 @@ export default function NewsletterPage(props: NewsletterPageProps) {
       <h1>{t(props.frenchMediaOnly ? 'newsletter.fr-only.heading' : 'newsletter.heading')}</h1>
       <p>{t(props.frenchMediaOnly ? 'newsletter.fr-only.intro' : 'newsletter.intro')}</p>
 
+      {/* A plain form post, with no script between the button and the server:
+          the browser submits it on its own, which is what criterion 7.2 asks
+          of a page shown without JavaScript. Nothing intercepts submit. */}
       <form
         class="rdp-newsletter-page__form"
         method="post"

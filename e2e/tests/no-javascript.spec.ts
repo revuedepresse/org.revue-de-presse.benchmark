@@ -94,3 +94,69 @@ test('a legal document carries no notice at all', async ({ page }) => {
   const seen = await visibleCounts(page);
   expect(seen.text).toBeGreaterThan(1000);
 });
+
+test('switching list is a link, so it works without JavaScript', async ({ page, isMobile }) => {
+  // On a phone the switcher sits in a sheet a script opens, so there the way
+  // to another list is the site map, which lists them in clear.
+  if (isMobile) {
+    await page.goto('/plan-du-site', { waitUntil: 'domcontentloaded' });
+    const links = page.locator('.rdp-sitemap-page__days a[href*="liste="]');
+    expect(await links.count(), 'the site map offers no other list').toBeGreaterThan(0);
+    await expect(links.first()).toBeVisible();
+    return;
+  }
+
+  await page.goto('/2026-05-01', { waitUntil: 'domcontentloaded' });
+
+  const items = page.locator('.rdp-snapshots-list__item');
+  expect(await items.count(), 'no list items rendered').toBeGreaterThan(1);
+
+  // Every item is an anchor with an address, not a button that needs a script.
+  const hrefs = await items.evaluateAll((els) =>
+    els.map((el) => ({ tag: el.tagName.toLowerCase(), href: el.getAttribute('href') }))
+  );
+  for (const { tag, href } of hrefs) {
+    expect(tag, 'a list item is not a link').toBe('a');
+    expect(href, 'a list item has no address').toBeTruthy();
+  }
+  expect(hrefs.some(({ href }) => /[?&](liste|classement)=/.test(href ?? ''))).toBe(true);
+});
+
+test('following that link actually changes the list, with no script running', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto(isMobile ? '/plan-du-site' : '/2026-05-01', { waitUntil: 'domcontentloaded' });
+
+  const other = page
+    .locator(
+      isMobile
+        ? '.rdp-sitemap-page__days a[href*="liste="]'
+        : '.rdp-snapshots-list__item[href*="liste="]'
+    )
+    .first();
+  const href = await other.getAttribute('href');
+  await other.click();
+  await page.waitForLoadState('domcontentloaded');
+
+  expect(page.url()).toContain('liste=');
+  expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(href);
+  await expect(page.locator('[class*="bsky-post__body"]').first()).toBeVisible();
+  expect(await page.locator('[class*="bsky-post__body"]').count()).toBeGreaterThan(0);
+});
+
+test('subscribing to the letter is a plain form post', async ({ page }) => {
+  await page.goto('/lettre-quotidienne', { waitUntil: 'domcontentloaded' });
+
+  const form = page.locator('form.rdp-newsletter-page__form');
+  await expect(form).toHaveAttribute('method', /post/i);
+  const action = await form.getAttribute('action');
+  expect(action, 'the form has nowhere to post to without a script').toBeTruthy();
+
+  // The field the server needs is named and reachable without a script.
+  await expect(page.locator('form.rdp-newsletter-page__form input[type="email"]')).toHaveAttribute(
+    'name',
+    /.+/
+  );
+  await expect(page.locator('form.rdp-newsletter-page__form button[type="submit"]')).toBeVisible();
+});

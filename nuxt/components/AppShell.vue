@@ -78,6 +78,13 @@ function yesterday(): Date {
 // archive; it stops at the list's first collected day.
 const RECENT_DAYS_ON_SITEMAP = 14;
 
+// The same lists the switcher offers, as plain links. On a phone the switcher
+// is behind a sheet a script opens, so without this there was no way to reach
+// another list at all.
+const sitemapLists = computed(() =>
+  lists.map((list) => ({ href: hrefForList(list.id), label: list.label }))
+);
+
 const recentDays = computed(() => {
   const out: { href: string; label: string }[] = [];
   const start = props.initialDate ?? yesterday();
@@ -243,25 +250,37 @@ function onViewChange(view: ViewKey) {
   }
 }
 
-function onListSelect(id: string) {
-  if (!import.meta.client) return;
+// The address selecting a list leads to. The click handler routes to the same
+// place when there is a script to do it, so the two cannot drift: switching
+// list is navigation, and without this the control was a button that did
+// nothing at all with JavaScript off.
+function hrefForList(id: string): string {
   const listId = publisherListFromQuery(id);
   const query = { ...(listId === 'fr' ? {} : { liste: listId }), ...rankingQuery.value };
-  if (route.path === urlForView('sources')) {
-    router.push({ path: route.path, query });
-    return;
-  }
-  router.push({ path: urlForDate(withinList(pickedDate.value, listId)), query });
+  const path =
+    route.path === urlForView('sources')
+      ? route.path
+      : urlForDate(withinList(pickedDate.value, listId));
+  return router.resolve({ path, query }).fullPath;
+}
+
+function onListSelect(id: string) {
+  if (!import.meta.client) return;
+  router.push(hrefForList(id));
+}
+
+function hrefForRanking(id: string): string {
+  // The default ranking needs no ?classement=: keep its address canonical.
+  const { classement: _previous, ...query } = route.query;
+  return router.resolve({
+    path: route.path,
+    query: requestedRanking(id, defaultRanking) ? { ...query, classement: id } : query,
+  }).fullPath;
 }
 
 function onRankingSelect(id: string) {
   if (!import.meta.client || !rankingFromQuery(id)) return;
-  // The default ranking needs no ?classement=: keep its address canonical.
-  const { classement: _previous, ...query } = route.query;
-  router.push({
-    path: route.path,
-    query: requestedRanking(id, defaultRanking) ? { ...query, classement: id } : query,
-  });
+  router.push(hrefForRanking(id));
 }
 
 function onLogoClick() {
@@ -307,7 +326,10 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :today="siteToday"
     :href-for="hrefForDate"
     :loading="loading"
+    :href-for-list="hrefForList"
+    :href-for-ranking="hrefForRanking"
     :recent-days="recentDays"
+    :sitemap-lists="sitemapLists"
     :initial-view="props.initialView ?? 'main'"
     :empty-message-key="props.emptyMessageKey"
     :notice-message-key="props.noticeMessageKey"

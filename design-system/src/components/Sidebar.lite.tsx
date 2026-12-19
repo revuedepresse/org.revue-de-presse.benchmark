@@ -15,6 +15,8 @@ type SidebarProps = {
   yearRange: { min: number; max: number };
   minDate?: Date;
   locale?: Locale;
+  hrefForList?: (id: string) => string;
+  hrefForRanking?: (id: string) => string;
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;
   onDateSelect?: (date: Date) => void;
@@ -55,6 +57,7 @@ export default function Sidebar(props: SidebarProps) {
         <SnapshotsList
           items={props.lists ?? []}
           selectedId={props.selectedListId}
+          hrefFor={props.hrefForList}
           onSelect={(id: string) => props.onListSelect?.(id)}
         />
       </Show>
@@ -63,6 +66,7 @@ export default function Sidebar(props: SidebarProps) {
           items={props.rankings ?? []}
           selectedId={props.selectedRankingId}
           headingKey="ranking-list.heading"
+          hrefFor={props.hrefForRanking}
           onSelect={(id: string) => props.onRankingSelect?.(id)}
         />
       </Show>

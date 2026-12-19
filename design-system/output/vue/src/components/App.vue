@@ -30,6 +30,8 @@
             :minDate="minDate"
             :today="today"
             :hrefFor="hrefFor"
+            :hrefForList="hrefForList"
+            :hrefForRanking="hrefForRanking"
             :locale="locale"
             :onListSelect="(id) => selectList(id)"
             :rankings="rankings"
@@ -144,7 +146,10 @@
           </template>
 
           <template v-if="currentView === 'sitemap'">
-            <SitemapPage :recentDays="recentDays"></SitemapPage>
+            <SitemapPage
+              :recentDays="recentDays"
+              :lists="sitemapLists"
+            ></SitemapPage>
           </template>
 
           <template v-if="currentView === 'newsletter'">
@@ -261,7 +266,10 @@
         </template>
 
         <template v-if="currentView === 'sitemap'">
-          <SitemapPage :recentDays="recentDays"></SitemapPage>
+          <SitemapPage
+            :recentDays="recentDays"
+            :lists="sitemapLists"
+          ></SitemapPage>
         </template>
 
         <template v-if="currentView === 'newsletter'">
@@ -298,6 +306,8 @@
           :selectedListId="selectedListId"
           :rankings="rankings ?? []"
           :selectedRankingId="selectedRankingId"
+          :hrefForList="hrefForList"
+          :hrefForRanking="hrefForRanking"
           :onListSelect="
             (id) => {
               closeFilters();
@@ -367,7 +377,7 @@ import SupportPage from "./SupportPage.vue";
 import SourcesPage from "./SourcesPage.vue";
 import AccessibilityPage from "./AccessibilityPage.vue";
 import SitemapPage from "./SitemapPage.vue";
-import type { SitemapDay } from "./SitemapPage.vue";
+import type { SitemapDay, SitemapList } from "./SitemapPage.vue";
 import FiltersSheet from "./FiltersSheet.vue";
 import NewsletterPage from "./NewsletterPage.vue";
 import IntroCard from "./IntroCard.vue";
@@ -394,6 +404,7 @@ type AppProps = {
   // Passed through to the site map, which lists them as plain links: the
   // calendar it used to point at needs a script on the mobile layout.
   recentDays?: SitemapDay[];
+  sitemapLists?: SitemapList[];
   layout?: "mobile" | "desktop";
   posts: BlueskyPost[];
   pickedDate: Date;
@@ -417,6 +428,8 @@ type AppProps = {
   newsletterSubscribeUrl?: string;
   /** The invitation to the newsletter in the footer, only shown when true (until its release). */
   showNewsletter?: boolean;
+  hrefForList?: (id: string) => string;
+  hrefForRanking?: (id: string) => string;
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;
   onDateSelect?: (date: Date) => void;

@@ -15,7 +15,7 @@ import SupportPage from './SupportPage.lite';
 import SourcesPage from './SourcesPage.lite';
 import AccessibilityPage from './AccessibilityPage.lite';
 import SitemapPage from './SitemapPage.lite';
-import type { SitemapDay } from './SitemapPage.lite';
+import type { SitemapDay, SitemapList } from './SitemapPage.lite';
 import FiltersSheet from './FiltersSheet.lite';
 import NewsletterPage from './NewsletterPage.lite';
 import IntroCard from './IntroCard.lite';
@@ -41,6 +41,7 @@ type AppProps = {
   // Passed through to the site map, which lists them as plain links: the
   // calendar it used to point at needs a script on the mobile layout.
   recentDays?: SitemapDay[];
+  sitemapLists?: SitemapList[];
   layout?: 'mobile' | 'desktop';
   posts: BlueskyPost[];
   pickedDate: Date;
@@ -61,6 +62,8 @@ type AppProps = {
   newsletterSubscribeUrl?: string;
   /** The invitation to the newsletter in the footer, only shown when true (until its release). */
   showNewsletter?: boolean;
+  hrefForList?: (id: string) => string;
+  hrefForRanking?: (id: string) => string;
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;
   onDateSelect?: (date: Date) => void;
@@ -245,6 +248,8 @@ export default function App(props: AppProps) {
               minDate={props.minDate}
               today={props.today}
               hrefFor={props.hrefFor}
+              hrefForList={props.hrefForList}
+              hrefForRanking={props.hrefForRanking}
               locale={props.locale}
               onListSelect={(id: string) => state.selectList(id)}
               rankings={props.rankings}
@@ -318,7 +323,7 @@ export default function App(props: AppProps) {
               <AccessibilityPage />
             </Show>
             <Show when={state.currentView === 'sitemap'}>
-              <SitemapPage recentDays={props.recentDays} />
+              <SitemapPage recentDays={props.recentDays} lists={props.sitemapLists} />
             </Show>
             <Show when={state.currentView === 'newsletter'}>
               <NewsletterPage
@@ -393,7 +398,7 @@ export default function App(props: AppProps) {
             <AccessibilityPage />
           </Show>
           <Show when={state.currentView === 'sitemap'}>
-            <SitemapPage recentDays={props.recentDays} />
+            <SitemapPage recentDays={props.recentDays} lists={props.sitemapLists} />
           </Show>
           <Show when={state.currentView === 'newsletter'}>
             <NewsletterPage
@@ -426,6 +431,8 @@ export default function App(props: AppProps) {
             selectedListId={props.selectedListId}
             rankings={props.rankings ?? []}
             selectedRankingId={props.selectedRankingId}
+            hrefForList={props.hrefForList}
+            hrefForRanking={props.hrefForRanking}
             onListSelect={(id: string) => {
               state.closeFilters();
               state.selectList(id);

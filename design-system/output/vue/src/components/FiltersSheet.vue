@@ -15,6 +15,7 @@
         <SnapshotsList
           :items="lists"
           :selectedId="selectedListId"
+          :hrefFor="hrefForList"
           :onSelect="(id) => onListSelect?.(id)"
         ></SnapshotsList>
       </template>
@@ -24,6 +25,7 @@
           headingKey="ranking-list.heading"
           :items="rankings"
           :selectedId="selectedRankingId"
+          :hrefFor="hrefForRanking"
           :onSelect="(id) => onRankingSelect?.(id)"
         ></SnapshotsList>
       </template>
@@ -41,6 +43,8 @@ type ListItem = {
   label: string;
 };
 type FiltersSheetProps = {
+  hrefForList?: (id: string) => string;
+  hrefForRanking?: (id: string) => string;
   lists: ListItem[];
   selectedListId?: string;
   rankings: ListItem[];

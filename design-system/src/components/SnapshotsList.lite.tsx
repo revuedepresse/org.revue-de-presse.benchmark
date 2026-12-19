@@ -9,6 +9,12 @@ type SnapshotsListProps = {
   presentation?: 'inline' | 'sheet';
   // i18n key of the heading; the publisher lists' one by default.
   headingKey?: string;
+  // The address selecting this item leads to. Switching list is navigation —
+  // it changes ?liste= or ?classement= — so each item is a real link the
+  // browser can follow on its own, and onSelect routes client-side when a
+  // script is there to intercept it. Without one, the item was a <button>
+  // that did nothing at all.
+  hrefFor?: (id: string) => string;
   onSelect?: (id: string) => void;
   onDismiss?: (event?: Event) => void;
 };
@@ -39,15 +45,18 @@ export default function SnapshotsList(props: SnapshotsListProps) {
             <For each={props.items}>
               {(item, index) => (
                 <li class="rdp-snapshots-list__row">
-                  <button
-                    type="button"
+                  <a
                     aria-current={item.id === props.selectedId ? 'true' : undefined}
                     class={`rdp-snapshots-list__item${item.id === props.selectedId ? ' rdp-snapshots-list__item--selected' : ''}`}
-                    onClick={() => props.onSelect?.(item.id)}
+                    href={props.hrefFor ? props.hrefFor(item.id) : undefined}
+                    onClick={(event: MouseEvent) => {
+                      event.preventDefault();
+                      props.onSelect?.(item.id);
+                    }}
                   >
                     <span class="rdp-snapshots-list__item-rank">{index + 1}.</span>
                     <span class="rdp-snapshots-list__item-label">{item.label}</span>
-                  </button>
+                  </a>
                 </li>
               )}
             </For>
@@ -81,6 +90,10 @@ export default function SnapshotsList(props: SnapshotsListProps) {
         }
         .rdp-snapshots-list__row { display: block; }
         .rdp-snapshots-list__item {
+          /* It is a link now, not a button: it needs the box back, and none
+             of the underline and inherited link colour that come with one. */
+          text-decoration: none;
+          color: inherit;
           display: flex;
           width: 100%;
           box-sizing: border-box;

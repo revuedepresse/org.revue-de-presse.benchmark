@@ -17,8 +17,9 @@ import { For, Show } from '@builder.io/mitosis';
 // other day. A bounded list of the latest days is a way in that needs no
 // script, and someone can walk back from any of them.
 export type SitemapDay = { href: string; label: string };
+export type SitemapList = { href: string; label: string };
 
-export default function SitemapPage(props: { recentDays?: SitemapDay[] }) {
+export default function SitemapPage(props: { recentDays?: SitemapDay[]; lists?: SitemapList[] }) {
   return (
     <article class="rdp-document rdp-document--prose rdp-sitemap-page">
       <h1>Plan du site</h1>
@@ -51,7 +52,19 @@ export default function SitemapPage(props: { recentDays?: SitemapDay[] }) {
         <li>
           Trois listes sont proposées pour chaque journée&nbsp;: médias
           français, Coop-médias, et les deux réunies. Le sélecteur de listes
-          se trouve sous le calendrier.
+          se trouve sous le calendrier — et, sur un téléphone, derrière le
+          bouton des filtres, qu'un script ouvre. Les voici donc en clair&nbsp;:
+          <ul class="rdp-sitemap-page__days">
+            <Show when={props.lists}>
+              <For each={props.lists}>
+                {(list: SitemapList) => (
+                  <li key={list.href}>
+                    <a href={list.href}>{list.label}</a>
+                  </li>
+                )}
+              </For>
+            </Show>
+          </ul>
         </li>
       </ul>
 

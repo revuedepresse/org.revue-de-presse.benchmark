@@ -13,6 +13,7 @@
       <SnapshotsList
         :items="lists ?? []"
         :selectedId="selectedListId"
+        :hrefFor="hrefForList"
         :onSelect="(id) => onListSelect?.(id)"
       ></SnapshotsList>
     </template>
@@ -22,6 +23,7 @@
         headingKey="ranking-list.heading"
         :items="rankings ?? []"
         :selectedId="selectedRankingId"
+        :hrefFor="hrefForRanking"
         :onSelect="(id) => onRankingSelect?.(id)"
       ></SnapshotsList>
     </template>
@@ -64,6 +66,8 @@ type SidebarProps = {
   };
   minDate?: Date;
   locale?: Locale;
+  hrefForList?: (id: string) => string;
+  hrefForRanking?: (id: string) => string;
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;
   onDateSelect?: (date: Date) => void;

@@ -118,9 +118,12 @@ export default function AccessibilityPage(props: AccessibilityPageProps) {
           qui n'est pas la même chose que de les entendre.
         </li>
         <li>
-          Deux fonctions demandent encore JavaScript&nbsp;: le changement de
-          liste et l'inscription à la lettre. Le reste du site se lit sans,
-          et le message affiché en l'absence de JavaScript le dit.
+          Le site se lit et se parcourt sans JavaScript&nbsp;: les brèves, le
+          calendrier, le changement de liste et l'inscription à la lettre
+          fonctionnent sans lui. Sur un téléphone, le calendrier et le
+          sélecteur de listes sont derrière un panneau qu'un script ouvre, et
+          c'est le plan du site qui y donne accès&nbsp;: il nomme les
+          dernières journées et les trois listes.
         </li>
         <li>
           Les émojis repris dans les brèves sont laissés à la restitution des

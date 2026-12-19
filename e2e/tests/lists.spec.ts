@@ -6,11 +6,13 @@ import { appShell, postCards } from '../support/selectors';
 const DAY = '/2026-05-01/actualites-du-vendredi-1-mai-2026';
 const LABELS = ['Médias français', 'Coop-médias', 'Médias français + Coop-médias'];
 
-// The entries are buttons, not listbox options: the listbox role promised
-// arrow keys that were never implemented, so it went rather than gaining a
-// roving-focus implementation to maintain. Choosing a list behaves as before.
+// The entries are links, not buttons and not listbox options. The listbox
+// role promised arrow keys that were never implemented, so it went rather
+// than gaining a roving-focus implementation to maintain; and choosing a list
+// is navigation — it changes ?liste= — so a button could not do it without a
+// script, which is what made it a link. Choosing a list behaves as before.
 const listOption = (page: Page, label: string) =>
-  page.getByRole('button').filter({
+  page.getByRole('link').filter({
     has: page.locator('.rdp-snapshots-list__item-label', { hasText: new RegExp(`^${label.replace(/\+/g, '\\+')}$`) }),
   });
 
