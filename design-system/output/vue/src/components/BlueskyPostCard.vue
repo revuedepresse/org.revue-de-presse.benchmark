@@ -51,7 +51,7 @@
           ></a
         >
       </header>
-      <p class="rdp-bsky-post__body">
+      <p class="rdp-bsky-post__body" :lang="post.lang ?? undefined">
         <template :key="index" v-for="(seg, index) in bodySegments">
           <template v-if="seg.kind === 'text'">{{ seg.value }}</template>
 
@@ -123,6 +123,11 @@ export type BlueskyPost = {
   };
   hasMedia?: boolean;
   publicationUrl?: string;
+  // The language of the post text, when the source states one, as a BCP 47
+  // tag. Left undefined the body declares nothing and inherits the page's
+  // French: a lang="" is invalid, and defaulting to "fr" would assert a
+  // language the source never claimed.
+  lang?: string;
 };
 type BlueskyPostCardProps = {
   post: BlueskyPost;

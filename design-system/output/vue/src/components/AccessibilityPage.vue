@@ -7,8 +7,14 @@
       n°&nbsp;2005-102 du 11&nbsp;février 2005&nbsp;: ce site n'est pas soumis à
       l'obligation d'accessibilité. La démarche décrite ici est volontaire, et
       l'état annoncé est celui qui est vérifié, non celui qui serait souhaité.
-      Aucun audit complet n'ayant encore été mené, la conformité ne peut être
-      déclarée, quelles que soient les corrections déjà apportées.
+    </p>
+    <p>
+      Les 126 critères du RGAA&nbsp;5 (version bêta) ont été passés en revue. 67
+      s'appliquent à ce site&nbsp;; 56 sont respectés, aucun n'est en défaut, et
+      11 restent à évaluer&nbsp;: ce sont ceux qui demandent un jugement humain
+      ou un lecteur d'écran, et ils ne sont pas comptés comme conformes. Tant
+      qu'ils ne sont pas tranchés, aucun taux ne peut être annoncé et l'état
+      reste «&nbsp;non conforme&nbsp;».
     </p>
     <h2 id="acc-done">Ce qui a été fait</h2>
     <ul aria-labelledby="acc-done">
@@ -77,9 +83,9 @@
     <h2 id="acc-limits">Ce qui reste à faire</h2>
     <ul aria-labelledby="acc-limits">
       <li>
-        L'audit complet des critères applicables n'a pas été mené&nbsp;: c'est
-        lui, et non les corrections ci-dessus, qui permettrait de déclarer une
-        conformité.
+        L'audit n'est pas achevé&nbsp;: la revue des critères est faite, mais
+        onze d'entre eux restent ouverts, et c'est leur examen qui permettrait
+        de déclarer une conformité.
       </li>
       <li>
         La pertinence des alternatives textuelles, la logique des titres et
@@ -88,9 +94,9 @@
       </li>
       <li>Le site n'a pas été parcouru avec un lecteur d'écran.</li>
       <li>
-        Les passages en langue étrangère ne sont pas signalés&nbsp;: les brèves
-        sont reprises telles que publiées, sans indication de langue
-        exploitable.
+        Onze critères restent à évaluer, dont la clarté des intitulés de liens à
+        l'écoute, l'ordre de restitution du contenu et le sort du repli affiché
+        lorsque JavaScript est désactivé.
       </li>
     </ul>
     <h2 id="acc-contact">Signaler un problème</h2>

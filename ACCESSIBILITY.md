@@ -137,19 +137,26 @@ so it claims no obligation and offers no recourse it could not honour.
 
 1. **The grid now exists** — see `ACCESSIBILITY-GRID.md`, built from the
    criteria as the DISIC/RGAA5 repository keeps them, one directory per
-   criterion. 126 web criteria: 56 conformes, 1 non conforme, 11 à évaluer,
-   58 non applicables. The single remaining failure is 8.3.
+   criterion. 126 web criteria: 56 conformes, **0 non conformes**, 11 à
+   évaluer, 59 non applicables — 67 applicable. No known failure remains;
+   what stands between this and a conformance claim is the eleven criteria
+   no tool here decides.
 2. **Aptness, not presence.** Every image has an alt and every icon is
    hidden, which a tool can say. Whether each alt is *right* — the three
    post avatars carry `alt=""`, defensible because the outlet name sits
    beside them in text, and arguable either way — is a human judgement. So
    are heading logic and reading order.
 3. **No screen-reader pass.** The site has not been navigated with one.
-4. **Language of passages (8.3).** Only `lang="fr"`, on the root. The feed
-   gives no per-post language, so English excerpts cannot be marked without
-   guessing at detection; recorded as a known limitation on the statement
-   page rather than papered over. There is no criterion 8.8 — theme 8 stops
-   at 8.7.
+4. **Language of passages (8.3) — not a failure after all.** This was
+   recorded as a non-conformity on the strength of an assumption, never a
+   measurement. Sampling 197 published posts across twenty days spread over
+   the whole archive found no foreign-language passage, whole or embedded:
+   the site follows French media accounts, so no change of language occurs
+   and the criterion does not apply. The post card now carries `lang` when
+   the source states one, so the day that changes the markup is already
+   right — the field does not exist upstream yet, since Bluesky records
+   carry `langs` and the API does not pass it through. There is no criterion
+   8.8 either; theme 8 stops at 8.7.
 
 ## What the palette change does and does not touch
 

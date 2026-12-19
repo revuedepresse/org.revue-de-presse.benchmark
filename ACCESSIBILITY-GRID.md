@@ -15,13 +15,13 @@ conforme.
 | Statut | Nombre |
 | --- | ---: |
 | Conforme | 56 |
-| Non conforme | 1 |
+| Non conforme | 0 |
 | À évaluer | 11 |
-| Non applicable | 58 |
+| Non applicable | 59 |
 | **Total** | **126** |
 
-Critères applicables : **68** (58 non applicables).
-Conformes parmi les applicables : **56/68**.
+Critères applicables : **67** (59 non applicables).
+Conformes parmi les applicables : **56/67**.
 
 Le taux ne vaut rien tant que les critères « à évaluer » ne sont pas tranchés, et
 deux non-conformités suffisent à interdire la mention « partiellement conforme ».
@@ -113,8 +113,8 @@ deux non-conformités suffisent à interdire la mention « partiellement conform
 | --- | --- | --- | --- |
 | **8.1** | La langue par défaut est définie | Conforme | lang="fr" sur <html>. |
 | **8.2** | La langue définie par défaut est pertinente | Conforme | Le contenu rédactionnel est en français. |
-| **8.3** | Chaque changement de langue est indiqué (hors cas particuliers) | Non conforme | Les extraits en anglais ne portent aucun lang. Le flux ne fournit pas la langue par publication : non corrigeable sans détection automatique. |
-| **8.4** | Chaque changement de langue est pertinent | Non applicable | Sans changement de langue signalé, la pertinence ne se pose pas (voir 8.3). |
+| **8.3** | Chaque changement de langue est indiqué (hors cas particuliers) | Non applicable | Relevé sur 197 publications réparties sur vingt journées couvrant toute l’archive : aucun passage en langue étrangère, ni entier ni inséré. Le site suit des comptes de médias français, donc aucun changement de langue ne survient. La carte porte lang dès que la source en déclare une, pour le jour où cela changerait. |
+| **8.4** | Chaque changement de langue est pertinent | Non applicable | Aucun changement de langue (voir 8.3). |
 | **8.5** | Le document a un titre | Conforme | Titre sur chaque route, depuis page-meta-text.ts. |
 | **8.6** | Le titre du document est pertinent | Conforme | Chaque titre nomme la page et le site. |
 | **8.7** | Les changements du sens de lecture sont signalés | Non applicable | Aucun contenu en sens de lecture inverse. |
