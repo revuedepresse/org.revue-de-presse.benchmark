@@ -1,6 +1,6 @@
 SHELL:=/bin/bash
 .ONESHELL:
-.PHONY: install bootstrap post post-dry test typecheck help
+.PHONY: install bootstrap post post-dry mail-captions mail-captions-print test typecheck help
 
 install: ## Install Node dependencies (and seed .env.local from .env.local.dist if missing)
 	@pnpm install
@@ -38,6 +38,12 @@ post-all: ## Cron entry: one video per publisher list, in sequence
 post-all-dry: ## Same as `post-all` but publishes nothing
 	@PUBLISHER_LIST=fr $(MAKE) --no-print-directory post-dry
 	@PUBLISHER_LIST=coop-medias $(MAKE) --no-print-directory post-dry
+
+mail-captions: ## Mail the day's captions, encrypted (DATE=YYYY-MM-DD to pick a day)
+	@bin/mail-captions.sh $(DATE)
+
+mail-captions-print: ## Same as `mail-captions` but prints the message and sends nothing
+	@bin/mail-captions.sh --print $(DATE)
 
 test: ## Run unit tests
 	@pnpm test:run

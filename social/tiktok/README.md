@@ -68,6 +68,60 @@ Posting publicly is the studio page's job (`/studio/tiktok`), which holds the
 Any other `PUBLISH_MODE` is rejected by env validation (exit 2) and nothing is
 rendered or posted.
 
+## Mailing the captions
+
+`PUBLISH_MODE=inbox` means a human finalises the post: the caption is pasted
+in the TikTok app, beside the video waiting in the inbox, along with the
+first free soundtrack the platform offers that day. The caption therefore has
+to reach whoever is holding the phone.
+
+- **Scheduled**: once a day, after the render, as the equivalent of
+  `make -C social/tiktok mail-captions`. One message carries every list the
+  day produced.
+- **One day**: `make mail-captions DATE=2026-12-19`. The date defaults to
+  yesterday in `Europe/Paris`, which is how the publisher names what it
+  writes.
+- **See it without sending**: `make mail-captions-print`, which composes on
+  stdout and needs no mail server at all.
+
+The message is plain UTF-8 text: each caption under the name of the list it
+covers, verbatim and undecorated, so what is selected on a phone is exactly
+what pastes into the post.
+
+Encryption is not this script's doing. The mail server it hands the message
+to is configured to re-wrap anything addressed to `CAPTION_MAIL_RECIPIENT` as
+PGP/MIME, against that address's OpenPGP key. Because that arrangement lives
+outside this repository and can be changed without anything here noticing,
+the script reads the server's header-check map named by
+`CAPTION_MAIL_FILTER_MAP` and **refuses to send** unless it can see the
+recipient routed through a filter there, ignoring commented-out rules.
+
+What that check can and cannot promise is worth being precise about. It reads
+the map file, so it does not know whether the server still references that map,
+whether the server has been reloaded since the map was edited, or which header
+the rule matches on. Nor can it see the filter fail once the message reaches
+it — a filter that delivers in the clear rather than losing a message it cannot
+encrypt will do so without consulting anything here. The check closes the
+likely clerical failures, not every one.
+
+| `.env.local` key | Meaning |
+|---|---|
+| `CAPTION_MAIL_RECIPIENT` | Who the captions go to. Also selects the encryption key, since the server routes on this address. Empty: the script refuses with exit 65 rather than mailing. |
+| `CAPTION_MAIL_SENDER` | The `From:` the mail carries. Defaults to the recipient. |
+| `CAPTION_MAIL_SUBJECT_PREFIX` | Leading text of the subject, before the date. Defaults to « Légendes TikTok ». |
+| `CAPTION_MAIL_FILTER_MAP` | The server's header-check map, read to confirm it would encrypt. No default. |
+
+### Mail failure exit codes
+
+| Code | Meaning |
+|---|---|
+| 64 | Usage — the date was not `YYYY-MM-DD` |
+| 65 | `CAPTION_MAIL_RECIPIENT` is not set |
+| 66 | That date produced no caption worth mailing |
+| 67 | The server is not configured to encrypt to the recipient — nothing sent |
+| 68 | The mail server refused the message |
+| 69 | A caption is there but could not be read, or the message could not be assembled — nothing sent |
+
 ## Failure exit codes
 
 | Code | Meaning |
