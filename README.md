@@ -13,8 +13,7 @@ Play via Bubblewrap.
 design-system/   Vue components, tokens, i18n + tests
 nuxt/            Nuxt 3 app, TWA tooling, Netlify deploy config
 e2e/             Playwright suite exercising the Nuxt app via a single webServer
-social/bluesky/  daily Bluesky thread CLI (lead + 3 replies, top 3 publications)
-social/linkedin/ daily LinkedIn auto-post CLI (top 10, organization page)
+social/          pnpm workspace: the daily Bluesky, LinkedIn and TikTok posters
 Makefile         top-level orchestration (delegates to per-workspace Makefiles)
 LICENSE          GNU GPL v3.0
 ```
@@ -46,7 +45,7 @@ app through a `webServer` config. CI (`.github/workflows/test.yml`) runs the
 unit, functional and perf suites on every push.
 
 ```bash
-make test                  # nuxt unit + full e2e
+make test                  # nuxt + social unit suites + full e2e
 make e2e-install-browsers  # one-time; chromium + system deps
 make e2e-test-functional   # functional specs against nuxt
 make e2e-test-perf         # lighthouse + web-vitals projects
@@ -61,27 +60,13 @@ full Netlify + TWA workflow.
 
 ## Social publishers
 
-Two daily auto-posters consume the same upstream highlights API, each driven by
-a daily cron entry.
+Three daily auto-posters — Bluesky, LinkedIn and TikTok — read the same upstream
+highlights API, each driven by its own cron entry. They share one pnpm
+workspace under `social/`, with the text cleaning and logging they have in
+common in `social/shared/`.
 
-### Bluesky (`social/bluesky/`)
-
-Posts a 4-post thread — a lead plus one reply per
-outlet — of the previous day's top 3 to
-[`@revue-de-presse.org`](https://bsky.app/profile/revue-de-presse.org) over the
-atproto API (OAuth 2.1 + DPoP + PKCE), mentioning each outlet's verified handle
-when resolvable. A per-day `getAuthorFeed` check and a local state file prevent
-duplicates. Its README covers bootstrap (interactive and headless), exit codes,
-the env-mode workflow and `BLUESKY_ROTATED_STATE_FILE` for CI.
-
-### LinkedIn (`social/linkedin/`)
-
-Posts the previous day's top 10 as a text update
-to the
-[Revue de Presse organization page](https://www.linkedin.com/company/75720423/)
-through the versioned REST API (`/rest/posts`). Its README covers the crontab
-entry, local bootstrap, the required `LINKEDIN_CLIENT_ID`,
-`LINKEDIN_CLIENT_SECRET` and `API_CLIENT_SECRET`, and the annual re-auth.
+Each publisher's README covers its own bootstrap, environment variables, exit
+codes and posting rules.
 
 ## Contributing
 

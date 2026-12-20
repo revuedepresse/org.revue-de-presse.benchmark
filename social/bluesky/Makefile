@@ -1,23 +1,20 @@
 SHELL:=/bin/bash
 .ONESHELL:
-.PHONY: install keygen bootstrap post post-cron post-dry test typecheck help
+include ../common.mk
 
-install: ## Install Node deps (and seed .env.local from .env.local.dist if missing)
-	@# `pnpm env use --global` only works when pnpm was installed via the
-	@# standalone script; brew/npm/corepack installs reject it. Verify Node
-	@# >=24 directly instead so any install method works.
-	@node_major=$$(node -v 2>/dev/null | sed -E 's/^v([0-9]+).*/\1/'); \
-	 if [ -z "$$node_major" ] || [ "$$node_major" -lt 24 ]; then \
-	   echo "✗ Node >=24 required (current: $$(node -v 2>/dev/null || echo 'not installed'))" >&2; \
-	   exit 1; \
-	 fi
-	@which node && node --version
+.PHONY: install env keygen bootstrap post post-cron post-dry test typecheck help
+
+install: check-node ## Install Node dependencies (and seed .env.local from .env.local.dist if missing)
+	@# Installs the whole social workspace: pnpm resolves it from any package.
 	@pnpm install
+	@$(MAKE) --no-print-directory env
+
+env: ## Seed .env.local from the template if missing, and tighten its mode
 	@if [ ! -f .env.local ]; then cp .env.local.dist .env.local; echo "✓ created .env.local from template — fill in the missing values"; fi
 	@# .env.local carries API_CLIENT_SECRET and the OAuth client signing key.
 	@# `cp` inherits the umask (0644 on the production host), so tighten
-	@# unconditionally rather than only on creation — that also repairs
-	@# deploys seeded before this line existed.
+	@# unconditionally rather than only on creation — that also repairs deploys
+	@# seeded before this line existed.
 	@chmod 600 .env.local
 
 keygen: ## Generate the ES256 client key (public half -> nuxt/public/bluesky-jwks.json, private half printed once)

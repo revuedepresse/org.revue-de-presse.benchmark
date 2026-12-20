@@ -5,7 +5,7 @@ import { stdin, stdout } from 'node:process';
 import { loadConfig, ConfigError } from '../src/config.ts';
 import { createLinkedinClient } from '../src/linkedinClient.ts';
 import { writeTokenFile } from '../src/tokenStore.ts';
-import { logger } from '../src/logger.ts';
+import { logger } from '@revue-de-presse/social-shared/logger';
 
 async function main(): Promise<void> {
   const cfg = loadConfig();

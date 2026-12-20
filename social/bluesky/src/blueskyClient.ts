@@ -1,4 +1,4 @@
-import { logger } from './logger.ts';
+import { logger } from '@revue-de-presse/social-shared/logger';
 
 export class BlueskyApiError extends Error {
   constructor(message: string, public readonly cause?: unknown) {

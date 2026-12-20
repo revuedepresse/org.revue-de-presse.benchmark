@@ -13,7 +13,7 @@ import { buildClientMetadata, isConfidential, isLoopbackRedirect, SCOPE } from '
 import { loadClientKeyset } from '../src/keyset.ts';
 import { createRequestLock, lockDirForSessionFile } from '../src/requestLock.ts';
 import { expiryStatus, writeBootstrappedAt } from '../src/sessionLifetime.ts';
-import { logger } from '../src/logger.ts';
+import { logger } from '@revue-de-presse/social-shared/logger';
 
 const EXIT = { OK: 0, CONFIG: 4, BLUESKY: 3 };
 

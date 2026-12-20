@@ -1,4 +1,4 @@
-import { logger } from './logger.ts';
+import { logger } from '@revue-de-presse/social-shared/logger';
 
 export type HandleResolver = {
   resolveHandle: (args: { handle: string }) => Promise<{ data: { did?: string } }>;

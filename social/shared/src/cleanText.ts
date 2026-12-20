@@ -1,7 +1,7 @@
-// Mirrored from next/lib/cleanText.ts. Kept in-workspace rather than imported
-// across workspaces because `next/` is built as a Next app, not a library, and
-// cross-bundler imports are painful. Any change here should be mirrored there
-// (and in org.revue-de-presse.bsky/src/clean_text.pl — that Prolog port now
+// Mirrored from nuxt/utils/clean-text.ts. Kept in this workspace rather than
+// imported across workspaces because the Nuxt app is built as an app, not a
+// library, and cross-bundler imports are painful. Any change here should be
+// mirrored there (and in the upstream Prolog port clean_text.pl, which now
 // runs the same normalisation at the upstream repository write boundary).
 //
 // Role today: legacy-data fallback for rows ingested before the upstream

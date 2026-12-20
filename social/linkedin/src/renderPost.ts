@@ -1,5 +1,5 @@
 import type { Highlight, PublisherList } from './types.ts';
-import { cleanText } from './cleanText.ts';
+import { cleanText } from '@revue-de-presse/social-shared/cleanText';
 
 export type RenderPostOpts = {
   // Whose top 10 this is. Defaults to French media.

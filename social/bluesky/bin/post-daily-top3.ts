@@ -25,7 +25,7 @@ import {
   writeRotatedStateFile,
 } from '../src/stateStore.ts';
 import { hasAuthoredTodayInTz } from '../src/dailyGuard.ts';
-import { logger } from '../src/logger.ts';
+import { logger } from '@revue-de-presse/social-shared/logger';
 import { EXIT, worstExit } from '../src/exitCodes.ts';
 import { PUBLISHER_LISTS, type PublisherList } from '../src/types.ts';
 

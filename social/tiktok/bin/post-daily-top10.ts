@@ -3,7 +3,7 @@ import { config as dotenvConfig } from 'dotenv';
 import { mkdir, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import pino from 'pino';
+import { createLogger } from '@revue-de-presse/social-shared/logger';
 
 import { loadEnv } from '../src/env.ts';
 import {
@@ -57,9 +57,12 @@ async function main(): Promise<number> {
     return 2;
   }
 
-  const logger = pino({
+  // Same behaviour as before the shared factory: TikTok decides on a terminal
+  // by stdout.isTTY and takes its level from the validated env object.
+  const logger = createLogger({
     level: env.LOG_LEVEL,
-    transport: process.stdout.isTTY ? { target: 'pino-pretty' } : undefined,
+    pretty: process.stdout.isTTY,
+    colorize: false,
   });
   const date = env.DATE_OVERRIDE ?? yesterdayParis();
   const list = env.PUBLISHER_LIST;

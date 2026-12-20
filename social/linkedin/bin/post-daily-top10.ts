@@ -11,7 +11,7 @@ import { createFileLock, LockTimeoutError } from '../src/fileLock.ts';
 import { hasPostedFor, recordPost, StateFileError } from '../src/stateStore.ts';
 import { renderPost } from '../src/renderPost.ts';
 import { escapeLittleText } from '../src/littleText.ts';
-import { logger } from '../src/logger.ts';
+import { logger } from '@revue-de-presse/social-shared/logger';
 import { PUBLISHER_LISTS, type Highlight, type PublisherList } from '../src/types.ts';
 
 const EXIT = {
