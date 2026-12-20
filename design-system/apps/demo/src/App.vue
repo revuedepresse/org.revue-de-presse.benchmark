@@ -58,10 +58,8 @@ const showError = ref(false);
 </template>
 
 <style>
-body { margin: 0; background: var(--color-taupe-grey); font-family: Roboto, 'Roboto Fallback', sans-serif;
- font-size-adjust: 0.5176; }
+body { margin: 0; background: var(--color-taupe-grey); font-family: Roboto, 'Roboto Fallback', sans-serif; }
 main { padding: var(--separation-3); display: grid; gap: var(--separation-3); }
 section { display: flex; flex-direction: column; gap: var(--separation-2); align-items: flex-start; }
-h2 { margin: 0; font-family: Signika, 'Signika Fallback', sans-serif;
- font-size-adjust: 0.502; color: var(--color-content-text); }
+h2 { margin: 0; font-family: Signika, 'Signika Fallback', sans-serif; color: var(--color-content-text); }
 </style>

@@ -49,6 +49,5 @@ body,
   padding: 0;
   background: var(--color-taupe-grey);
   font-family: Roboto, 'Roboto Fallback', sans-serif;
-  font-size-adjust: 0.5176;
 }
 </style>

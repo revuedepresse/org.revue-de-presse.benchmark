@@ -9,14 +9,10 @@ const read = (relative: string) =>
 const appVue = read('../app.vue');
 const components = read('../../design-system/src/styles/components.css');
 
-/**
- * Each web font, the local face whose metrics stand in for it, and that
- * font's x-height as a fraction of the em — the aspect font-size-adjust
- * equalises, measured from the shipped faces.
- */
+/** Each web font and the local face whose metrics stand in for it. */
 const PAIRS = [
-  { web: 'Signika', fallback: 'Signika Fallback', aspect: '0.502' },
-  { web: 'Roboto', fallback: 'Roboto Fallback', aspect: '0.5176' },
+  { web: 'Signika', fallback: 'Signika Fallback' },
+  { web: 'Roboto', fallback: 'Roboto Fallback' },
 ] as const;
 
 describe('metric-matched fallback faces', () => {
@@ -49,19 +45,3 @@ describe('metric-matched fallback faces', () => {
   });
 });
 
-describe('font-size-adjust', () => {
-  // local() fails on Android, so the fallback faces above are inert there.
-  // font-size-adjust needs no local() and reaches that path too.
-  it.each(PAIRS)('is set to $web\'s own aspect wherever it is used', ({ web, aspect }) => {
-    const rules = [...appVue.matchAll(/\{[^{}]*\}/g), ...components.matchAll(/\{[^{}]*\}/g)]
-      .map((m) => m[0])
-      .filter((rule) => new RegExp(`font-family:\\s*${web},`).test(rule));
-
-    expect(rules.length, `no rule sets a ${web} stack`).toBeGreaterThan(0);
-    for (const rule of rules) {
-      expect(rule, `${web} stack without font-size-adjust: ${rule.slice(0, 90)}`).toContain(
-        `font-size-adjust: ${aspect}`,
-      );
-    }
-  });
-});

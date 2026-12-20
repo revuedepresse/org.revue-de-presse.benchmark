@@ -8,10 +8,35 @@
 
 import { createRequire } from 'node:module';
 
-// playwright is not a dependency of this app; it is pinned once, by the
-// publisher that needs it, and borrowed here rather than installed twice.
-const require = createRequire(new URL('../../social/tiktok/package.json', import.meta.url));
-const { chromium } = require('playwright');
+/** Where a browser driver already exists, in preference order. */
+const DRIVERS = [
+  ['../../e2e/package.json', '@playwright/test'],
+  ['../../social/tiktok/package.json', 'playwright'],
+];
+
+/**
+ * Playwright is not a dependency of this app: the packages that drive a
+ * browser already pin it, so it is borrowed rather than installed a third
+ * time.
+ *
+ * Resolved when a browser is actually wanted, never at import. The unit
+ * tests import this module for its pure helpers, and the job that runs
+ * them installs this app alone — a require at module scope failed CI for
+ * exactly that reason.
+ *
+ * @returns {{ chromium: any }}
+ */
+function playwright() {
+  const tried = [];
+  for (const [base, specifier] of DRIVERS) {
+    try {
+      return createRequire(new URL(base, import.meta.url))(specifier);
+    } catch {
+      tried.push(specifier);
+    }
+  }
+  throw new Error(`no browser driver found; install one of: ${tried.join(', ')}`);
+}
 
 const CHROME_FALLBACK = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1259/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
 
@@ -106,6 +131,7 @@ const OBSERVE = () => {
 };
 
 async function runOnce(url, opts) {
+  const { chromium } = playwright();
   const attached = Boolean(opts.cdp);
   const browser = attached
     ? await chromium.connectOverCDP(opts.cdp)

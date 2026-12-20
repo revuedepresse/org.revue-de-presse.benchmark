@@ -23,19 +23,16 @@
   padding: var(--separation-3);
   color: var(--color-content-text);
   font-family: Roboto, 'Roboto Fallback', sans-serif;
-  font-size-adjust: 0.5176;
 }
 
 .rdp-document h1 {
   font-family: Signika, 'Signika Fallback', sans-serif;
-  font-size-adjust: 0.502;
   color: var(--color-brand);
   margin: 0 0 var(--separation-2);
 }
 
 .rdp-document h2 {
   font-family: Signika, 'Signika Fallback', sans-serif;
-  font-size-adjust: 0.502;
   color: var(--color-brand);
   font-size: var(--font-size-status-text);
   margin: var(--separation-2) 0 var(--separation-1);
@@ -101,7 +98,6 @@
           background: var(--alert-bg-empty);
           color: var(--alert-fg-empty);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-content);
           border-radius: var(--radius-default);
         }
@@ -121,7 +117,6 @@
           background: var(--color-content-background);
           color: var(--color-content-font);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-content);
           border-radius: 0 0 var(--radius-default) 0;
           text-decoration: underline;
@@ -138,7 +133,6 @@
           background: var(--color-taupe-grey);
           min-height: 100dvh;
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           color: var(--color-content-text);
         }
         /* The header ribbon stays full-viewport-wide so the white band
@@ -172,7 +166,6 @@
           margin: 0;
           padding: var(--separation-1) var(--separation-2);
           font-family: Signika, 'Signika Fallback', sans-serif;
-          font-size-adjust: 0.502;
           font-size: var(--font-size-content);
           color: var(--color-brand);
           background: var(--color-white);
@@ -231,7 +224,6 @@
           color: var(--color-brand);
           padding: var(--separation-1) var(--separation-2);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-content);
           cursor: pointer;
         }
@@ -326,7 +318,6 @@
           background: var(--color-white);
           border-bottom: 1px solid var(--color-border);
           font-family: Signika, 'Signika Fallback', sans-serif;
-          font-size-adjust: 0.502;
         }
         .rdp-app-header--desktop { padding: var(--separation-1) var(--separation-3); }
         .rdp-app-header__home {
@@ -344,7 +335,6 @@
           color: var(--link-fg-on-light);
           text-decoration: none;
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-content);
         }
         .rdp-app-header__myspace[aria-disabled=true] {
@@ -372,12 +362,10 @@
           display: grid;
           gap: var(--separation-1);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
         }
         .rdp-auth-card__title {
           margin: 0;
           font-family: Signika, 'Signika Fallback', sans-serif;
-          font-size-adjust: 0.502;
           color: var(--color-content-text);
           text-align: center;
         }
@@ -394,7 +382,6 @@
           margin: 0;
           box-sizing: border-box;
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-footer-paragraph);
           line-height: var(--line-height-base);
           overflow: hidden;
@@ -405,7 +392,6 @@
           align-items: center;
           gap: var(--separation-1);
           font-family: Signika, 'Signika Fallback', sans-serif;
-          font-size-adjust: 0.502;
           font-size: var(--font-size-footer-title);
           line-height: 30px;
           margin: calc(3 * var(--separation-1)) 0 var(--separation-1);
@@ -523,7 +509,6 @@
           border-radius: var(--radius-default);
           padding: var(--separation-2);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           color: var(--color-content-text);
           display: flex;
           flex-direction: column;
@@ -614,7 +599,6 @@
           border: none;
           cursor: pointer;
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-content);
           padding: var(--separation-1) var(--separation-2);
           border-radius: var(--radius-default);
@@ -638,8 +622,7 @@
         .rdp-button--form { width: 100%; padding: var(--separation-2); }
 
 /* Calendar */
-.rdp-calendar { font-family: Roboto, 'Roboto Fallback', sans-serif;
- font-size-adjust: 0.5176; }
+.rdp-calendar { font-family: Roboto, 'Roboto Fallback', sans-serif; }
         .rdp-calendar--inline {
           background: var(--color-white);
           border: 1px solid var(--color-border);
@@ -666,7 +649,6 @@
              month bar / day grid below it. */
           border-radius: var(--radius-default) var(--radius-default) 0 0;
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
         }
         .rdp-calendar-action-bar--bottom {
           border-radius: 0;
@@ -736,7 +718,6 @@
           align-items: center;
           padding: var(--separation-1) var(--separation-2);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
         }
         .rdp-calendar-month-bar__pill {
           flex: 0 0 auto;
@@ -793,7 +774,6 @@
           align-items: center;
           gap: var(--separation-1);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-content);
           color: var(--color-content-text);
           cursor: pointer;
@@ -813,7 +793,6 @@
           border-collapse: separate;
           border-spacing: 2px;
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-calendar-month-day-cell);
         }
         .rdp-date-grid__caption {
@@ -868,8 +847,7 @@
         }
 
 /* EmailField */
-.rdp-textfield { display: flex; flex-direction: column; gap: 4px; font-family: Roboto, 'Roboto Fallback', sans-serif;
- font-size-adjust: 0.5176; }
+.rdp-textfield { display: flex; flex-direction: column; gap: 4px; font-family: Roboto, 'Roboto Fallback', sans-serif; }
         .rdp-textfield__label {
           font-size: var(--font-size-publication-date);
           color: var(--color-content-text);
@@ -902,7 +880,6 @@
             margin: 0;
             padding-left: var(--separation-1);
             font-family: Roboto, 'Roboto Fallback', sans-serif;
-            font-size-adjust: 0.5176;
           }
 
 /* FiltersSheet */
@@ -923,7 +900,6 @@
             color: var(--form-error-fg);
             font-size: var(--font-size-publication-date);
             font-family: Roboto, 'Roboto Fallback', sans-serif;
-            font-size-adjust: 0.5176;
             margin-top: var(--separation-1);
           }
           .rdp-form-error__item { margin: 0; }
@@ -938,7 +914,6 @@
           border-radius: var(--radius-default);
           padding: var(--separation-2);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-status-text);
           display: flex;
           flex-direction: column;
@@ -973,7 +948,6 @@
           color: var(--link-fg-on-light);
           text-decoration: none;
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
         }
         .rdp-link--underline { text-decoration: underline; }
         .rdp-link--plain { color: inherit; }
@@ -988,7 +962,6 @@
         }
         .rdp-logo__wordmark {
           font-family: Signika, 'Signika Fallback', sans-serif;
-          font-size-adjust: 0.502;
           font-size: 24px;
           color: var(--color-brand);
         }
@@ -1011,7 +984,6 @@
           display: inline-flex;
           gap: var(--separation-2);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-vanity-metric);
           line-height: var(--line-spacing-vanity-metric, 25px);
         }
@@ -1049,7 +1021,6 @@
           border: 1px solid var(--color-brand);
           border-radius: var(--radius-default);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-content);
         }
         .rdp-month-picker__item {
@@ -1072,7 +1043,6 @@
 /* NewsletterPage */
 .rdp-newsletter-page h2 {
           font-family: Signika, 'Signika Fallback', sans-serif;
-          font-size-adjust: 0.502;
           color: var(--color-brand);
           font-size: var(--font-size-status-text);
           margin: var(--separation-3) 0 var(--separation-1);
@@ -1123,7 +1093,6 @@
           border-radius: var(--radius-default);
           padding: var(--separation-1) var(--separation-3);
           font-family: Signika, 'Signika Fallback', sans-serif;
-          font-size-adjust: 0.502;
           font-size: var(--font-size-content);
           font-weight: bold;
           cursor: pointer;
@@ -1196,22 +1165,19 @@
           padding: var(--separation-3);
           border-radius: var(--radius-default);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           color: var(--color-content-text);
           max-width: 360px;
         }
         .rdp-notice__headline {
           margin: 0 0 var(--separation-1);
           font-family: Signika, 'Signika Fallback', sans-serif;
-          font-size-adjust: 0.502;
           font-size: var(--font-size-status-text);
           color: var(--color-vanity-metric-like);
         }
         .rdp-notice__body { margin: 0; font-size: var(--font-size-content); }
 
 /* PasswordField */
-.rdp-textfield { display: flex; flex-direction: column; gap: 4px; font-family: Roboto, 'Roboto Fallback', sans-serif;
- font-size-adjust: 0.5176; }
+.rdp-textfield { display: flex; flex-direction: column; gap: 4px; font-family: Roboto, 'Roboto Fallback', sans-serif; }
         .rdp-textfield__label {
           font-size: var(--font-size-publication-date);
           color: var(--color-content-text);
@@ -1274,7 +1240,6 @@
           border: 1px solid var(--color-border);
           border-radius: var(--radius-default);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
         }
         .rdp-snapshots-list--sheet { position: fixed; inset: 0; display: grid; align-items: end; }
         .rdp-snapshots-list__scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); }
@@ -1311,7 +1276,6 @@
           color: var(--color-content-text);
           cursor: pointer;
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-content);
           text-align: left;
         }
@@ -1412,7 +1376,6 @@
           padding: calc(3 * var(--separation-2)) var(--separation-2);
           color: var(--color-light-grey);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-content);
         }
         .rdp-spinner__ring {
@@ -1440,8 +1403,7 @@
 
 
 /* TextField */
-.rdp-textfield { display: flex; flex-direction: column; gap: 4px; font-family: Roboto, 'Roboto Fallback', sans-serif;
- font-size-adjust: 0.5176; }
+.rdp-textfield { display: flex; flex-direction: column; gap: 4px; font-family: Roboto, 'Roboto Fallback', sans-serif; }
         .rdp-textfield__label {
           font-size: var(--font-size-publication-date);
           color: var(--color-content-text);
@@ -1491,7 +1453,6 @@
           border: 1px solid var(--color-brand);
           border-radius: var(--radius-default);
           font-family: Roboto, 'Roboto Fallback', sans-serif;
-          font-size-adjust: 0.5176;
           font-size: var(--font-size-content);
         }
         .rdp-year-picker__item {
