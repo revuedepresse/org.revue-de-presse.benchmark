@@ -68,6 +68,19 @@ describe('createEnvSessionStore', () => {
     expect(() => createEnvSessionStore('!!!not-base64!!!')).toThrow();
   });
 
+  it('keeps the underlying parse failure as the error cause', () => {
+    // The decoded value is session material, so the message stays generic and
+    // the parser's own error travels in `cause` for whoever reads the log.
+    let caught: unknown;
+    try {
+      createEnvSessionStore('!!!not-base64!!!');
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(Error);
+    expect((caught as Error).cause).toBeInstanceOf(Error);
+  });
+
   it('captures the latest set() value so the CLI can write a rotated-session file', async () => {
     const blob = { did: 'did:plc:abc', session: { v: 1 } };
     const b64 = Buffer.from(JSON.stringify(blob), 'utf8').toString('base64');

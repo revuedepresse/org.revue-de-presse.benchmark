@@ -1,5 +1,10 @@
 :root {
-  /* Foundation — colour. Sourced from research/live-tokens.json, except
+  /* The palette is light-only; saying so lets the browser paint scrollbars,
+     form controls and the canvas to match instead of following the OS. */
+  color-scheme: light;
+
+  /* Foundation — colour. Sourced from live-tokens.json beside this file,
+     except
      where a production value could not clear RGAA 5 criterion 3.2: those
      are darkened along the same hue and flagged below. tests/unit/
      contrast.test.ts holds the ratios to the pairs they are painted in. */

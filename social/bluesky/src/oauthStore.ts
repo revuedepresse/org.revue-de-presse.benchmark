@@ -98,7 +98,7 @@ export function createEnvSessionStore<T = unknown>(b64: string): EnvSessionStore
       throw new Error('missing did or session');
     }
   } catch (err) {
-    throw new Error(`BLUESKY_OAUTH_SESSION is not valid base64-encoded JSON: ${(err as Error).message}`);
+    throw new Error('BLUESKY_OAUTH_SESSION is not valid base64-encoded JSON', { cause: err });
   }
   const memory = new Map<string, T>();
   memory.set(initial.did, initial.session);

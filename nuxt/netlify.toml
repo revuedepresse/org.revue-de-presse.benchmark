@@ -45,3 +45,17 @@
   for = "/.well-known/apple-app-site-association"
   [headers.values]
     Content-Type = "application/json"
+
+# These cover only what Netlify's CDN serves without invoking the function;
+# a rendered page gets them from nuxt.config.ts's routeRules instead. The two
+# lists are held to the same values by utils/security-headers.spec.ts.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
+    Cross-Origin-Resource-Policy = "same-site"
+    Content-Security-Policy = "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'report-sample'; style-src 'self' 'report-sample'; img-src 'self' data: https://cdn.bsky.app; font-src 'self'; connect-src 'self' https://api.revue-de-presse.org; manifest-src 'self'; form-action 'self' https://api.revue-de-presse.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"

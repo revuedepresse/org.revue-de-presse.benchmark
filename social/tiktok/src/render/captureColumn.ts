@@ -47,6 +47,10 @@ export async function captureColumn(opts: RecordOpts): Promise<CapturedColumn> {
     const context = await browser.newContext({
       viewport: { width: 540, height: 960 },
       deviceScaleFactor: DEVICE_SCALE_FACTOR,
+      // addStyleTag below injects a <style> element, which the site's
+      // style-src refuses. The capture renders the page, it does not audit
+      // the policy, and this browser is never a visitor's.
+      bypassCSP: true,
     });
     const page = await context.newPage();
 
