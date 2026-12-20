@@ -1,58 +1,39 @@
 # Measuring Core Web Vitals for a page
 
 ```sh
-# one deployment
-node scripts/measure-vitals.mjs --baseline https://revue-de-presse.org
-
-# a change against production, interleaved
-node scripts/measure-vitals.mjs \
-  --baseline https://revue-de-presse.org \
-  --candidate https://deploy-preview-400--revue-de-presse-org.netlify.app \
-  --path /sources --runs 6
-
-# against real Android Chrome, over adb
+node scripts/measure-vitals.mjs --baseline <url>                       # one deployment
+node scripts/measure-vitals.mjs --baseline <prod> --candidate <preview> \
+  --path /sources --runs 6                                             # A/B, interleaved
 adb forward tcp:9333 localabstract:chrome_devtools_remote
-node scripts/measure-vitals.mjs --baseline https://revue-de-presse.org --cdp http://127.0.0.1:9333
+node scripts/measure-vitals.mjs --baseline <url> --cdp http://127.0.0.1:9333
 ```
 
-Reports CLS with its shift sources, FCP, LCP and INP per run, each against its
-Core Web Vitals band, plus the computed `font-family` and every `@font-face`
-status. Arms are interleaved, so machine drift hits both equally.
+Per run: CLS with shift sources, FCP, LCP, INP, each against its band; plus
+the computed `font-family` and every `@font-face` status.
 
-## Four ways this measurement lies
+## Five ways this lies
 
-Each of these produced a confident, wrong answer while this harness was being
-built. They are the reason the script works the way it does.
+Each produced a confident wrong answer while this was being built.
 
-**Rewriting responses invalidates the comparison.** Making the two arms differ
-with `page.route()` plus `route.fetch()` sends that request through
-Playwright's own stack, which the CDP network emulation does not govern. The
-intercepted arm gets un-throttled bytes and looks far faster — once by 2.2
-seconds, which read as a regression that did not exist. Differ by deployment
-or by build, never by rewriting a response in flight.
+- **`page.route()` to differ the arms.** `route.fetch()` bypasses CDP
+  throttling, so that arm gets un-throttled bytes. Faked a 2.2 s regression.
+  Differ by deployment or build, never by rewriting a response.
+- **No throttling.** The font arrives before first paint, every arm reads
+  `0.0000`. That is the harness failing, not the page passing. A CLS result
+  taken with `--no-throttle` is void.
+- **Synthetic clicks.** `page.mouse.down()` leaves `interactionId` unset, so
+  INP comes back empty. Only `Input.dispatchTouchEvent` counts.
+- **Declared is not applied.** `local()` fails on Android: a correct fallback
+  face reports `status: error` and does nothing. Read the face statuses.
+- **Applied is not effective.** `font-size-adjust` equalises x-height; a
+  swap reflow is an advance-width mismatch. It measured byte-identical to
+  omitting it — and any value that moved the fallback rescaled the web font
+  and clipped text at 200% zoom. Measure the effect, not the declaration.
 
-**Without throttling, nothing shifts.** A font served from localhost, or over
-a fast link, arrives before first paint, so a swap-induced reflow never
-happens and every arm reads `0.0000`. That is the harness failing to create
-the condition, not the page being clean. `--no-throttle` exists for isolating
-other questions; a CLS result taken with it is void.
+Mobile *emulation* resolves the desktop's fonts; for an Android font
+question, attach with `--cdp`.
 
-**Synthetic clicks do not produce INP.** `page.mouse.down()` leaves
-`interactionId` unset, so the event never counts as an interaction and INP
-comes back empty. Real touch through `Input.dispatchTouchEvent` does count.
+## Limits
 
-**Declared is not applied.** A `@font-face` can be in the CSS, correct, and
-inert: `local()` lookups fail on Android, so a metric-matched fallback reports
-`status: error` there and the page silently keeps the behaviour it had. The
-report prints every face's status for this reason — read it before believing a
-font change works. Mobile *emulation* in desktop Chrome resolves the desktop's
-fonts, so it cannot answer an Android font question; attach to a device or an
-emulator with `--cdp`.
-
-## What it cannot tell you
-
-Lab numbers from one machine. Field data — what users on their own phones and
-networks actually get — comes from CrUX, via its API with a key or the Core
-Web Vitals report in Search Console, and it is the only arbiter that counts
-for ranking. A splash screen is outside the document, so no metric here sees
-it; that needs an installed build on a device.
+Lab, one machine. Field data is CrUX — its API with a key, or Search
+Console. A splash screen is outside the document: no metric here sees it.
