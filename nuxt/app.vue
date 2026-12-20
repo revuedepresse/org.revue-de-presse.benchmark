@@ -22,12 +22,32 @@
   font-style: normal;
   font-display: swap;
 }
+
+/* Arial standing in for each web font at that font's own metrics, so the swap
+   font-display asks for changes glyphs without changing line boxes. The
+   percentages are measured from the shipped woff2 files, not estimated. */
+@font-face {
+  font-family: 'Signika Fallback';
+  src: local('Arial');
+  size-adjust: 94.68%;
+  ascent-override: 95.05%;
+  descent-override: 29.57%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Roboto Fallback';
+  src: local('Arial');
+  size-adjust: 97.48%;
+  ascent-override: 105.66%;
+  descent-override: 28.72%;
+  line-gap-override: 0%;
+}
 html,
 body,
 #__nuxt {
   margin: 0;
   padding: 0;
   background: var(--color-taupe-grey);
-  font-family: 'Roboto', sans-serif;
+  font-family: Roboto, 'Roboto Fallback', sans-serif;
 }
 </style>

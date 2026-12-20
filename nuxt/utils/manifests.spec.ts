@@ -66,3 +66,27 @@ describe('Android app version', () => {
     expect(twaManifest.minSdkVersion).toBeGreaterThanOrEqual(24);
   });
 });
+
+describe('splash screen', () => {
+  // The splash shows the icon on background_color, then the page paints its
+  // own background. When the two differ the handoff flashes — visible only
+  // to installed and Android users, and invisible to every layout metric.
+  const pageBackground = readFileSync(
+    fileURLToPath(new URL('../../design-system/src/tokens/tokens.css', import.meta.url)),
+    'utf8',
+  ).match(/--color-taupe-grey:\s*(#[0-9a-f]{6})/i)?.[1];
+
+  it('hands over to the page without a flash', () => {
+    expect(pageBackground).toBeDefined();
+    expect(webManifest.background_color).toBe(pageBackground);
+  });
+
+  it('is the same colour in the Android app', () => {
+    expect(twaManifest.backgroundColor).toBe(webManifest.background_color);
+  });
+
+  it('keeps the brand colour on the toolbar, which is not the splash', () => {
+    expect(webManifest.theme_color).toBe('#006663');
+    expect(twaManifest.themeColor).toBe(webManifest.theme_color);
+  });
+});
