@@ -2,8 +2,7 @@
 
 A minimal Nuxt 3 application that mounts the
 `@revue-de-presse/design-system` Vue components directly from
-`../design-system/output/vue/src` (no publish step — the design system
-regenerates them via `pnpm --filter design-system build:mitosis`).
+`../design-system/src` (no publish step, no build step).
 
 ## Prerequisites
 
@@ -34,7 +33,7 @@ Both are server-only — the secret never reaches the browser. Copy
 - `nuxt.config.ts` aliases `@design-system`, `@tokens`, and `@icons` at the
   emitted Vue tree, the foundation tokens, and the icon sprite.
 - `plugins/sprite.client.ts` injects the SVG sprite into `<body>` on client
-  mount so Mitosis-emitted `<use href="#name" />` references resolve.
+  mount so the components' `<use href="#name" />` references resolve.
 - `composables/useSampleData.ts` provides a small fixture of sample posts and
   lists used by `app.vue`.
 - `app.vue` mounts the `<App>` organism, switches `layout` between `mobile`

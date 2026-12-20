@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { stylesFor } from './_styles';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
@@ -80,12 +81,12 @@ describe('text the criteria do not touch', () => {
 describe('the post card renders those pieces as markup', () => {
   const card = () =>
     readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), '../../src/components/BlueskyPostCard.lite.tsx'),
+      join(dirname(fileURLToPath(import.meta.url)), '../../src/components/BlueskyPostCard.vue'),
       'utf8'
     );
 
   it('puts a citation in a <q>', () => {
-    expect(card()).toMatch(/<q>/);
+    expect(card()).toMatch(/<q\s*>/);
   });
 
   it('hides a decoration from assistive technologies', () => {
@@ -95,7 +96,7 @@ describe('the post card renders those pieces as markup', () => {
   });
 
   it('spells out the guillemets rather than trusting the user agent locale', () => {
-    expect(card()).toMatch(/quotes:/);
+    expect(stylesFor('BlueskyPostCard')).toMatch(/quotes:/);
   });
 
   it('feeds its text through the refiner', () => {

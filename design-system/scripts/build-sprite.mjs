@@ -117,7 +117,7 @@ function nameFromFile(filename) {
 
 const files = readdirSync(legacyIconsDir)
   .filter((f) => f.endsWith('.svg'))
-  // Skip the standalone logo file — we already ship assets/logo.svg shipped via Logo.lite.tsx.
+  // Skip the standalone logo file — we already ship assets/logo.svg shipped via Logo.vue.
   .filter((f) => f !== 'logo-revue-de-presse.svg')
   .sort();
 

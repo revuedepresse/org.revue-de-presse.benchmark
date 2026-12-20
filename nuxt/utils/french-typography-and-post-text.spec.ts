@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderPostBody } from './clean-text';
-import { refinePostText } from '../../design-system/output/vue/src/utils/post-text';
+import { refinePostText } from '../../design-system/src/utils/post-text';
 
 // Two stages transform a post body, and they were written apart: the
 // typographic fixers run here, in the composable, and the accessibility pass

@@ -134,16 +134,15 @@ export default defineNuxtConfig({
   },
 
   alias: {
-    '@design-system': fileURLToPath(new URL('../design-system/output/vue/src', import.meta.url)),
-    '@design-system-css': fileURLToPath(new URL('../design-system/output/components.css', import.meta.url)),
+    '@design-system': fileURLToPath(new URL('../design-system/src', import.meta.url)),
+    '@design-system-css': fileURLToPath(new URL('../design-system/src/styles/components.css', import.meta.url)),
     '@tokens': fileURLToPath(new URL('../design-system/src/tokens', import.meta.url)),
     '@icons': fileURLToPath(new URL('../design-system/src/icons', import.meta.url)),
   },
 
-  // tokens.css is the design-system's foundation (vars). components.css
-  // is the per-component CSS we strip from the Mitosis-emitted Vue files
-  // (see design-system/scripts/post-mitosis.mjs) to avoid Vue SSR hydration
-  // warnings.
+  // tokens.css is the design-system's foundation (vars). components.css is
+  // the shared per-component sheet; both are imported where they are needed
+  // rather than globally, to avoid Vue SSR hydration warnings.
   css: [],
 
   vite: {

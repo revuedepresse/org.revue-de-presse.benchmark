@@ -96,7 +96,7 @@ Two render sizes, **24×24 px** and **32×32 px**, matching the XD design. Imple
 
 - **Keys:** `kebab-case`, dotted by component, e.g. `auth.login.email-label`, `calendar.weekday.monday-short`, `errors.password.too-short`.
 - **Default locale:** `fr-FR` (the design and live site are French).
-- **Mechanism:** components accept either a `t(key)` function via dependency injection (works in every Mitosis target) **or** literal string props with the key as the *prop name's contract*. Default is DI; literal-prop is the fallback for SSG/Alpine.
+- **Mechanism:** components accept either a `t(key)` function via dependency injection **or** literal string props with the key as the *prop name's contract*. Default is DI; literal-prop is the fallback for SSG/Alpine.
 - **Locale-sensitive primitives:**
   - `Calendar` — month and weekday labels via `Intl.DateTimeFormat(locale, { weekday: 'short' | 'long' })` and `{ month: 'long' }`. **No hard-coded `Lun./Mar./...`**
   - Date pills (`Button.Primary` showing `Ven. 2 avr. 2021`) format via `Intl.DateTimeFormat(locale, { weekday:'short', day:'numeric', month:'short', year:'numeric' })`.
@@ -118,21 +118,13 @@ Two render sizes, **24×24 px** and **32×32 px**, matching the XD design. Imple
 
 Component variables resolve to foundation variables by default (`--button-bg-primary: var(--color-brand-active);`). A consumer overrides at the component layer to retheme without touching foundations.
 
-### 3.2 Custom-element / tag prefix policy (per Mitosis target)
+### 3.2 Tag and class naming
 
-Mitosis lets each target define its own tag prefix. We pick conservatively per target:
-
-| Target | Tag form | Rationale |
-|---|---|---|
-| Lit | `<rdp-button>` | namespaced to avoid collisions in HTMX/Alpine pages mounting the bundle |
-| Stencil | `<rdp-button>` | same |
-| React / Preact / Solid / Qwik | `<Button>` (PascalCase, no prefix) | imported by name, no global registry |
-| Vue | `<Button>` (PascalCase) registered via the package's `install()` plugin |
-| Angular | `rdp-button` (selector convention) | required by Angular's selector style |
-| Svelte | `<Button>` | imported by name |
-| Alpine | `data-rdp-button` directives | Alpine doesn't have a component model; we expose Alpine plugins |
-
-The CSS-variable convention is shared across all targets.
+Components are Vue single-file components imported by name, so they carry no
+global tag prefix: `<Button>`, `<Calendar>`. The `rdp-` prefix lives on the
+class names instead — `rdp-button`, `rdp-button__label`,
+`rdp-button--primary` — which is what keeps the shared stylesheet from
+colliding with a host page's own rules.
 
 ---
 
@@ -266,7 +258,7 @@ errors.password.confirmation-mismatch "La confirmation ne correspond pas."
 
 ---
 
-## 6. Mitosis component plan
+## 6. Component plan
 
 **Library components: 27.**
 
@@ -276,7 +268,7 @@ errors.password.confirmation-mismatch "La confirmation ne correspond pas."
 
 **Out of library (templates, kept in consumers):** `HomePage`, `NotFoundPage`, `LoginPage`, `SignupPage`, `AccountPage`, `EditEmailPage`, `ConfirmEmailPage`, `EditPasswordPage`.
 
-At 10 generator targets ⇒ **270 generated framework components** + **27 source files**. Token CSS distributed once; per-target tag prefixes per §3.2.
+Each is one `.vue` file under `src/components/`, with its rules in the shared `src/styles/components.css`. Naming per §3.2.
 
 ---
 

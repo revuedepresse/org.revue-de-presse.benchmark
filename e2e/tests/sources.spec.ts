@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { appShell } from '../support/selectors';
 
 // Canonical roster mirrored from
-//   design-system/src/components/SourcesPage.lite.tsx
+//   design-system/src/components/SourcesPage.vue
 // which is the source of truth for the visible list; this test guards against
 // drift. If a handle, displayName, or external URL changes there, the failure
 // here points the reader at the right file to update.

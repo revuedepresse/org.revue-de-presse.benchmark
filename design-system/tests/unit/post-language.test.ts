@@ -16,7 +16,7 @@ import { join, dirname } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const read = (c: string) =>
-  readFileSync(join(__dirname, '../../src/components', `${c}.lite.tsx`), 'utf8');
+  readFileSync(join(__dirname, '../../src/components', `${c}.vue`), 'utf8');
 
 describe('a post states its language when it has one (criterion 8.3)', () => {
   const source = () => read('BlueskyPostCard');
@@ -28,6 +28,6 @@ describe('a post states its language when it has one (criterion 8.3)', () => {
   it('the body renders it, and renders nothing when there is none', () => {
     // undefined rather than "" or "fr": a lang="" is invalid, and defaulting
     // to the page language would declare a change that is not one.
-    expect(source()).toMatch(/lang=\{props\.post\.lang\s*\?\?\s*undefined\}|lang=\{props\.post\.lang\}/);
+    expect(source()).toMatch(/:lang="post\.lang\s*\?\?\s*undefined"|:lang="post\.lang"/);
   });
 });

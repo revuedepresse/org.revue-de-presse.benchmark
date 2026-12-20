@@ -11,7 +11,7 @@ import { join, dirname } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const componentsDir = join(__dirname, '../../src/components');
-const read = (c: string) => readFileSync(join(componentsDir, `${c}.lite.tsx`), 'utf8');
+const read = (c: string) => readFileSync(join(componentsDir, `${c}.vue`), 'utf8');
 
 describe('ARIA that the markup can actually carry (criterion 8.2)', () => {
   it('the calendar does not put aria-disabled on a plain table cell', () => {

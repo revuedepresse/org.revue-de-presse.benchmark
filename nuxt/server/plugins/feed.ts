@@ -46,7 +46,7 @@ export type FeedItem = {
 };
 
 // On-site Bluesky post card renders the avatar at 48×48 (see
-// design-system/src/components/BlueskyPostCard.lite.tsx). Keep the inline
+// design-system/src/components/BlueskyPostCard.vue). Keep the inline
 // <img> in <content:encoded> at the same dimensions so feed readers show
 // it consistently with the site.
 const AVATAR_PX = 48;

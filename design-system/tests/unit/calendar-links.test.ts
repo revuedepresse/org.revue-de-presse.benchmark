@@ -5,9 +5,9 @@ import { join, dirname } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
-const vue = (name: string) => readFileSync(join(root, `output/vue/src/components/${name}.vue`), 'utf8');
+const vue = (name: string) => readFileSync(join(root, `src/components/${name}.vue`), 'utf8');
 
-// The attributes of a child element, however Mitosis chose to close its tag:
+// The attributes of a child element, however its tag happens to be closed:
 // self-closing for some children, a matching end tag for others.
 const tagOf = (src: string, child: string): string => {
   const open = src.indexOf(`<${child}`);

@@ -38,7 +38,7 @@ describe('the document card lives in one stylesheet', () => {
   });
 
   it('the build serves it alongside the component blocks', () => {
-    const built = readFileSync(join(src, '../output/components.css'), 'utf8');
+    const built = readFileSync(join(src, '../src/styles/components.css'), 'utf8');
     expect(built).toMatch(/\.rdp-document\s*\{/);
   });
 
