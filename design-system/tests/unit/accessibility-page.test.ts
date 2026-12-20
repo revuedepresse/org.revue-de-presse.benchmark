@@ -18,10 +18,10 @@ const read = (p: string) => readFileSync(join(src, p), 'utf8');
 
 describe('the accessibility statement (theme 14)', () => {
   it('exists as a page component', () => {
-    expect(existsSync(join(src, 'components/AccessibilityPage.lite.tsx'))).toBe(true);
+    expect(existsSync(join(src, 'components/AccessibilityPage.vue'))).toBe(true);
   });
 
-  const page = () => read('components/AccessibilityPage.lite.tsx');
+  const page = () => read('components/AccessibilityPage.vue');
 
   it('leads with a heading of its own', () => {
     expect(page()).toMatch(/<h1>/);
@@ -46,6 +46,6 @@ describe('the accessibility statement (theme 14)', () => {
   });
 
   it('is reachable from the footer of every page', () => {
-    expect(read('components/BannerAbout.lite.tsx')).toMatch(/data-view="accessibility"/);
+    expect(read('components/BannerAbout.vue')).toMatch(/data-view="accessibility"/);
   });
 });

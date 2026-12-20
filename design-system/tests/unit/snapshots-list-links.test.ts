@@ -16,7 +16,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const read = (p: string) => readFileSync(join(__dirname, '../../src', p), 'utf8');
 
 describe('the list switcher is made of links', () => {
-  const list = () => read('components/SnapshotsList.lite.tsx');
+  const list = () => read('components/SnapshotsList.vue');
 
   it('takes an hrefFor, as the calendar does', () => {
     expect(list()).toMatch(/hrefFor\?:\s*\(id: string\) => string/);
@@ -25,13 +25,13 @@ describe('the list switcher is made of links', () => {
   it('renders an anchor carrying that address', () => {
     const s = list();
     expect(s).toMatch(/<a/);
-    expect(s).toMatch(/href=\{props\.hrefFor/);
+    expect(s).toMatch(/:href="hrefFor/);
   });
 
   it('still routes client-side when a script is there to do it', () => {
     const s = list();
     expect(s).toMatch(/preventDefault\(\)/);
-    expect(s).toMatch(/props\.onSelect\?\.\(item\.id\)/);
+    expect(s).toMatch(/onSelect\?\.\(item\.id\)/);
   });
 
   it('keeps the selected item marked for assistive technologies', () => {

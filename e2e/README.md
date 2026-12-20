@@ -54,7 +54,7 @@ automatically.
 
 ## Design-system dependency
 
-The suite selects on `data-testid` attributes that live in the Mitosis
+The suite selects on `data-testid` attributes that live in the component
 source. If those attributes go missing from the generated output, the
 suite breaks.
 

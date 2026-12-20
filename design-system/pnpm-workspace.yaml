@@ -9,9 +9,7 @@ packages:
 overrides:
   vite: ^8.3.8
   esbuild: ^0.25.0
-  svelte: ^5.55.9
   "@tootallnate/once": ^3.0.1
-  "@builder.io/mitosis>@angular/compiler": ^20.3.28
   linkify-it: ^5.0.2
   markdown-it: ^14.3.3
   # Dependabot advisories on transitive packages; each floor is the first
@@ -23,12 +21,11 @@ overrides:
   "@babel/core": ^7.29.6
   brace-expansion: ^5.0.12
   # brace-expansion 5 is ESM-only with named exports; minimatch@3 is CJS and
-  # calls the module as a function, so the blanket override above turned every
-  # `mitosis build` into "TypeError: expand is not a function" before it read a
-  # single source file. 1.1.12+ carries the ReDoS fix the override was for.
+  # calls the module as a function, so it must stay on the 1.x line. 1.1.21
+  # carries the ReDoS fix the blanket override above is for.
   "minimatch@3>brace-expansion": ^1.1.21
-  # Dependabot advisories, 2026-12: same-major patches, safe for the mitosis
-  # toolchain this workspace builds with.
+  # Dependabot advisories, 2026-12: same-major patches on the majors the tree
+  # already resolves.
   cross-spawn: ^7.1.1
   shell-quote: ^1.11.0
   follow-redirects: ^1.16.2

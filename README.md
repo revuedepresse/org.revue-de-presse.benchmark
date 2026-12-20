@@ -2,15 +2,15 @@
 
 Open-source companion app for [Revue de presse](https://revue-de-presse.org),
 a daily curated digest of the 10 French press publications most relayed on
-Bluesky. A framework-agnostic **design system** (Mitosis compiled to Vue), a
-**Nuxt 3 app** consuming that output and proxying the upstream Bluesky
+Bluesky. A **design system** of Vue components, a
+**Nuxt 3 app** consuming them and proxying the upstream Bluesky
 highlights API, and a **Trusted Web Activity** wrapper shipping it on Google
 Play via Bubblewrap.
 
 ## Repository layout
 
 ```
-design-system/   Mitosis source + emitted Vue output + tests
+design-system/   Vue components, tokens, i18n + tests
 nuxt/            Nuxt 3 app, TWA tooling, Netlify deploy config
 e2e/             Playwright suite exercising the Nuxt app via a single webServer
 social/bluesky/  daily Bluesky thread CLI (lead + 3 replies, top 3 publications)
@@ -31,12 +31,11 @@ make nuxt-dev           # http://localhost:3000
 
 Copy `nuxt/.env.example` to `nuxt/.env` and fill in `NUXT_API_BASE_URL` and
 `NUXT_API_CLIENT_SECRET` first; `make help` lists every target. The design
-system has no Makefile yet, and the Nuxt app reads its pre-emitted Vue
-components straight from `../design-system/output/vue/src` — no publish step:
+system has no Makefile yet, and the Nuxt app reads its Vue components straight
+from `../design-system/src` — no publish step, no build step:
 
 ```bash
 cd design-system && pnpm install
-pnpm build:mitosis      # regenerate the Vue output
 pnpm test               # Vitest unit suite
 ```
 

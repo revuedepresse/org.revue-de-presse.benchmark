@@ -5,7 +5,7 @@ import { join, dirname } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
-const vue = (name: string) => readFileSync(join(root, `output/vue/src/components/${name}.vue`), 'utf8');
+const vue = (name: string) => readFileSync(join(root, `src/components/${name}.vue`), 'utf8');
 
 // Which days the calendar lets you choose is the site's business, not the
 // visitor's. These components are rendered on the server and hydrated in the
@@ -28,7 +28,7 @@ describe('the calendar takes the current day from the app, not the clock', () =>
   for (const [component, fn] of gated) {
     it(`${component}.${fn} reads props.today`, () => {
       const src = vue(component);
-      // The definition, not the template's use of it: Mitosis emits getters as
+      // The definition, not the template's use of it: the getter is emitted as
       // `const x = computed(...)` and methods as `function x(...)`, and both
       // names appear in the template above.
       const defined = new RegExp(`(?:const ${fn} = computed\\(|function ${fn}\\()`);

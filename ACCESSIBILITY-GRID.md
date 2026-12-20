@@ -139,7 +139,7 @@ imposer « non conforme », quel que soit le pourcentage.
 
 | Critère | Statut | Constat |
 | --- | --- | --- |
-| **10.1** | Conforme | Toute la présentation passe par des feuilles de styles ; plus aucun style en ligne depuis la compilation Mitosis. |
+| **10.1** | Conforme | Toute la présentation passe par des feuilles de styles ; aucun style en ligne. |
 | **10.2** | Conforme | Aucun contenu visible perdu lorsque les styles sont désactivés. |
 | **10.3** | Conforme | 47 éléments atteignables au clavier sur la page du jour, aucune inversion entre l’ordre du DOM et l’ordre visuel. |
 | **10.4** | Conforme | Texte porté à 200 % sans perte : test dédié dans accessibility.spec.ts. |

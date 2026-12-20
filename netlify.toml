@@ -2,7 +2,7 @@
   base = "nuxt"
   publish = "nuxt/dist"
   command = "make build"
-  # The site compiles the design system's components (../design-system/output,
+  # The site compiles the design system's components (../design-system/src,
   # aliased in nuxt.config.ts), so a change there must deploy too. Without this,
   # Netlify only looks at the base directory and skips such commits as
   # "Canceled". Runs from nuxt/; exits 0 (skip) only when nothing relevant

@@ -32,30 +32,22 @@ describe('displayUrl', () => {
     expect(displayUrl(`https://${exact}`).endsWith('…')).toBe(false);
   });
 
-  it('is what the card renders, in both targets', () => {
-    const lite = readFileSync(
-      fileURLToPath(new URL('../../src/components/BlueskyPostCard.lite.tsx', import.meta.url)),
+  it('is what the card renders', () => {
+    const source = readFileSync(
+      fileURLToPath(new URL('../../src/components/BlueskyPostCard.vue', import.meta.url)),
       'utf8',
     );
-    const vue = readFileSync(
-      fileURLToPath(new URL('../../output/vue/src/components/BlueskyPostCard.vue', import.meta.url)),
-      'utf8',
-    );
+    expect(source).toContain('displayUrl(trimmed)');
+    // The link still points at the address itself, not at the shown form.
+    expect(source).toContain('href: trimmed');
 
-    for (const source of [lite, vue]) {
-      expect(source).toContain('displayUrl(trimmed)');
-      // The link still points at the address itself, not at the shown form.
-      expect(source).toContain('href: trimmed');
-    }
-
-    // The emitted Vue carries no styles of its own: the card's rules ship in
-    // the stylesheet the site loads, which is where the guard has to be.
+    // Components carry no styles of their own: the card's rules ship in the
+    // stylesheet the site loads, which is where the guard has to be.
     const css = readFileSync(
-      fileURLToPath(new URL('../../output/components.css', import.meta.url)),
+      fileURLToPath(new URL('../../src/styles/components.css', import.meta.url)),
       'utf8',
     );
     expect(css).toMatch(/rdp-bsky-post__body \{[^}]*overflow-wrap:\s*anywhere/);
-    expect(lite).toMatch(/overflow-wrap:\s*anywhere/);
   });
 });
 

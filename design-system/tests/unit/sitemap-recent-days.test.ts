@@ -17,7 +17,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const read = (p: string) => readFileSync(join(__dirname, '../../src', p), 'utf8');
 
 describe('the site map lists recent editions', () => {
-  const page = () => read('components/SitemapPage.lite.tsx');
+  const page = () => read('components/SitemapPage.vue');
 
   it('takes the recent days as a prop', () => {
     expect(page()).toMatch(/recentDays/);
@@ -25,8 +25,8 @@ describe('the site map lists recent editions', () => {
 
   it('renders one link per recent day', () => {
     const s = page();
-    expect(s).toMatch(/props\.recentDays/);
-    expect(s).toMatch(/href=\{[^}]*\.href\}/);
+    expect(s).toMatch(/\brecentDays\b/);
+    expect(s).toMatch(/:href="[^"]*\.href"/);
   });
 
   it('keeps pointing at the calendar as well, for the days it does not list', () => {

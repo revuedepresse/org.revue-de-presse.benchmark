@@ -15,7 +15,7 @@ describe('11.10 — a required field says so, visibly', () => {
   // before the fields; either must be visible AND exposed, not just `required`
   // on the input, which a sighted person never sees.
   it('the newsletter form carries a visible mention of what is required', () => {
-    const source = read('components/NewsletterPage.lite.tsx');
+    const source = read('components/NewsletterPage.vue');
     expect(source).toMatch(/newsletter\.required-note|required-note/);
   });
 
@@ -29,15 +29,15 @@ describe('11.10 — a required field says so, visibly', () => {
 
 describe('12.1 — a second navigation system', () => {
   it('a sitemap page exists', () => {
-    expect(existsSync(join(src, 'components/SitemapPage.lite.tsx'))).toBe(true);
+    expect(existsSync(join(src, 'components/SitemapPage.vue'))).toBe(true);
   });
 
   it('it is reachable from the footer of every page', () => {
-    expect(read('components/BannerAbout.lite.tsx')).toMatch(/data-view="sitemap"/);
+    expect(read('components/BannerAbout.vue')).toMatch(/data-view="sitemap"/);
   });
 
   it('it names the sections of the site, not just itself', () => {
-    const source = read('components/SitemapPage.lite.tsx');
+    const source = read('components/SitemapPage.vue');
     for (const href of ['/sources', '/lettre-quotidienne', '/nous-contacter', '/accessibilite']) {
       expect(source, `sitemap omits ${href}`).toContain(href);
     }
@@ -48,6 +48,6 @@ describe('14.1 — the documentation includes a usage guide', () => {
   // Test 2 of the criterion asks for a guide to using the accessibility
   // features, which describing them does not satisfy.
   it('the statement page explains how to use what it offers', () => {
-    expect(read('components/AccessibilityPage.lite.tsx')).toMatch(/id="acc-guide"/);
+    expect(read('components/AccessibilityPage.vue')).toMatch(/id="acc-guide"/);
   });
 });

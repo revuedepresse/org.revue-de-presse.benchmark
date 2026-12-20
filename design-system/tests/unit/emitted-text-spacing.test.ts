@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const componentsDir = join(__dirname, '../../output/vue/src/components');
+const componentsDir = join(__dirname, '../../src/components');
 
 // A JSX {' '} between a text node and the element or binding that follows it
 // is dropped by the Vue generator. Where the generator also puts the two on

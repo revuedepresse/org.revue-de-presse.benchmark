@@ -5,7 +5,7 @@ import { join, dirname } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(
-  join(__dirname, '../../src/components/LegalNoticePage.lite.tsx'),
+  join(__dirname, '../../src/components/LegalNoticePage.vue'),
   'utf8',
 );
 

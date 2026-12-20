@@ -1,23 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync } from 'node:fs';
+import {  } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
-import { TARGETS } from './_targets';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
 
-describe('Sidebar (post-Mitosis emit)', () => {
-  for (const { name, ext } of TARGETS) {
-    it(`emits a ${name} component`, () => {
-      const path = join(root, `output/${name}/src/components/Sidebar.${ext}`);
-      expect(existsSync(path)).toBe(true);
-    });
-  }
-});
-
 describe('Sidebar pickers and newsletter invitation (server-rendered)', () => {
-  const componentPath = join(root, 'output/vue/src/components/Sidebar.vue');
+  const componentPath = join(root, 'src/components/Sidebar.vue');
   const RANKINGS = [
     { id: 'fin-de-journee', label: 'Fin de journée' },
     { id: 'premiere-mesure', label: 'Première mesure' },

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { stylesFor } from './_styles';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
@@ -24,7 +25,7 @@ const componentsDir = join(__dirname, '../../src/components');
 const localesDir = join(__dirname, '../../src/locales');
 
 const read = (component: string) =>
-  readFileSync(join(componentsDir, `${component}.lite.tsx`), 'utf8');
+  readFileSync(join(componentsDir, `${component}.vue`), 'utf8');
 
 const dictionary = (locale: string): Record<string, string> =>
   JSON.parse(readFileSync(join(localesDir, `${locale}.json`), 'utf8'));
@@ -44,7 +45,7 @@ describe('skip link (RGAA 5 criterion 12.7)', () => {
   it('the skip link is reachable rather than hidden from assistive tech', () => {
     const source = read('App');
     expect(source).not.toMatch(/class="rdp-app__skip-link"[^>]*aria-hidden/);
-    expect(source).toMatch(/\.rdp-app__skip-link:focus/);
+    expect(stylesFor('App')).toMatch(/\.rdp-app__skip-link:focus/);
   });
 
   it('the skip link is translated in both dictionaries', () => {
@@ -126,9 +127,10 @@ describe('the snapshot lists claim only the semantics they implement', () => {
     expect(source).not.toMatch(/role="option"/);
   });
 
-  it('makes each entry a button rather than a focusable list item', () => {
+  it('makes each entry a control of its own rather than a focusable list item', () => {
     const source = read('SnapshotsList');
-    expect(source).toMatch(/<button[\s\S]*?class="rdp-snapshots-list__item/);
+    // An anchor, so the address works without script; see snapshots-list-links.
+    expect(source).toMatch(/<a\b[\s\S]*?rdp-snapshots-list__item/);
     expect(source).not.toMatch(/tabindex="0"/);
   });
 
