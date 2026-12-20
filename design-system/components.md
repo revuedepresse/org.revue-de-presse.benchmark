@@ -9,9 +9,9 @@ Reference artefacts in this directory:
 
 - `assets/logo.svg` — extracted from the live site (inline base64 → decoded). Original colours preserved (`#006663` circle + `#fff` paths). 5.4 KB.
 - `assets/bluesky-logo.png` — fetched from `https://revue-de-presse.org/_nuxt/img/bluesky-logo.9fec0e0.png`.
-- `research/live-tokens.json` — full CSS-custom-property snapshot from the live site.
-- `research/screens-manifest.json` — the 59 XD artboards with UUIDs + thumbnail URLs.
-- `research/screens/00..58-*.png` — full visual atlas (1.4 MB).
+- `src/tokens/live-tokens.json` — the CSS-custom-property snapshot taken from
+  the live site, kept as the provenance of the palette: §1.1 records which
+  values were darkened from it to clear RGAA 5 criterion 3.2.
 
 > **A note on extraction limits.** The Adobe XD shared‑viewer renders artboards to a `<canvas>` element — there is no DOM access to vector primitives, no JSON/SVG endpoint, and the chrome's own SVG icons are not the design content. We extracted what we could from the canvas (raster) and from the live site (where the logo ships as inline SVG). For other icons (chevron, eye, heart, share, close, alert, profile) we substitute equivalents from open icon sets (Lucide / Tabler / Heroicons) — they are visually indistinguishable from the XD glyphs and avoid licensing ambiguity.
 
@@ -73,7 +73,7 @@ The live site already ships a CSS-custom-property design system. We adopt it ver
 | Caption | Roboto Regular **12/?-px** (`--font-size-publication-date`, `--font-size-calendar-month-day`, `--font-size-footer-copyright`) | metadata, footer credits |
 | Footer title | Roboto Bold **26/16 px** | side-block headings |
 
-`--line-height-base: 1.4em`. Per-component line spacing is exposed as named tokens (see `research/live-tokens.json` `type.line-spacing-*`).
+`--line-height-base: 1.4em`. Per-component line spacing is exposed as named tokens (see `src/tokens/live-tokens.json` `type.line-spacing-*`).
 
 ### 1.5 Iconography
 
