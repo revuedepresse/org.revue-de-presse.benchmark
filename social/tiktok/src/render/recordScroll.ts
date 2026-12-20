@@ -66,6 +66,9 @@ export async function recordScroll(opts: RecordOpts): Promise<{ webmPath: string
     const context = await browser.newContext({
       viewport: { width: 540, height: 960 },
       deviceScaleFactor: 2,
+      // See captureColumn.ts: the chrome-hiding stylesheet is injected, and
+      // an enforced style-src would refuse it.
+      bypassCSP: true,
       recordVideo: {
         dir: videoTmpDir,
         size: { width: 540, height: 960 },
