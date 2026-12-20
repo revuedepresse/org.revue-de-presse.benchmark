@@ -31,7 +31,7 @@ async function readJwks(path: string): Promise<Jwks> {
     return parsed;
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return { keys: [] };
-    throw new Error(`Existing JWKS at ${path} is unreadable: ${(err as Error).message}`);
+    throw new Error(`Existing JWKS at ${path} is unreadable`, { cause: err });
   }
 }
 

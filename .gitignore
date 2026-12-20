@@ -10,3 +10,4 @@ tmp/
 .DS_Store
 .claire/
 .claude/worktrees/
+.agents/

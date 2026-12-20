@@ -131,7 +131,7 @@
         .rdp-app__main:focus,
         .rdp-app__mobile-main:focus { outline: none; }
           background: var(--color-taupe-grey);
-          min-height: 100vh;
+          min-height: 100dvh;
           font-family: Roboto, sans-serif;
           color: var(--color-content-text);
         }

@@ -114,7 +114,7 @@ const COOP_MEDIAS: SourceRow[] = [
 ];
 
 const byName = (rows: SourceRow[]): SourceRow[] =>
-  [...rows].sort((a, b) => a.displayName.localeCompare(b.displayName, 'fr', { sensitivity: 'base' }));
+  rows.toSorted((a, b) => a.displayName.localeCompare(b.displayName, 'fr', { sensitivity: 'base' }));
 
 export function sourcesOf(list: string | undefined): Sources {
   if (list === 'fr-coop-medias') {

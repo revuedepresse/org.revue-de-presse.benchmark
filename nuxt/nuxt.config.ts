@@ -208,6 +208,7 @@ export default defineNuxtConfig({
         { name: 'description', content: description },
         { name: 'author', content: '@revue_2_presse' },
         { name: 'theme-color', content: '#006663' },
+        { name: 'color-scheme', content: 'light' },
         { property: 'og:type', content: 'website' },
         { property: 'og:url', content: baseURL },
         { property: 'og:title', content: title },
