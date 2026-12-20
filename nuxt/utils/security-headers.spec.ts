@@ -44,6 +44,7 @@ describe('enforced headers', () => {
     for (const feature of ['camera', 'geolocation', 'microphone']) {
       expect(SECURITY_HEADERS['Permissions-Policy']).toContain(`${feature}=()`);
     }
+    expect(SECURITY_HEADERS['Cross-Origin-Resource-Policy']).toBe('same-site');
   });
 
   it('enforce only the CSP directives that cannot break a page', () => {

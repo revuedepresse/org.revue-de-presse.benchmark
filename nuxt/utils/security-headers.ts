@@ -34,6 +34,9 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = Object.freeze(
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
+  // same-site, not same-origin: link unfurlers fetch the preview image
+  // server-side and are unaffected, but a browser on another site is.
+  'Cross-Origin-Resource-Policy': 'same-site',
   'Content-Security-Policy': STATIC_CSP,
   'Content-Security-Policy-Report-Only': REPORT_ONLY_CSP,
 });

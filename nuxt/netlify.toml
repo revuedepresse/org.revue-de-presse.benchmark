@@ -56,5 +56,6 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
+    Cross-Origin-Resource-Policy = "same-site"
     Content-Security-Policy = "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
     Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'report-sample'; style-src 'self' 'report-sample'; img-src 'self' data: https://cdn.bsky.app; font-src 'self'; connect-src 'self' https://api.revue-de-presse.org; manifest-src 'self'; form-action 'self' https://api.revue-de-presse.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
