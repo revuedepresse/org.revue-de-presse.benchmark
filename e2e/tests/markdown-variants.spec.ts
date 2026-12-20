@@ -180,7 +180,10 @@ test.describe('the home page', () => {
     expect(href).toMatch(/\/\d{4}-\d{2}-\d{2}\/actualites-du-[^/]+\.md$/);
 
     // And it resolves to Markdown that points back at its own dated page.
-    const response = await page.request.get(href!);
+    // The advertised address is absolute, so it is reduced to a path here:
+    // a bare href would send this request to the public site.
+    const advertised = new URL(href!, SITE_ORIGIN);
+    const response = await page.request.get(`${advertised.pathname}${advertised.search}`);
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('text/markdown');
   });
