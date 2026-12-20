@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { logger } from './logger.ts';
+import { logger } from '@revue-de-presse/social-shared/logger';
 
 const UA = 'revue-de-presse-bluesky/1.0 (+https://revue-de-presse.org)';
 const FETCH_TIMEOUT_MS = 10_000;

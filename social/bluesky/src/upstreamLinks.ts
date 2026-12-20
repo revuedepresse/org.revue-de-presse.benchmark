@@ -11,7 +11,7 @@
 // This module asks the PDS for the quoted post and reads its link facets back,
 // giving (display text, real URI) pairs we can re-attach to our own reply.
 
-import { logger } from './logger.ts';
+import { logger } from '@revue-de-presse/social-shared/logger';
 import type { LinkRange } from './types.ts';
 
 // A bsky.app post permalink: /profile/<handle or did>/post/<record key>.

@@ -39,7 +39,7 @@
     "@atproto/api": "^0.34.0",
     "@atproto/jwk-jose": "^0.3.0",
     "@atproto/oauth-client-node": "^0.6.0",
-    "pino": "^10.4.0",
+    "@revue-de-presse/social-shared": "workspace:*",
     "sharp": "^0.35.6"
   },
   "devDependencies": {

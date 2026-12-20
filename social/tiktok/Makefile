@@ -1,14 +1,19 @@
 SHELL:=/bin/bash
 .ONESHELL:
-.PHONY: install bootstrap post post-dry mail-captions mail-captions-print test typecheck help
+include ../common.mk
 
-install: ## Install Node dependencies (and seed .env.local from .env.local.dist if missing)
+.PHONY: install env bootstrap post post-dry mail-captions mail-captions-print test typecheck help
+
+install: check-node ## Install Node dependencies (and seed .env.local from .env.local.dist if missing)
+	@# Installs the whole social workspace: pnpm resolves it from any package.
 	@pnpm install
+	@$(MAKE) --no-print-directory env
+
+env: ## Seed .env.local from the template if missing, and tighten its mode
 	@if [ ! -f .env.local ]; then cp .env.local.dist .env.local; echo "✓ created .env.local from template — fill in the missing values"; fi
-	@# .env.local carries the TikTok Login Kit credentials. `cp` inherits the
-	@# umask (0644 on the production host), so tighten unconditionally rather
-	@# than only on creation — that also repairs deploys seeded before this
-	@# line existed.
+	@# .env.local carries the TikTok Login Kit credentials. `cp` inherits the umask (0644 on the production host), so tighten
+	@# unconditionally rather than only on creation — that also repairs deploys
+	@# seeded before this line existed.
 	@chmod 600 .env.local
 
 bootstrap: ## Interactive: print TikTok Login Kit auth URL, complete OAuth, persist refresh_token

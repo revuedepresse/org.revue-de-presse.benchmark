@@ -1,8 +1,14 @@
+packages:
+  - shared
+  - bluesky
+  - linkedin
+  - tiktok
+
 # pnpm >=11 no longer reads the "pnpm" field of package.json, so every setting
 # lives here — keep it the single source of truth or the two majors resolve
 # different trees and fight over the lockfile.
 overrides:
-  vite: ^7.3.7
+  vite: ^7.3.8
   esbuild: ^0.25.0
   # @atproto-labs/fetch-node pulls three undici majors side by side through
   # npm aliases, so a plain `undici` key never matches them: the override has
@@ -12,7 +18,12 @@ overrides:
   "@atproto-labs/fetch-node>undici_v7": npm:undici@^7.30.1
   "@atproto-labs/fetch-node>undici_v8": npm:undici@^8.12.2
 
-  # Dependabot advisories, 2026-12: each floor is the first patched release on the major the tree resolves.
+  # Dependabot advisories: each floor is the first patched release on the major
+  # the tree resolves.
+  axios: ^1.20.0
+  cross-spawn: ^7.1.1
+  follow-redirects: ^1.16.2
+  qs: ^6.16.1
   source-map-js: ^1.2.2
   zod: ^4.6.6
 
@@ -37,12 +48,7 @@ allowBuilds:
 # is not installable anywhere until its newest entry is a day old.
 minimumReleaseAge: 1440
 
-# nanoid@3.3.18 arrived with the dependabot batch on main while still inside
-# the 24h quarantine above. The release is a patch on the 3.x line, it is what
-# the bumped tree resolves to, and pnpm's own approval flow records exemptions
-# in exactly this name@version form — so it is pinned here rather than dodged
-# by regenerating the lockfile, which would drag ~70 lines of unrelated
-# transitives forward. Scoped to the one version: it goes inert the moment
-# nanoid moves on, and can be deleted outright any time after 2026-08-08T16:35Z.
+# Scoped to the one version: it goes inert the moment nanoid moves on, and can
+# be deleted outright any time after 2026-08-08T16:35Z.
 minimumReleaseAgeExclude:
   - nanoid@3.3.18

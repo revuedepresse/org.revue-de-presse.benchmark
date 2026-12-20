@@ -14,18 +14,17 @@ SHELL:=/bin/bash
 
 NUXT_DIR     := nuxt
 E2E_DIR      := e2e
+SOCIAL_DIR   := social
 LINKEDIN_DIR := social/linkedin
 TIKTOK_DIR   := social/tiktok
 BLUESKY_DIR  := social/bluesky
 
 # -- Install --------------------------------------------------------------
 
-install: ## Install dependencies for nuxt, e2e, and social/{linkedin,tiktok,bluesky} workspaces
+install: ## Install dependencies for the nuxt, e2e and social workspaces
 	@$(MAKE) -C $(NUXT_DIR) install
 	@cd $(E2E_DIR)  && pnpm install
-	@$(MAKE) -C $(LINKEDIN_DIR) install
-	@$(MAKE) -C $(TIKTOK_DIR) install
-	@$(MAKE) -C $(BLUESKY_DIR) install
+	@$(MAKE) -C $(SOCIAL_DIR) install
 
 # -- Nuxt -----------------------------------------------------------------
 

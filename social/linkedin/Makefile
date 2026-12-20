@@ -1,20 +1,23 @@
 SHELL:=/bin/bash
 .ONESHELL:
-.PHONY: install bootstrap post post-dry test typecheck help
+include ../common.mk
+
+.PHONY: install env bootstrap post post-dry test typecheck help
 
 POST_DATE  ?=
 POST_FORCE ?=
 POST_ARGS  := $(if $(strip $(POST_DATE)),--date $(POST_DATE)) $(if $(strip $(POST_FORCE)),--force)
 
-install: ## Install Node dependencies (and seed .env.local from .env.local.dist if missing)
-	@pnpm env use --global 24
-	@which node && node --version
+install: check-node ## Install Node dependencies (and seed .env.local from .env.local.dist if missing)
+	@# Installs the whole social workspace: pnpm resolves it from any package.
 	@pnpm install
+	@$(MAKE) --no-print-directory env
+
+env: ## Seed .env.local from the template if missing, and tighten its mode
 	@if [ ! -f .env.local ]; then cp .env.local.dist .env.local; echo "✓ created .env.local from template — fill in the missing values"; fi
-	@# .env.local carries the LinkedIn OAuth credentials. `cp` inherits the
-	@# umask (0644 on the production host), so tighten unconditionally rather
-	@# than only on creation — that also repairs deploys seeded before this
-	@# line existed.
+	@# .env.local carries the LinkedIn OAuth credentials. `cp` inherits the umask (0644 on the production host), so tighten
+	@# unconditionally rather than only on creation — that also repairs deploys
+	@# seeded before this line existed.
 	@chmod 600 .env.local
 
 bootstrap: ## Interactive: print LinkedIn auth URL, prompt for redirect URL, write token file

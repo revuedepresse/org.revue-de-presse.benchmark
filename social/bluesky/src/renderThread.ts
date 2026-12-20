@@ -1,5 +1,5 @@
 import type { Highlight, ThreadDraft, Reply, LinkRange, MentionRange, PublisherList } from './types.ts';
-import { cleanText } from './cleanText.ts';
+import { cleanText } from '@revue-de-presse/social-shared/cleanText';
 
 export type RenderThreadOpts = {
   footerUrl?: string;
