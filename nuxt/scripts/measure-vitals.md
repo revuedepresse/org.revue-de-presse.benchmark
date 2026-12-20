@@ -13,8 +13,6 @@ the computed `font-family` and every `@font-face` status.
 
 ## Five ways this lies
 
-Each produced a confident wrong answer while this was being built.
-
 - **`page.route()` to differ the arms.** `route.fetch()` bypasses CDP
   throttling, so that arm gets un-throttled bytes. Faked a 2.2 s regression.
   Differ by deployment or build, never by rewriting a response.
