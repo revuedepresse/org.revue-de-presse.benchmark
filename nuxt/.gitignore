@@ -16,6 +16,9 @@ dist
 manifest-checksum.txt
 app/
 android.keystore
+
+# Per-release Play Console copy: the release name and the listing notes.
+play/release-notes/
 .gradle/
 build/
 build.gradle

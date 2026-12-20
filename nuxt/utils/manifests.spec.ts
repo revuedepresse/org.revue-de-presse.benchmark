@@ -49,10 +49,10 @@ describe('launcher shortcuts', () => {
 describe('Android app version', () => {
   // Three fields carry it, and Play rejects an upload whose code does not
   // exceed the last one. The bump before this left appVersion behind.
-  it('moves to 28, the version of the bundle built for Play', () => {
-    expect(twaManifest.appVersionCode).toBe(28);
-    expect(twaManifest.appVersionName).toBe('28');
-    expect(twaManifest.appVersion).toBe('28');
+  it('moves to 29, the version of the bundle built for Play', () => {
+    expect(twaManifest.appVersionCode).toBe(29);
+    expect(twaManifest.appVersionName).toBe('29');
+    expect(twaManifest.appVersion).toBe('29');
   });
 
   it('carries the same number in all three fields', () => {
@@ -81,12 +81,16 @@ describe('splash screen', () => {
     expect(webManifest.background_color).toBe(pageBackground);
   });
 
+  // bubblewrap rewrites twa-manifest.json on every build and uppercases the
+  // hex it finds there, so these compare case-blind.
   it('is the same colour in the Android app', () => {
-    expect(twaManifest.backgroundColor).toBe(webManifest.background_color);
+    expect(twaManifest.backgroundColor.toLowerCase()).toBe(
+      webManifest.background_color.toLowerCase(),
+    );
   });
 
   it('keeps the brand colour on the toolbar, which is not the splash', () => {
     expect(webManifest.theme_color).toBe('#006663');
-    expect(twaManifest.themeColor).toBe(webManifest.theme_color);
+    expect(twaManifest.themeColor.toLowerCase()).toBe(webManifest.theme_color.toLowerCase());
   });
 });
