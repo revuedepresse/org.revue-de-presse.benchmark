@@ -53,8 +53,11 @@ describe('enforced headers', () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
-    // The directives that would need nonces are NOT enforced yet.
+    // The directives that would need nonces are NOT enforced yet. style-src
+    // especially: the TikTok capture hides page chrome with addStyleTag() and
+    // its context sets no bypassCSP, so enforcing it fails the daily video.
     expect(csp).not.toContain('script-src');
+    expect(csp).not.toContain('style-src');
     expect(csp).not.toContain('default-src');
   });
 });
