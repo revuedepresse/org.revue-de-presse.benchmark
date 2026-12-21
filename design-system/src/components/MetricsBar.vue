@@ -59,11 +59,9 @@ type MetricsBarProps = {
 
 const props = defineProps<MetricsBarProps>();
 
-// Whether each count has just risen. Compared before the render that shows
-// the new value, so the markup that the view transition captures already says
-// which way the number went. A count that fell or held still keeps its name —
-// it must, or there would be no pair to animate between — but carries a class
-// that animates it not at all.
+// Must compare before the render it describes: hence flush "sync". A steady
+// count keeps its transition name — a pair is what an animation needs — and is
+// held still by its class instead.
 const rose = ref({ repost: false, like: false });
 let previous: { reposts: number; likes: number } | null = null;
 

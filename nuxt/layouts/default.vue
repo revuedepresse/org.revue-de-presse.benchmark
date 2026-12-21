@@ -266,9 +266,6 @@ useHead(() => {
   background: #00807c;
 }
 
-/* The day in progress has not gathered enough publishers to be ranked. Shown
-   rather than hidden, so the reader learns the view exists and why it is not
-   available yet; the title says how far off it is. */
 .live-switch__link--unavailable {
   background: #6b7b79;
   cursor: not-allowed;

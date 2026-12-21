@@ -109,10 +109,8 @@ const yearRange = computed(() => ({
 }));
 
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
-// The calendar blanks every day from this one onward, and stops its next-day
-// control on the day before it: it marks the first day with no ranking to
-// show. The day in progress has one on the live view, so there the boundary
-// is the day after it, or the day being read would be a blank cell.
+// The calendar blanks this day and every later one: it is the first day
+// with no ranking to show, not the last day with one.
 const siteTodayRef = computed(() => props.siteToday ?? new Date());
 const { ready: liveReady, publishers: livePublishers } = useLiveReadiness(siteTodayRef);
 
@@ -122,8 +120,6 @@ const isLiveDay = (d: Date): boolean =>
   d.getMonth() === props.siteToday.getMonth() &&
   d.getDate() === props.siteToday.getDate();
 
-// Shown greyed, with the reason, when the day in progress is not yet worth
-// ranking; left to the calendar's own blanking once it is.
 const unavailableDate = computed(() =>
   props.live !== true && !liveReady.value ? props.siteToday : undefined,
 );
@@ -336,8 +332,7 @@ onBeforeUnmount(() => {
 // pushes, so following the link and clicking the cell land on the same page —
 // the click handler cancels the navigation, so for a reader nothing changes.
 function hrefForDate(d: Date): string {
-  // The day in progress has no dated address: its ranking is still moving, so
-  // it lives at the live view's own address.
+  // The day in progress has no dated address.
   if (isLiveDay(d)) return LIVE_PATH;
 
   const entries = Object.entries(listQuery.value).filter(

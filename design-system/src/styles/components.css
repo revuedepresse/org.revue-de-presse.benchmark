@@ -1606,18 +1606,11 @@
           cursor: not-allowed;
         }
 
-        /* A day that exists but has nothing to show yet. Greyed in place
-           rather than left blank, so the reader sees the day is there and the
-           title can say what it is waiting for. */
         .rdp-date-grid__link--unavailable {
           opacity: 0.4;
           cursor: not-allowed;
         }
 
-        /* A count that fell or held still. It keeps its transition name, since
-           a pair is what makes an animation possible at all, but this class
-           gives that pair no animation: the number is simply there, and the
-           upward tick stays reserved for a number that actually went up. */
         .rdp-metrics-bar__count--steady {
           view-transition-class: rdp-count-steady;
         }
@@ -1627,16 +1620,9 @@
           animation: none;
         }
 
-        /* How a post's rank moved since the last ranking shown. A reader who
-           looks away misses the animation, so the state it settled into is
-           also written down; stable is marked as plainly as a rise, or its
-           absence would read as missing information rather than as no change.
-           Aligned with the counters, which are the other per-post figure. */
         .rdp-app__rank-move {
           display: flex;
           align-items: center;
-          /* Pushed against the counters at the other end of the same row, so
-             rank and engagement sit on one line and one baseline. */
           margin: 0 auto 0 0;
         }
         .rdp-app__rank-move-glyph {
@@ -1670,7 +1656,7 @@
           background: #e3f3e9;
           color: #0a7d3f;
         }
-        /* The word the glyph stands for, for anything that cannot see it. */
+        /* Visually hidden; read aloud. */
         .rdp-app__rank-move-label {
           position: absolute;
           inline-size: 1px;

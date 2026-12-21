@@ -499,10 +499,7 @@ const props = defineProps<AppProps>();
 
 // A view-transition-name must be a CSS custom-ident, so the post's own
 // identifier is reduced to the characters one may contain.
-// How each post's rank changed since the last ranking shown. Compared before
-// the render that shows the new order, so the marker a reader sees describes
-// the move they just watched. A list seen for the first time has moved from
-// nothing, and every post in it reads as stable rather than as newly arrived.
+// Must compare before the render it describes: hence flush "sync".
 type RankMove = "up" | "down" | "same" | "new";
 const rankMoves = ref<Record<string, RankMove>>({});
 let previousOrder: string[] | null = null;
@@ -531,9 +528,6 @@ const RANK_MOVE_LABEL: Record<RankMove, string> = {
 
 const rankMoveOf = (post: { id: string }): RankMove => rankMoves.value[post.id] ?? "same";
 
-// The place the marker speaks about, said in full. A glyph on its own says
-// nothing a reader can act on — a lone dash is not obviously "unchanged" — so
-// the rank it qualifies is shown beside it and spelled out on hover.
 const rankMoveText = (post: { id: string }, index: number): string =>
   `${index + 1}${index === 0 ? "re" : "e"} place, ${RANK_MOVE_LABEL[rankMoveOf(post)]}`;
 
