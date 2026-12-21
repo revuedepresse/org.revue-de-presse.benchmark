@@ -518,18 +518,21 @@ watch(
   { immediate: true, flush: "sync" },
 );
 
+// Signs rather than words: a triangle pointing up, one pointing down, an
+// equals sign, a star. They carry the meaning without being read, so the
+// marker says the same thing whatever language the page is in.
 const RANK_MOVE_GLYPH: Record<RankMove, string> = {
   up: "\u25B2",
   down: "\u25BC",
-  same: "\u2013",
+  same: "=",
   new: "\u2605",
 };
 
 const RANK_MOVE_LABEL: Record<RankMove, string> = {
   up: "en hausse",
   down: "en baisse",
-  same: "stable",
-  new: "nouveau",
+  same: "inchangée",
+  new: "nouvelle entrée",
 };
 
 const rankMoveOf = (post: { id: string }): RankMove => rankMoves.value[post.id] ?? "same";

@@ -1633,7 +1633,7 @@
            Aligned with the counters, which are the other per-post figure. */
         .rdp-app__rank-move {
           display: flex;
-          justify-content: flex-end;
+          justify-content: flex-start;
           align-items: center;
           margin: 0 0 0.35rem;
         }
