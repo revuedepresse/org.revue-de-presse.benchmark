@@ -84,6 +84,15 @@ const datedVariant = computed<DayVariant | undefined>(() => {
 // Offered on every view of a ranking — the home page, a dated day and the
 // live day — so a reader is never on a ranking without a way to the one that
 // is still moving. Not on the sources or the legal pages, which rank nothing.
+const { publishers: livePublishers, ready: liveReady } = useLiveReadiness(siteToday);
+
+const liveNotReadyLabel = computed(
+  () =>
+    `Le classement du jour n'est pas encore disponible : ${livePublishers.value} média${
+      livePublishers.value > 1 ? 's' : ''
+    } sur les ${LIVE_MINIMUM_PUBLISHERS} nécessaires ont publié jusqu'ici.`,
+);
+
 const showsLiveSwitch = computed(
   () => isLive.value || route.path === '/' || datedVariant.value !== undefined,
 );
@@ -210,9 +219,22 @@ useHead(() => {
           </p>
           <NuxtLink to="/" class="live-switch__link">Voir hier</NuxtLink>
         </template>
-        <NuxtLink v-else :to="LIVE_PATH" class="live-switch__link live-switch__link--cta">
+        <NuxtLink
+          v-else-if="liveReady"
+          :to="LIVE_PATH"
+          class="live-switch__link live-switch__link--cta"
+        >
           En direct<span class="live-switch__arrow" aria-hidden="true">→</span>
         </NuxtLink>
+        <span
+          v-else
+          class="live-switch__link live-switch__link--cta live-switch__link--unavailable"
+          role="link"
+          aria-disabled="true"
+          :title="liveNotReadyLabel"
+        >
+          En direct<span class="live-switch__arrow" aria-hidden="true">→</span>
+        </span>
       </nav>
     </template>
   </AppShell>
@@ -242,6 +264,18 @@ useHead(() => {
 .live-switch__link:hover,
 .live-switch__link:focus-visible {
   background: #00807c;
+}
+
+/* The day in progress has not gathered enough publishers to be ranked. Shown
+   rather than hidden, so the reader learns the view exists and why it is not
+   available yet; the title says how far off it is. */
+.live-switch__link--unavailable {
+  background: #6b7b79;
+  cursor: not-allowed;
+}
+
+.live-switch__link--unavailable:hover {
+  background: #6b7b79;
 }
 
 .live-switch__arrow {

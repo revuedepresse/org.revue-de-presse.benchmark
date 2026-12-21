@@ -52,6 +52,14 @@
                   >{{ d.getDate() }}</a
                 >
               </template>
+              <template v-else-if="isUnavailable(d)">
+                <span
+                  class="rdp-date-grid__link rdp-date-grid__link--unavailable"
+                  aria-disabled="true"
+                  :title="unavailableLabel"
+                  >{{ d.getDate() }}</span
+                >
+              </template>
             </td>
           </template>
         </tr>
@@ -88,6 +96,9 @@ type DateGridProps = {
   // reach a day that had not been published. Falls back to the ambient clock,
   // so standalone use is unchanged.
   today?: Date;
+  /** A day to show greyed with an explanation rather than leaving blank. */
+  unavailableDate?: Date;
+  unavailableLabel?: string;
   // The address a day cell points at. Supplied, each selectable day is a real
   // <a href> rather than a cell with a click handler, so the archive is a
   // connected graph: nothing on the site linked to a dated page, which left
@@ -138,6 +149,16 @@ function isSelected(d: Date) {
     sel.getFullYear() === d.getFullYear() &&
     sel.getMonth() === d.getMonth() &&
     sel.getDate() === d.getDate()
+  );
+}
+function isUnavailable(d: Date) {
+  const marked = props.unavailableDate;
+
+  return (
+    !!marked &&
+    marked.getFullYear() === d.getFullYear() &&
+    marked.getMonth() === d.getMonth() &&
+    marked.getDate() === d.getDate()
   );
 }
 function isFuture(d: Date) {

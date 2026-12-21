@@ -1604,3 +1604,12 @@
         .rdp-snapshots-list--disabled .rdp-snapshots-list__item {
           cursor: not-allowed;
         }
+
+        /* A day that exists but has nothing to show yet. Greyed in place
+           rather than left blank, so the reader sees the day is there and the
+           title can say what it is waiting for. */
+        .rdp-date-grid__link--unavailable {
+          opacity: 0.4;
+          cursor: not-allowed;
+        }
+

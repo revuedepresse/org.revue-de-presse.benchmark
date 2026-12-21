@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import App from '@design-system/components/App.vue';
+import { LIVE_PATH } from '~/utils/addresses';
 import {
   PUBLISHER_LISTS,
   firstDayOf,
@@ -108,6 +109,42 @@ const yearRange = computed(() => ({
 }));
 
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
+// The calendar blanks every day from this one onward, and stops its next-day
+// control on the day before it: it marks the first day with no ranking to
+// show. The day in progress has one on the live view, so there the boundary
+// is the day after it, or the day being read would be a blank cell.
+const siteTodayRef = computed(() => props.siteToday ?? new Date());
+const { ready: liveReady, publishers: livePublishers } = useLiveReadiness(siteTodayRef);
+
+const isLiveDay = (d: Date): boolean =>
+  props.siteToday !== undefined &&
+  d.getFullYear() === props.siteToday.getFullYear() &&
+  d.getMonth() === props.siteToday.getMonth() &&
+  d.getDate() === props.siteToday.getDate();
+
+// Shown greyed, with the reason, when the day in progress is not yet worth
+// ranking; left to the calendar's own blanking once it is.
+const unavailableDate = computed(() =>
+  props.live !== true && !liveReady.value ? props.siteToday : undefined,
+);
+
+const unavailableLabel = computed(
+  () =>
+    `Le classement du jour n'est pas encore disponible : ${livePublishers.value} média${
+      livePublishers.value > 1 ? 's' : ''
+    } sur les ${LIVE_MINIMUM_PUBLISHERS} nécessaires ont publié jusqu'ici.`,
+);
+
+const calendarToday = computed(() => {
+  if (props.siteToday === undefined) return props.siteToday;
+  if (props.live !== true && !liveReady.value) return props.siteToday;
+
+  const dayAfter = new Date(props.siteToday);
+  dayAfter.setDate(dayAfter.getDate() + 1);
+
+  return dayAfter;
+});
+
 const { posts, loading, refresh, fetchQuietly } = useHighlights(pickedDate, selectedListId, ranking);
 
 // View transitions are a progressive enhancement, and TypeScript's DOM library
@@ -299,6 +336,10 @@ onBeforeUnmount(() => {
 // pushes, so following the link and clicking the cell land on the same page —
 // the click handler cancels the navigation, so for a reader nothing changes.
 function hrefForDate(d: Date): string {
+  // The day in progress has no dated address: its ranking is still moving, so
+  // it lives at the live view's own address.
+  if (isLiveDay(d)) return LIVE_PATH;
+
   const entries = Object.entries(listQuery.value).filter(
     (pair): pair is [string, string] => typeof pair[1] === 'string',
   );
@@ -307,6 +348,12 @@ function hrefForDate(d: Date): string {
 }
 
 function onDateSelect(d: Date) {
+  if (isLiveDay(d)) {
+    if (import.meta.client) router.push({ path: LIVE_PATH, query: listQuery.value });
+
+    return;
+  }
+
   pickedDate.value = d;
   if (import.meta.client) router.push({ path: urlForDate(d), query: listQuery.value });
 }
@@ -400,7 +447,9 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :selected-list-id="selectedListId"
     :year-range="yearRange"
     :min-date="minDate"
-    :today="siteToday"
+    :today="calendarToday"
+    :unavailable-date="unavailableDate"
+    :unavailable-label="unavailableLabel"
     :href-for="hrefForDate"
     :loading="loading"
     :href-for-list="hrefForList"
