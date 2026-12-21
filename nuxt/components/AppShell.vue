@@ -409,7 +409,6 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :sitemap-lists="sitemapLists"
     :animate-reorder="props.live === true"
     :rankings-disabled="props.live === true"
-    :lists-disabled="props.live === true"
     :initial-view="props.initialView ?? 'main'"
     :empty-message-key="props.emptyMessageKey"
     :notice-message-key="props.noticeMessageKey"

@@ -49,9 +49,6 @@ const siteToday = computed(() => {
 // The day in progress, as opposed to the settled day `/` shows.
 const isLive = computed(() => route.path === LIVE_PATH);
 
-// Offered on the two addresses it switches between, and nowhere else.
-const showsLiveSwitch = computed(() => isLive.value || route.path === '/');
-
 const initialDate = computed(() => {
   // The live view is the day that has not finished yet: the one after the day
   // `/` shows, taken from the same pinned value so the two cannot disagree.
@@ -83,6 +80,13 @@ const datedVariant = computed<DayVariant | undefined>(() => {
     ),
   };
 });
+
+// Offered on every view of a ranking — the home page, a dated day and the
+// live day — so a reader is never on a ranking without a way to the one that
+// is still moving. Not on the sources or the legal pages, which rank nothing.
+const showsLiveSwitch = computed(
+  () => isLive.value || route.path === '/' || datedVariant.value !== undefined,
+);
 
 const homeVariant = computed<DayVariant | undefined>(() => {
   if (route.path !== '/') return undefined;
