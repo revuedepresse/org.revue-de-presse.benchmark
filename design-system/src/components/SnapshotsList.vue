@@ -35,7 +35,8 @@
                     ? ' rdp-snapshots-list__item--selected'
                     : ''
                 }`"
-                :href="disabled === true ? undefined : hrefFor ? hrefFor(item.id) : undefined"
+                :href="hrefFor && disabled !== true ? hrefFor(item.id) : undefined"
+                :role="disabled === true ? 'link' : undefined"
                 :aria-disabled="disabled === true ? 'true' : undefined"
                 :tabindex="disabled === true ? -1 : undefined"
                 @click="

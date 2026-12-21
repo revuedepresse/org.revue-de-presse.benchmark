@@ -29,7 +29,10 @@ const MIN_WORDS_IN_A_CITATION = 4;
 
 const wordCount = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
 
-export const refinePostText = (value: string): TextPiece[] => {
+const withoutTrailingSpaces = (s: string): string => s.replace(/[ \t]+$/gm, '');
+
+export const refinePostText = (raw: string): TextPiece[] => {
+  const value = withoutTrailingSpaces(raw);
   const pieces: TextPiece[] = [];
 
   const push = (kind: TextPiece['kind'], v: string) => {

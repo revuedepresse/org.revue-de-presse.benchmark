@@ -118,7 +118,7 @@
               "
             >
               <template :key="index" v-for="(post, index) in posts">
-                <li class="rdp-app__post-item" :style="postTransitionStyle(post)">
+                <li class="rdp-app__post-item" v-bind="postTransitionAttrs(post)">
                   <BlueskyPostCard
                     :post="post"
                     :locale="locale"
@@ -252,7 +252,7 @@
             "
           >
             <template :key="index" v-for="(post, index) in posts">
-              <li class="rdp-app__post-item" :style="postTransitionStyle(post)">
+              <li class="rdp-app__post-item" v-bind="postTransitionAttrs(post)">
                 <BlueskyPostCard
                   :post="post"
                   :locale="locale"
@@ -536,10 +536,20 @@ const transitionKeyFor = (post: { id: string }) =>
     ? post.id.replace(/[^a-zA-Z0-9]+/g, "-")
     : undefined;
 
-const postTransitionStyle = (post: { id: string }) => {
-  const key = transitionKeyFor(post);
+// A view transition is a client-only affair, so its names are attached once the
+// browser has the page, and never travel in the served markup.
+const hydrated = ref(false);
+onMounted(() => {
+  hydrated.value = true;
+});
 
-  return key === undefined ? undefined : { viewTransitionName: `rdp-post-${key}` };
+// Bound as attributes rather than :style, because a :style that resolves to
+// nothing still renders style="" — an inline style as far as a validator is
+// concerned. An empty object adds no attribute at all.
+const postTransitionAttrs = (post: { id: string }) => {
+  const key = hydrated.value ? transitionKeyFor(post) : undefined;
+
+  return key === undefined ? {} : { style: { viewTransitionName: `rdp-post-${key}` } };
 };
 const focusedDate = ref(new Date());
 const isCalendarOpen = ref(false);

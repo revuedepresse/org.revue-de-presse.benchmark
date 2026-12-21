@@ -162,6 +162,8 @@ test.describe('TDM reservation', () => {
   });
 });
 
+const escapeForRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 test.describe('the home page', () => {
   test('advertises the Markdown of the day it is showing, and canonicalises itself', async ({
     page,
@@ -170,8 +172,11 @@ test.describe('the home page', () => {
 
     const canonical = page.locator('link[rel="canonical"]');
     await expect(canonical).toHaveCount(1);
-    // Itself, not the dated page: `/` keeps its own standing.
-    expect(await canonical.getAttribute('href')).toBe(`${SITE_ORIGIN}/`);
+    // The dated page it is showing, not `/` itself. The two serve the same
+    // ranking, and only the dated address still means this one tomorrow.
+    expect(await canonical.getAttribute('href')).toMatch(
+      new RegExp(`^${escapeForRegExp(SITE_ORIGIN)}/\\d{4}-\\d{2}-\\d{2}/actualites-du-[^/?]+$`),
+    );
 
     const alternate = page.locator('link[rel="alternate"][type="text/markdown"]');
     await expect(alternate).toHaveCount(1);
@@ -191,8 +196,10 @@ test.describe('the home page', () => {
   test('carries a non-default reading into both links', async ({ page }) => {
     await page.goto('/?liste=coop-medias');
 
-    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(
-      `${SITE_ORIGIN}/?liste=coop-medias`,
+    expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toMatch(
+      new RegExp(
+        `^${escapeForRegExp(SITE_ORIGIN)}/\\d{4}-\\d{2}-\\d{2}/actualites-du-[^/?]+\\?liste=coop-medias$`,
+      ),
     );
     expect(
       await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute('href'),

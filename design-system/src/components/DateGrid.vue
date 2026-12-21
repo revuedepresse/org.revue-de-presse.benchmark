@@ -55,9 +55,11 @@
               <template v-else-if="isUnavailable(d)">
                 <span
                   class="rdp-date-grid__link rdp-date-grid__link--unavailable"
-                  aria-disabled="true"
                   :title="unavailableLabel"
-                  >{{ d.getDate() }}</span
+                  >{{ d.getDate()
+                  }}<span class="rdp-date-grid__unavailable-note">{{
+                    unavailableLabel
+                  }}</span></span
                 >
               </template>
             </td>

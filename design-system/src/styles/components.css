@@ -1598,16 +1598,18 @@
            removed, so the reader sees the option exists and that it is not
            available here, instead of finding the panel's contents change
            between one view and the next. */
-        .rdp-snapshots-list--disabled .rdp-snapshots-list__items,
         .rdp-snapshots-list--disabled .rdp-snapshots-list__header {
-          opacity: 0.45;
+          background: #56706e;
+        }
+        .rdp-snapshots-list--disabled .rdp-snapshots-list__items {
+          color: #5a6b69;
         }
         .rdp-snapshots-list--disabled .rdp-snapshots-list__item {
           cursor: not-allowed;
         }
 
         .rdp-date-grid__link--unavailable {
-          opacity: 0.4;
+          color: #5a6b69;
           cursor: not-allowed;
         }
 
@@ -1655,6 +1657,15 @@
         .rdp-app__rank-move--new .rdp-app__rank-move-glyph {
           background: #e3f3e9;
           color: #0a7d3f;
+        }
+        /* Visually hidden; read aloud. */
+        .rdp-date-grid__unavailable-note {
+          position: absolute;
+          inline-size: 1px;
+          block-size: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
         }
         /* Visually hidden; read aloud. */
         .rdp-app__rank-move-label {

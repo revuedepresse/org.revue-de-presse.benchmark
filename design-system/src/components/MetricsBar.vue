@@ -14,7 +14,7 @@
       "
       ><span class="rdp-metrics-bar__icon rdp-metrics-bar__icon--repost"
         ><Icon name="retweet" :size="16" :decorative="true"></Icon></span
-      ><span :class="countClass('repost')" :style="countStyle('repost')">{{
+      ><span :class="countClass('repost')" v-bind="countAttrs('repost')">{{
         formatCount(reposts, locale ?? "fr-FR")
       }}</span></span
     ><span
@@ -31,7 +31,7 @@
       "
       ><span class="rdp-metrics-bar__icon rdp-metrics-bar__icon--like"
         ><Icon name="like-metric" :size="16" :decorative="true"></Icon></span
-      ><span :class="countClass('like')" :style="countStyle('like')">{{
+      ><span :class="countClass('like')" v-bind="countAttrs('like')">{{
         formatCount(likes, locale ?? "fr-FR")
       }}</span></span
     >
@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { onMounted, ref, watch } from "vue";
 
 import { t } from "../utils/i18n";
 import { formatCount } from "../utils/intl";
@@ -83,8 +83,13 @@ const countClass = (metric: "repost" | "like") => [
   rose.value[metric] ? "" : "rdp-metrics-bar__count--steady",
 ];
 
-const countStyle = (metric: "repost" | "like") =>
-  props.transitionKey === undefined
-    ? undefined
-    : { viewTransitionName: `rdp-count-${metric}-${props.transitionKey}` };
+const hydrated = ref(false);
+onMounted(() => {
+  hydrated.value = true;
+});
+
+const countAttrs = (metric: "repost" | "like") =>
+  props.transitionKey === undefined || !hydrated.value
+    ? {}
+    : { style: { viewTransitionName: `rdp-count-${metric}-${props.transitionKey}` } };
 </script>
