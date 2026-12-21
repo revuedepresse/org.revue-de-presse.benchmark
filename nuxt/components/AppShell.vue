@@ -248,6 +248,8 @@ const headlineTitle = computed(() => {
 });
 
 useHead(() => {
+  if (props.live === true) return {};
+
   const description = leads.value.digest.length > 0 ? leads.value.digest.join(' · ') : undefined;
   const title = headlineTitle.value;
   const head: Record<string, unknown> = {};

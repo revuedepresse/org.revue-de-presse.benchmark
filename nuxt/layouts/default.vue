@@ -12,7 +12,7 @@ import {
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
 import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
-import { publisherListFromQuery } from '~/utils/publisher-lists';
+import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
 import { selectedRankingChoice } from '~/utils/rankings';
 
 // One AppShell for every page. Pages only declare which view they show
@@ -48,6 +48,12 @@ const siteToday = computed(() => {
 
 // The day in progress, as opposed to the settled day `/` shows.
 const isLive = computed(() => route.path === LIVE_PATH);
+
+const liveListLabel = computed(() => {
+  const id = publisherListFromQuery(route.query.liste);
+
+  return PUBLISHER_LISTS.find((list) => list.id === id)?.label ?? PUBLISHER_LISTS[0].label;
+});
 
 const initialDate = computed(() => {
   // The live view is the day that has not finished yet: the one after the day
@@ -132,7 +138,7 @@ useHead(() => {
 
     return {
       ...headTextFor(
-        'Revue de presse en direct — le classement du jour en cours',
+        `Revue de presse en direct — ${liveListLabel.value}, le classement du jour en cours`,
         "Le classement du jour, tel qu'il se présente à cette heure. Il n'est pas définitif : il change à mesure que les publications sont relevées.",
         canonical,
       ),
