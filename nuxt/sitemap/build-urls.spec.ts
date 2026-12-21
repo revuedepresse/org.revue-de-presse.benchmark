@@ -11,6 +11,7 @@ import {
   SITEMAP_MIN_DATE,
 } from './build-urls';
 import { titleFor } from '../utils/page-meta-text';
+import { SITE_ORIGIN, canonicalForHtml } from '../utils/addresses';
 
 
 // A Markdown variant's loc: `.md` sits on the path, before any query.
@@ -76,9 +77,11 @@ describe('days', () => {
 });
 
 describe('buildLegacySitemapUrls', () => {
-  it('emits the homepage first with daily changefreq', async () => {
+  it('emits yesterday first with daily changefreq', async () => {
     const urls = await buildLegacySitemapUrls();
-    expect(urls[0]?.loc).toBe('/');
+    // The freshest settled day leads the file, the home page having left it.
+    expect(urls[0]?.loc).toContain('/actualites-du-');
+    expect(urls[0]?.loc).not.toContain('?');
     expect(urls[0]?.changefreq).toBe('daily');
     expect(urls[0]?.lastmod).toBeDefined();
   });
@@ -111,8 +114,8 @@ describe('buildLegacySitemapUrls', () => {
   it('emits a yesterday-highlight entry with daily changefreq', async () => {
     const urls = await buildLegacySitemapUrls();
     const dailies = urls.filter((u) => u.changefreq === 'daily');
-    // The home page once per list, and yesterday once per list and ranking.
-    expect(dailies.length).toBe(LIST_QUERIES.length + DAY_VARIANT_QUERIES.length);
+    // Yesterday once per list and ranking. The home page is not in the file.
+    expect(dailies.length).toBe(DAY_VARIANT_QUERIES.length);
   });
 
   it('uses `loc` (not `url`) per @nuxtjs/sitemap v8 schema', async () => {
@@ -140,15 +143,31 @@ describe('buildLegacySitemapUrls', () => {
     expect(new Set(matchingYesterday.map((u) => u.loc)).size).toBe(DAY_VARIANT_QUERIES.length);
   });
 
-  it('offers the home page, yesterday and the sources through each list', async () => {
+  it('offers yesterday and the sources through each list', async () => {
     const urls = await buildLegacySitemapUrls();
     const locs = urls.map((u) => u.loc);
 
     expect(LIST_QUERIES).toEqual(['', '?liste=coop-medias', '?liste=fr-coop-medias']);
     for (const query of LIST_QUERIES) {
-      expect(locs).toContain(`/${query}`);
       expect(locs).toContain(`/sources${query}`);
       expect(locs.some((loc) => loc.includes('/actualites-du-') && loc.endsWith(query))).toBe(true);
+    }
+  });
+
+  // The file lists what is asked to be indexed, so nothing in it may name a
+  // different address as its canonical. The home page does exactly that — it
+  // names the dated page it is showing — which is why it is absent, and the
+  // dated addresses are present: each names itself.
+  it('lists no address that names another as its canonical', async () => {
+    const urls = await buildLegacySitemapUrls();
+    expect(urls.map((u) => u.loc)).not.toContain('/');
+    for (const query of LIST_QUERIES) expect(urls.map((u) => u.loc)).not.toContain(`/${query}`);
+
+    // Each dated address in the file is exactly the address that page names
+    // for itself, so listing it asks for the page it actually is.
+    for (const variant of DAY_VARIANTS) {
+      const self = canonicalForHtml({ day: '2025-03-04', ...variant });
+      expect(urls.map((u) => u.loc)).toContain(self.replace(SITE_ORIGIN, ''));
     }
   });
 

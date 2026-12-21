@@ -93,16 +93,26 @@ export const canonicalForMarkdown = (variant: DayVariant): string => htmlUrlFor(
 // two pages. AppShell.vue already reasons this way; this emits it.
 export const canonicalForHtml = (variant: DayVariant): string => htmlUrlFor(variant);
 
-// The home page's own canonical. `/` renders a day's top 10 exactly as a dated
-// page does, and it reads the same ?liste= and ?classement= from the query, so
-// it has the same six readings and needs the same normalising: without this,
-// `/` and `/?classement=fin-de-journee` are two pages to a crawler.
+// The home page's canonical: the dated page it is showing, never itself.
 //
-// It names itself and never the dated page. `/` is the most-linked address on
-// the site; canonicalising it away would hand its standing to a page whose
-// identity changes every morning.
-export const canonicalForHome = (variant: DayVariant): string =>
-  `${SITE_ORIGIN}/${variantQuery(variant)}`;
+// `/` renders a day's top 10 exactly as that day's page does — the same ten
+// publications, the same headline — so the two are one document at two
+// addresses, and a crawler that cannot be told which one counts picks for
+// itself. It had been picking `/`, which costs the archive: a dated page
+// crawled on its own day is folded into the home page and never indexed in
+// its own right.
+//
+// The dated address is the one worth keeping. It is immutable and citable,
+// where `/` means something else every morning — the same reason the home
+// page's Markdown is the dated Markdown and not an `/index.md`. The cost is
+// real and chosen: `/` is the most-linked address on the site, and its
+// standing now flows to whichever day it is showing rather than accruing to
+// itself. An address that changes what it means cannot also be the thing
+// search results point at.
+//
+// `/` therefore stays out of the sitemap, which lists what is asked to be
+// indexed, and no longer includes an address that names another as canonical.
+export const canonicalForHome = (variant: DayVariant): string => htmlUrlFor(variant);
 
 // Reads a day's path back. Returns undefined when the path is not a dated
 // address, so a caller can tell "not mine" from "mine but malformed".

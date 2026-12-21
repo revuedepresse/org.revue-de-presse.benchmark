@@ -78,11 +78,13 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const yestIso = yest.toISOString();
   const sourcesLastmod = new Date('2025-03-08').toISOString();
 
-  // The home page and the sources, once per list: neither reads a ranking.
-  const perList: SitemapUrl[] = LIST_QUERIES.flatMap((query) => [
-    { loc: `/${query}`, changefreq: 'daily' as const, lastmod: yestIso },
-    { loc: `/sources${query}`, lastmod: sourcesLastmod },
-  ]);
+  // The sources, once per list: they read no ranking. The home page is not
+  // here — it names the dated page it is showing as its canonical, and this
+  // file lists only addresses that stand for themselves.
+  const perList: SitemapUrl[] = LIST_QUERIES.map((query) => ({
+    loc: `/sources${query}`,
+    lastmod: sourcesLastmod,
+  }));
 
   // Yesterday's top 10, once per list and ranking, as the archive days are.
   const yesterdayPages: SitemapUrl[] = DAY_VARIANTS.map((variant) => ({
@@ -92,8 +94,8 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   }));
 
   const fixed: SitemapUrl[] = [
-    ...perList,
     ...yesterdayPages,
+    ...perList,
     { loc: '/mentions-legales', lastmod: new Date('2026-05-27').toISOString() },
     { loc: '/conditions-utilisation', lastmod: new Date('2026-05-27').toISOString() },
     { loc: '/nous-contacter',   lastmod: new Date('2023-03-02').toISOString() },

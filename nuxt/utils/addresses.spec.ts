@@ -3,6 +3,7 @@ import {
   MARKDOWN_SUFFIX,
   SITE_ORIGIN,
   canonicalForHome,
+  canonicalForHtml,
   canonicalForMarkdown,
   datedPath,
   datedPathIsWellFormed,
@@ -115,21 +116,29 @@ describe('datedPathIsWellFormed', () => {
 });
 
 describe('canonicalForHome', () => {
-  it('names the bare origin when both dimensions are default', () => {
+  it('names the dated page it is showing, not itself', () => {
     expect(canonicalForHome({ day: '2026-12-12', list: 'fr', ranking: 'fin-de-journee' })).toBe(
-      'https://revue-de-presse.org/',
+      'https://revue-de-presse.org/2026-12-12/actualites-du-samedi-12-decembre-2026',
     );
   });
 
-  it('keeps a non-default list and ranking, so each reading is its own page', () => {
+  it('keeps a non-default list and ranking, so each reading names its own page', () => {
     expect(
       canonicalForHome({ day: '2026-12-12', list: 'coop-medias', ranking: 'premiere-mesure' }),
-    ).toBe('https://revue-de-presse.org/?liste=coop-medias&classement=premiere-mesure');
+    ).toBe(
+      'https://revue-de-presse.org/2026-12-12/actualites-du-samedi-12-decembre-2026' +
+        '?liste=coop-medias&classement=premiere-mesure',
+    );
   });
 
-  it('never carries the day: the home page is not a dated address', () => {
+  it('carries the day, so the address it names stops meaning this one tomorrow', () => {
     const a = canonicalForHome({ day: '2026-12-12', list: 'fr', ranking: 'fin-de-journee' });
     const b = canonicalForHome({ day: '2024-01-01', list: 'fr', ranking: 'fin-de-journee' });
-    expect(a).toBe(b);
+    expect(a).not.toBe(b);
+  });
+
+  it('names exactly what the dated page names for itself', () => {
+    const variant = { day: '2026-12-12', list: 'coop-medias', ranking: 'premiere-mesure' } as const;
+    expect(canonicalForHome(variant)).toBe(canonicalForHtml(variant));
   });
 });
