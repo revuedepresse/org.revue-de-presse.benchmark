@@ -14,6 +14,7 @@
       <template v-if="lists.length > 1">
         <SnapshotsList
           :items="lists"
+          :disabled="listsDisabled"
           :selectedId="selectedListId"
           :hrefFor="hrefForList"
           :onSelect="(id) => onListSelect?.(id)"
@@ -24,6 +25,7 @@
         <SnapshotsList
           headingKey="ranking-list.heading"
           :items="rankings"
+          :disabled="rankingsDisabled"
           :selectedId="selectedRankingId"
           :hrefFor="hrefForRanking"
           :onSelect="(id) => onRankingSelect?.(id)"
@@ -48,6 +50,8 @@ type FiltersSheetProps = {
   lists: ListItem[];
   selectedListId?: string;
   rankings: ListItem[];
+  rankingsDisabled?: boolean;
+  listsDisabled?: boolean;
   selectedRankingId?: string;
   onListSelect?: (id: string) => void;
   onRankingSelect?: (id: string) => void;

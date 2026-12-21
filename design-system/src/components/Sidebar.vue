@@ -12,6 +12,7 @@
     <template v-if="(lists ?? []).length > 1">
       <SnapshotsList
         :items="lists ?? []"
+        :disabled="listsDisabled"
         :selectedId="selectedListId"
         :hrefFor="hrefForList"
         :onSelect="(id) => onListSelect?.(id)"
@@ -24,6 +25,7 @@
         :items="rankings ?? []"
         :selectedId="selectedRankingId"
         :hrefFor="hrefForRanking"
+        :disabled="rankingsDisabled"
         :onSelect="(id) => onRankingSelect?.(id)"
       ></SnapshotsList>
     </template>
@@ -58,6 +60,8 @@ type SidebarProps = {
   lists?: ListItem[];
   selectedListId?: string;
   rankings?: ListItem[];
+  rankingsDisabled?: boolean;
+  listsDisabled?: boolean;
   selectedRankingId?: string;
   selectedDate: Date;
   yearRange: {

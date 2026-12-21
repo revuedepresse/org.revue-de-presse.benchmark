@@ -38,6 +38,8 @@
             :locale="locale"
             :onListSelect="(id) => selectList(id)"
             :rankings="rankings"
+            :rankingsDisabled="rankingsDisabled"
+            :listsDisabled="listsDisabled"
             :selectedRankingId="selectedRankingId"
             :onRankingSelect="(id) => selectRanking(id)"
             :onDateSelect="(d) => selectFromSidebar(d)"
@@ -118,6 +120,7 @@
                   <BlueskyPostCard
                     :post="post"
                     :locale="locale"
+                    :metricsTransitionKey="transitionKeyFor(post)"
                   ></BlueskyPostCard>
                 </li>
               </template>
@@ -238,6 +241,7 @@
                 <BlueskyPostCard
                   :post="post"
                   :locale="locale"
+                  :metricsTransitionKey="transitionKeyFor(post)"
                 ></BlueskyPostCard>
               </li>
             </template>
@@ -308,6 +312,8 @@
           :lists="lists"
           :selectedListId="selectedListId"
           :rankings="rankings ?? []"
+          :rankingsDisabled="rankingsDisabled"
+          :listsDisabled="listsDisabled"
           :selectedRankingId="selectedRankingId"
           :hrefForList="hrefForList"
           :hrefForRanking="hrefForRanking"
@@ -417,6 +423,8 @@ type AppProps = {
   lists: SnapshotItem[];
   selectedListId?: string;
   rankings?: SnapshotItem[];
+  rankingsDisabled?: boolean;
+  listsDisabled?: boolean;
   selectedRankingId?: string;
   yearRange: {
     min: number;
@@ -457,10 +465,16 @@ const props = defineProps<AppProps>();
 
 // A view-transition-name must be a CSS custom-ident, so the post's own
 // identifier is reduced to the characters one may contain.
-const postTransitionStyle = (post: { id: string }) =>
+const transitionKeyFor = (post: { id: string }) =>
   props.animateReorder === true
-    ? { viewTransitionName: `rdp-post-${post.id.replace(/[^a-zA-Z0-9]+/g, "-")}` }
+    ? post.id.replace(/[^a-zA-Z0-9]+/g, "-")
     : undefined;
+
+const postTransitionStyle = (post: { id: string }) => {
+  const key = transitionKeyFor(post);
+
+  return key === undefined ? undefined : { viewTransitionName: `rdp-post-${key}` };
+};
 const focusedDate = ref(new Date());
 const isCalendarOpen = ref(false);
 const isFiltersOpen = ref(false);

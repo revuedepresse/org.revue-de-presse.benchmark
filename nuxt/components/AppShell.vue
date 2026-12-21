@@ -108,7 +108,7 @@ const yearRange = computed(() => ({
 }));
 
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
-const { posts, loading, refresh } = useHighlights(pickedDate, selectedListId, ranking);
+const { posts, loading, refresh, fetchQuietly } = useHighlights(pickedDate, selectedListId, ranking);
 
 // View transitions are a progressive enhancement, and TypeScript's DOM library
 // does not describe them yet.
@@ -126,13 +126,30 @@ const liveRefreshMs = (): number => {
   return Number.isFinite(configured) && configured > 0 ? configured : LIVE_REFRESH_MS;
 };
 let liveTimer: ReturnType<typeof setInterval> | undefined;
+// A second transition started while one is running aborts the first, so a
+// poll that lands mid-animation is dropped rather than cutting it short.
+let refreshing = false;
 
 const refreshRanking = async (): Promise<void> => {
-  if (document.visibilityState === 'hidden') return;
+  if (document.visibilityState === 'hidden' || refreshing) return;
+  refreshing = true;
 
   const doc = document as ViewTransitionDocument;
   if (typeof doc.startViewTransition !== 'function') {
-    await refresh();
+    try {
+      await refresh();
+    } finally {
+      refreshing = false;
+    }
+
+    return;
+  }
+
+  let apply: () => void;
+  try {
+    apply = await fetchQuietly();
+  } catch {
+    refreshing = false;
 
     return;
   }
@@ -143,12 +160,14 @@ const refreshRanking = async (): Promise<void> => {
   // name is cleared again so an ordinary navigation still transitions.
   root.style.viewTransitionName = 'none';
   try {
-    await doc.startViewTransition(async () => {
-      await refresh();
-      await nextTick();
+    await doc.startViewTransition(() => {
+      apply();
+
+      return nextTick();
     }).finished;
   } finally {
     root.style.removeProperty('view-transition-name');
+    refreshing = false;
   }
 };
 
@@ -307,11 +326,18 @@ function onViewChange(view: ViewKey) {
 // nothing at all with JavaScript off.
 function hrefForList(id: string): string {
   const listId = publisherListFromQuery(id);
-  const query = { ...(listId === 'fr' ? {} : { liste: listId }), ...rankingQuery.value };
+  // The live view has no date in its address and no ranking to carry: picking
+  // a list there changes which list is live, and must not send the reader to
+  // a dated page, which is what every other view's address is built from.
+  const query = {
+    ...(listId === 'fr' ? {} : { liste: listId }),
+    ...(props.live === true ? {} : rankingQuery.value),
+  };
   const path =
-    route.path === urlForView('sources')
+    props.live === true || route.path === urlForView('sources')
       ? route.path
       : urlForDate(withinList(pickedDate.value, listId));
+
   return router.resolve({ path, query }).fullPath;
 }
 
@@ -382,6 +408,8 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :recent-days="recentDays"
     :sitemap-lists="sitemapLists"
     :animate-reorder="props.live === true"
+    :rankings-disabled="props.live === true"
+    :lists-disabled="props.live === true"
     :initial-view="props.initialView ?? 'main'"
     :empty-message-key="props.emptyMessageKey"
     :notice-message-key="props.noticeMessageKey"

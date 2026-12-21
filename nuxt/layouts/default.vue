@@ -274,15 +274,6 @@ useHead(() => {
   }
 }
 
-/* The live view carries two controls where the settled day carries one, and
-   the phone header has room for one. The way back is the one a reader needs;
-   the state is already told by the view they are looking at. */
-@media (max-width: 600px) {
-  .live-switch__state {
-    display: none;
-  }
-}
-
 @keyframes live-switch-pulse {
   50% {
     opacity: 0.3;

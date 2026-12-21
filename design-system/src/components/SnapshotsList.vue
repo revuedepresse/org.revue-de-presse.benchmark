@@ -2,7 +2,7 @@
   <div
     :class="`rdp-snapshots-list rdp-snapshots-list--${
       presentation ?? 'inline'
-    }`"
+    }${disabled === true ? ' rdp-snapshots-list--disabled' : ''}`"
   >
     <template v-if="presentation === 'sheet'">
       <div
@@ -35,10 +35,13 @@
                     ? ' rdp-snapshots-list__item--selected'
                     : ''
                 }`"
-                :href="hrefFor ? hrefFor(item.id) : undefined"
+                :href="disabled === true ? undefined : hrefFor ? hrefFor(item.id) : undefined"
+                :aria-disabled="disabled === true ? 'true' : undefined"
+                :tabindex="disabled === true ? -1 : undefined"
                 @click="
                   async (event) => {
                     event.preventDefault();
+                    if (disabled === true) return;
                     onSelect?.(item.id);
                   }
                 "
@@ -79,6 +82,8 @@ type SnapshotsListProps = {
   hrefFor?: (id: string) => string;
   onSelect?: (id: string) => void;
   onDismiss?: (event?: Event) => void;
+  /** The choice does not apply here. Shown, but not selectable. */
+  disabled?: boolean;
 };
 
 const props = defineProps<SnapshotsListProps>();
