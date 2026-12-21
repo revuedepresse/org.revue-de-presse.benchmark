@@ -247,8 +247,27 @@ const headlineTitle = computed(() => {
   );
 });
 
+const liveListLabel = computed(
+  () =>
+    PUBLISHER_LISTS.find((list) => list.id === selectedListId.value)?.label ??
+    PUBLISHER_LISTS[0].label,
+);
+
 useHead(() => {
-  if (props.live === true) return {};
+  if (props.live === true) {
+    const sentence = leads.value.title;
+    if (sentence === undefined) return {};
+
+    const title = `${headlineOf(sentence)} — En direct, ${liveListLabel.value}`;
+
+    return {
+      title,
+      meta: [
+        { property: 'og:title', content: title },
+        { name: 'twitter:title', content: title },
+      ],
+    };
+  }
 
   const description = leads.value.digest.length > 0 ? leads.value.digest.join(' · ') : undefined;
   const title = headlineTitle.value;
