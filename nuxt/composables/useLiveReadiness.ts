@@ -2,11 +2,13 @@ import { computed, type ComputedRef, type Ref } from 'vue';
 
 import { formatYmd } from '~/utils/dates';
 
-// The day in progress is worth showing once ten different publishers are in
-// it. Ten is the size of the ranking: fewer means the list on screen would be
-// shorter than the one it claims to be, and a reader arriving early would see
-// a top ten made of three.
-export const LIVE_MINIMUM_PUBLISHERS = 10;
+// The day in progress is worth ranking once three different publishers are in
+// it. Three is what it takes for an order to mean anything — first, second,
+// third — and below that the page would be showing a list with nothing to
+// compare. Requiring a full ten instead would keep the view shut for most of
+// the day to spare a reader a list that is merely short, which is a poor
+// trade: a day in progress is expected to be partial, and the page says so.
+export const LIVE_MINIMUM_PUBLISHERS = 3;
 
 type RawStatus = { screen_name?: string };
 
