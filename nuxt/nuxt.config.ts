@@ -218,6 +218,7 @@ export default defineNuxtConfig({
     // the sitemap yet.
     exclude: [
       '/contenu-introuvable',
+      '/en-direct',
       '/source/**',
       '/[day]',
       '/[day]/**',
