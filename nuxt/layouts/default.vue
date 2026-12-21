@@ -7,6 +7,8 @@ import {
   markdownUrlFor,
   parseDatedPath,
   type DayVariant,
+  LIVE_PATH,
+  liveUrl,
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
 import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
@@ -44,7 +46,16 @@ const siteToday = computed(() => {
   return date;
 });
 
+// The day in progress, as opposed to the settled day `/` shows.
+const isLive = computed(() => route.path === LIVE_PATH);
+
+// Offered on the two addresses it switches between, and nowhere else.
+const showsLiveSwitch = computed(() => isLive.value || route.path === '/');
+
 const initialDate = computed(() => {
+  // The live view is the day that has not finished yet: the one after the day
+  // `/` shows, taken from the same pinned value so the two cannot disagree.
+  if (isLive.value) return siteToday.value;
   // `/` always means yesterday's top 10, even when arriving from another day.
   if (route.path === '/') return dateFromYmd(homeDay.value);
   const day = route.params.day;
@@ -103,6 +114,23 @@ const headTextFor = (title: string, description: string, canonical: string) => (
 });
 
 useHead(() => {
+  if (isLive.value) {
+    const canonical = liveUrl();
+
+    return {
+      ...headTextFor(
+        'Revue de presse en direct — le classement du jour en cours',
+        "Le classement du jour, tel qu'il se présente à cette heure. Il n'est pas définitif : il change à mesure que les publications sont relevées.",
+        canonical,
+      ),
+      link: [{ rel: 'canonical', href: canonical }],
+      // A page whose content changes under the reader has nothing stable to
+      // offer an index, and would compete with the dated page that settles the
+      // same day. It is excluded from the sitemap for the same reason.
+      meta: [{ name: 'robots', content: 'noindex, follow' }],
+    };
+  }
+
   const variant = datedVariant.value;
   if (!variant) {
     const home = homeVariant.value;
@@ -167,5 +195,54 @@ useHead(() => {
     :empty-message-key="emptyMessageKey"
     :site-today="siteToday"
   />
+  <!-- The switch between the settled day and the day in progress. It sits here
+       rather than in the shell's header because the header belongs to the
+       design system; placing it there is the follow-up. -->
+  <nav v-if="showsLiveSwitch" class="live-switch" aria-label="Classement du jour">
+    <NuxtLink v-if="isLive" to="/" class="live-switch__link">← Classement d'hier</NuxtLink>
+    <NuxtLink v-else :to="LIVE_PATH" class="live-switch__link live-switch__link--live">
+      <span class="live-switch__dot" aria-hidden="true" />En direct
+    </NuxtLink>
+  </nav>
   <slot />
 </template>
+
+<style scoped>
+.live-switch {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  z-index: 20;
+}
+
+.live-switch__link {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: #006663;
+  color: #fff;
+  font: 600 0.85rem/1 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.live-switch__dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: #ff5252;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .live-switch__link--live .live-switch__dot {
+    animation: live-switch-pulse 2s ease-in-out infinite;
+  }
+}
+
+@keyframes live-switch-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+</style>

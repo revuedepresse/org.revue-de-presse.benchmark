@@ -14,11 +14,37 @@ import {
   markdownUrlFor,
   parseDatedPath,
   variantQuery,
+  normalizeOrigin,
+  PRODUCTION_ORIGIN,
 } from './addresses';
 
 const DAY = '2026-12-11';
 // The suffix depends on the resolved timezone, so derive it rather than hardcode.
 const SUFFIX = localizeDate(DAY);
+
+describe('the origin addresses are built from', () => {
+  it('is production when nothing is configured', () => {
+    expect(normalizeOrigin(undefined)).toBe(PRODUCTION_ORIGIN);
+    expect(normalizeOrigin('')).toBe(PRODUCTION_ORIGIN);
+    expect(normalizeOrigin('   ')).toBe(PRODUCTION_ORIGIN);
+  });
+
+  it('takes the origin it is given, so a preview links to itself', () => {
+    expect(normalizeOrigin('https://deploy-preview-42--revue-de-presse.netlify.app')).toBe(
+      'https://deploy-preview-42--revue-de-presse.netlify.app',
+    );
+    expect(normalizeOrigin('https://local.revue-de-presse.org')).toBe('https://local.revue-de-presse.org');
+  });
+
+  it('drops a trailing slash, which would otherwise double up in every address', () => {
+    expect(normalizeOrigin('https://local.revue-de-presse.org/')).toBe('https://local.revue-de-presse.org');
+    expect(normalizeOrigin('https://local.revue-de-presse.org///')).toBe('https://local.revue-de-presse.org');
+  });
+
+  it('builds a day address on whatever origin it was given', () => {
+    expect(htmlUrlFor({ day: '2025-03-04', list: 'fr' }).startsWith(SITE_ORIGIN)).toBe(true);
+  });
+});
 
 describe('variantQuery', () => {
   it('spells nothing for the French media on the default ranking', () => {

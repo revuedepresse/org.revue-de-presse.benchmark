@@ -1,6 +1,7 @@
 import type { Link } from '@unhead/vue/types';
 import { fileURLToPath } from 'node:url';
 import { buildLegacySitemapUrls } from './sitemap/build-urls';
+import { SITE_ORIGIN } from './utils/addresses';
 import { FEED_SOURCES } from './utils/feeds';
 import { LLMS_TXT_PATH, LLMS_TXT_TITLE } from './utils/agent-surface';
 import { execSync } from 'node:child_process';
@@ -126,6 +127,10 @@ export default defineNuxtConfig({
       // on the API side, end-of-day in production); the ranking picker shows
       // it as selected.
       defaultRanking: 'end-of-day',
+      // The origin absolute addresses are built from (NUXT_PUBLIC_SITE_ORIGIN),
+      // so a local or preview deployment links to itself rather than to
+      // production.
+      siteOrigin: SITE_ORIGIN,
       // Where the newsletter sign-up form POSTs (NUXT_PUBLIC_NEWSLETTER_SUBSCRIBE_URL).
       // Empty → the design-system default, the production API.
       newsletterSubscribeUrl: '',
@@ -167,6 +172,14 @@ export default defineNuxtConfig({
       fs: {
         allow: [fileURLToPath(new URL('..', import.meta.url))],
       },
+    },
+    define: {
+      // utils/addresses.ts reads this to pick the origin it builds absolute
+      // addresses from. Node has it; the browser does not, and a browser that
+      // fell back to production would render a different canonical from the
+      // one the server just sent. Inlining the value the server used keeps the
+      // two in step.
+      'process.env.NUXT_PUBLIC_SITE_ORIGIN': JSON.stringify(SITE_ORIGIN),
     },
   },
 

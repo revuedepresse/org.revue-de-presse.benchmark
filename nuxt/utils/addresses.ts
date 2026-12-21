@@ -13,9 +13,28 @@ import { formatYmd, setTimezone } from './dates';
 import type { PublisherListId } from './publisher-lists';
 import { DEFAULT_RANKING, type RankingChoice } from './rankings';
 
-export const SITE_ORIGIN = 'https://revue-de-presse.org';
+// The origin the site publishes under. Absolute addresses are built from it,
+// so a local or preview build that keeps the production origin links visitors
+// straight back to production: navigation leaves the environment under test.
+export const PRODUCTION_ORIGIN = 'https://revue-de-presse.org';
+
+export const normalizeOrigin = (value: string | undefined): string => {
+  const given = (value ?? '').trim().replace(/\/+$/, '');
+
+  return given === '' ? PRODUCTION_ORIGIN : given;
+};
+
+export const SITE_ORIGIN = normalizeOrigin(process.env.NUXT_PUBLIC_SITE_ORIGIN);
 
 export const HIGHLIGHTS_PATH_PREFIX = '/actualites-du-';
+
+// The day still in progress, ranked on the counts collection has gathered so
+// far. It is deliberately not a dated address: a dated address names a day that
+// has settled, and this one's content changes under the reader. It is kept out
+// of the sitemap and asks not to be indexed for the same reason.
+export const LIVE_PATH = '/en-direct';
+
+export const liveUrl = (): string => `${SITE_ORIGIN}${LIVE_PATH}`;
 
 // The extension the agent-readiness specification settles on: "Append `.md` to
 // the page path." Not `.markdown`, not `.html.md`.
