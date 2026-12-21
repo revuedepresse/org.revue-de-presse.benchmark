@@ -30,6 +30,9 @@ const props = defineProps<{
   // calendar would then gate which days can be chosen by the visitor's
   // midnight rather than the site's.
   siteToday?: Date;
+  // The day in progress, which is ranked from counts that are still moving.
+  // Only that view asks for the ranking again, and only it animates a change.
+  live?: boolean;
 }>();
 
 const router = useRouter();
@@ -105,7 +108,49 @@ const yearRange = computed(() => ({
 }));
 
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
-const { posts, loading } = useHighlights(pickedDate, selectedListId, ranking);
+const { posts, loading, refresh } = useHighlights(pickedDate, selectedListId, ranking);
+
+// View transitions are a progressive enhancement, and TypeScript's DOM library
+// does not describe them yet.
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => Promise<void> | void) => { finished: Promise<void> };
+};
+
+// A new measurement lands somewhere in the list about every 43 seconds, which
+// is the floor: asking more often than that returns a ranking nothing has
+// moved. A poll on a hidden tab is skipped rather than queued.
+const LIVE_REFRESH_MS = 60_000;
+const liveRefreshMs = (): number => {
+  const configured = Number(useRuntimeConfig().public.liveRefreshMs);
+
+  return Number.isFinite(configured) && configured > 0 ? configured : LIVE_REFRESH_MS;
+};
+let liveTimer: ReturnType<typeof setInterval> | undefined;
+
+const refreshRanking = async (): Promise<void> => {
+  if (document.visibilityState === 'hidden') return;
+
+  const doc = document as ViewTransitionDocument;
+  if (typeof doc.startViewTransition !== 'function') {
+    await refresh();
+
+    return;
+  }
+
+  const root = document.documentElement;
+  // The root has a transition of its own, which would cross-fade the whole
+  // page over the posts as they move. Only the posts should animate, and the
+  // name is cleared again so an ordinary navigation still transitions.
+  root.style.viewTransitionName = 'none';
+  try {
+    await doc.startViewTransition(async () => {
+      await refresh();
+      await nextTick();
+    }).finished;
+  } finally {
+    root.style.removeProperty('view-transition-name');
+  }
+};
 
 // The day's leading publications, in their own words. The first feeds the
 // title, the ones after it feed the description: the title says what the day
@@ -216,9 +261,15 @@ function syncLayout() {
 onMounted(() => {
   syncLayout();
   window.addEventListener('resize', syncLayout);
+  if (props.live === true) {
+    liveTimer = setInterval(() => {
+      void refreshRanking();
+    }, liveRefreshMs());
+  }
 });
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') window.removeEventListener('resize', syncLayout);
+  if (liveTimer !== undefined) clearInterval(liveTimer);
 });
 
 // The address a calendar day points at, so each selectable cell is a real
@@ -330,6 +381,7 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :href-for-ranking="hrefForRanking"
     :recent-days="recentDays"
     :sitemap-lists="sitemapLists"
+    :animate-reorder="props.live === true"
     :initial-view="props.initialView ?? 'main'"
     :empty-message-key="props.emptyMessageKey"
     :notice-message-key="props.noticeMessageKey"

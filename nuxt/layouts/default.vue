@@ -194,19 +194,20 @@ useHead(() => {
     :initial-date="initialDate"
     :empty-message-key="emptyMessageKey"
     :site-today="siteToday"
+    :live="isLive"
   >
     <!-- Handed to the shell's header so it is laid out inside the header
          band, beside the title, rather than floating over the thread. -->
     <template v-if="showsLiveSwitch" #header-action>
       <nav class="live-switch" aria-label="Classement du jour">
         <template v-if="isLive">
-          <p class="live-switch__state">
+          <p class="live-switch__state" role="status">
             <span class="live-switch__dot" aria-hidden="true" />En direct
           </p>
           <NuxtLink to="/" class="live-switch__link">Voir hier</NuxtLink>
         </template>
         <NuxtLink v-else :to="LIVE_PATH" class="live-switch__link live-switch__link--cta">
-          Voir en direct<span class="live-switch__arrow" aria-hidden="true">→</span>
+          En direct<span class="live-switch__arrow" aria-hidden="true">→</span>
         </NuxtLink>
       </nav>
     </template>
@@ -225,11 +226,11 @@ useHead(() => {
   display: inline-flex;
   gap: 0.35rem;
   align-items: center;
-  padding: 0.45rem 0.8rem;
+  padding: 0.4rem 0.7rem;
   border-radius: 999px;
   background: #006663;
   color: #fff;
-  font: 600 0.85rem/1 system-ui, sans-serif;
+  font: 600 0.78rem/1 system-ui, sans-serif;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -251,12 +252,12 @@ useHead(() => {
   gap: 0.35rem;
   align-items: center;
   margin: 0;
-  padding: 0.45rem 0.7rem;
+  padding: 0.4rem 0.6rem;
   border: 1px solid #d3d7d6;
   border-radius: 999px;
   background: #fff;
   color: #1d2321;
-  font: 600 0.85rem/1 system-ui, sans-serif;
+  font: 600 0.78rem/1 system-ui, sans-serif;
   white-space: nowrap;
 }
 
@@ -273,17 +274,12 @@ useHead(() => {
   }
 }
 
-/* The width the shell switches to its mobile layout at: the header row has no
-   space there for both the state and the way back, and the way back is the
-   one the reader needs. */
+/* The live view carries two controls where the settled day carries one, and
+   the phone header has room for one. The way back is the one a reader needs;
+   the state is already told by the view they are looking at. */
 @media (max-width: 600px) {
   .live-switch__state {
     display: none;
-  }
-
-  .live-switch__link {
-    padding: 0.4rem 0.65rem;
-    font-size: 0.8rem;
   }
 }
 

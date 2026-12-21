@@ -131,6 +131,8 @@ export default defineNuxtConfig({
       // so a local or preview deployment links to itself rather than to
       // production.
       siteOrigin: SITE_ORIGIN,
+      // How often the live view asks for the ranking again, in milliseconds.
+      liveRefreshMs: Number(process.env.NUXT_PUBLIC_LIVE_REFRESH_MS ?? 60_000),
       // Where the newsletter sign-up form POSTs (NUXT_PUBLIC_NEWSLETTER_SUBSCRIBE_URL).
       // Empty → the design-system default, the production API.
       newsletterSubscribeUrl: '',

@@ -114,7 +114,7 @@
               "
             >
               <template :key="index" v-for="(post, index) in posts">
-                <li class="rdp-app__post-item">
+                <li class="rdp-app__post-item" :style="postTransitionStyle(post)">
                   <BlueskyPostCard
                     :post="post"
                     :locale="locale"
@@ -234,7 +234,7 @@
             "
           >
             <template :key="index" v-for="(post, index) in posts">
-              <li class="rdp-app__post-item">
+              <li class="rdp-app__post-item" :style="postTransitionStyle(post)">
                 <BlueskyPostCard
                   :post="post"
                   :locale="locale"
@@ -409,6 +409,9 @@ type AppProps = {
   recentDays?: SitemapDay[];
   sitemapLists?: SitemapList[];
   layout?: "mobile" | "desktop";
+  // Give each post a view-transition name so a change of ranking animates
+  // from the old order to the new one instead of cutting to it.
+  animateReorder?: boolean;
   posts: BlueskyPost[];
   pickedDate: Date;
   lists: SnapshotItem[];
@@ -451,6 +454,13 @@ type AppProps = {
 };
 
 const props = defineProps<AppProps>();
+
+// A view-transition-name must be a CSS custom-ident, so the post's own
+// identifier is reduced to the characters one may contain.
+const postTransitionStyle = (post: { id: string }) =>
+  props.animateReorder === true
+    ? { viewTransitionName: `rdp-post-${post.id.replace(/[^a-zA-Z0-9]+/g, "-")}` }
+    : undefined;
 const focusedDate = ref(new Date());
 const isCalendarOpen = ref(false);
 const isFiltersOpen = ref(false);
