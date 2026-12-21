@@ -6,14 +6,12 @@
 // (UTC) the human-readable suffix renders in UTC, matching legacy build-time
 // behaviour. Pin it in utils/dates.ts if drift is observed in production.
 
-import { PUBLISHER_LISTS, PUBLISHER_LIST_IDS } from '../utils/publisher-lists';
+import { PUBLISHER_LISTS } from '../utils/publisher-lists';
 import { formatYmd, now, setTimezone, yesterday } from '../utils/dates';
-import { RANKING_CHOICES } from '../utils/rankings';
 import {
   HIGHLIGHTS_PATH_PREFIX,
   datedPath,
   localizeDate,
-  markdownPathFor,
 } from '../utils/addresses';
 
 // Re-exported so that this module's callers keep addressing day arithmetic and
@@ -65,15 +63,6 @@ export const days = (until: Date | undefined = undefined): string[] => {
 // `days()` yields '/2026-11-14'; addresses are built from the bare day.
 const datedLoc = (d: string): string => datedPath(d.replace('/', ''));
 
-// Every variant of a day that is an address of its own: three publisher lists
-// times two rankings. The default ranking is spelled by its absence, so a list
-// contributes the bare address and one ?classement= address — six per day, not
-// nine and not three.
-export const DAY_VARIANTS: { list: (typeof PUBLISHER_LIST_IDS)[number]; ranking?: 'fin-de-journee' | 'premiere-mesure' }[] =
-  PUBLISHER_LIST_IDS.flatMap((list) =>
-    RANKING_CHOICES.map((choice) => ({ list, ranking: choice.id })),
-  );
-
 export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const yest = yesterday();
   const yestStr = formatYmd(yest);
@@ -117,22 +106,5 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   // file still walks each list's archive in the order it had on its own.
   const dynamic: SitemapUrl[] = LIST_QUERIES.flatMap((query) => dated(query));
 
-  // The Markdown variant of every day, for every list and both rankings. The
-  // HTML keeps the three addresses per day it already had: adding the ranking
-  // dimension to the pages too would put near-identical pages in front of
-  // crawlers that the canonical tags would then tell them to ignore. Agents
-  // asking for Markdown are the ones that want the ranking dimension.
-  //
-  // Each of these answers with `Link: <html>; rel="canonical"`, so a crawler
-  // reading one is told which representation is authoritative.
-  const markdown: SitemapUrl[] = DAY_VARIANTS.flatMap((variant) =>
-    [`/${yestStr}`, ...datedDays]
-      .map((d) => ({
-        loc: markdownPathFor({ day: d.replace('/', ''), ...variant }),
-        lastmod: d === `/${yestStr}` ? yestIso : closeOf(d),
-      }))
-      .reverse(),
-  );
-
-  return [...fixed, ...dynamic, ...markdown];
+  return [...fixed, ...dynamic];
 };

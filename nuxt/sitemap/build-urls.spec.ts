@@ -7,10 +7,8 @@ import {
   HIGHLIGHTS_PATH_PREFIX,
   LIST_QUERIES,
   SITEMAP_MIN_DATE,
-  DAY_VARIANTS,
 } from './build-urls';
 
-import { datedPathIsWellFormed } from '../utils/addresses';
 
 // A Markdown variant's loc: `.md` sits on the path, before any query.
 const isMarkdown = (loc: string): boolean => /\.md(\?|$)/.test(loc);
@@ -164,51 +162,23 @@ describe('buildLegacySitemapUrls', () => {
     expect(new Set(firstDay.map((u) => u.lastmod)).size).toBe(1);
   });
 
-  it('carries a Markdown variant of every day, for every list and both rankings', async () => {
+  // A sitemap is the list of addresses asked to be indexed. Every Markdown
+  // address answers with `Link: <html>; rel="canonical"`, which disclaims
+  // itself in favour of the page, so listing one asks Google to index an
+  // address that tells it not to. Agents reach the Markdown through llms.txt,
+  // which states the rule and links the current day, not through this file.
+  it('lists no Markdown address, each having named the page as its canonical', async () => {
     const urls = await buildLegacySitemapUrls();
-    const md = urls.filter((u) => isMarkdown(u.loc));
-    const html = urls.filter((u) => u.loc.includes('/actualites-du-') && !isMarkdown(u.loc));
-
-    // Three lists times two rankings, against three HTML pages: the ranking
-    // dimension belongs to the Markdown surface only.
-    expect(md.length).toBe((html.length / LIST_QUERIES.length) * DAY_VARIANTS.length);
-
-    const firstDay = md
-      .filter((u) => u.loc.startsWith('/2025-03-04/'))
-      .map((u) => u.loc.replace(/^[^?]+/, ''));
-    expect(new Set(firstDay).size).toBe(DAY_VARIANTS.length);
-    expect(firstDay).toContain('');
-    expect(firstDay).toContain('?classement=premiere-mesure');
-    expect(firstDay).toContain('?liste=coop-medias');
-    expect(firstDay).toContain('?liste=fr-coop-medias&classement=premiere-mesure');
+    expect(urls.filter((u) => isMarkdown(u.loc))).toEqual([]);
   });
 
-  it('puts .md before the query string, never after it', async () => {
-    const urls = await buildLegacySitemapUrls();
-    for (const url of urls.filter((u) => isMarkdown(u.loc))) {
-      expect(url.loc).toMatch(/\.md(\?|$)/);
-    }
-  });
-
-  it('gives a day the same lastmod in both representations', async () => {
+  it('gives a day one lastmod across every address it has', async () => {
     const urls = await buildLegacySitemapUrls();
     const day = '/2025-03-04/';
     const lastmods = new Set(
       urls.filter((u) => u.loc.startsWith(day)).map((u) => u.lastmod),
     );
     expect(lastmods.size).toBe(1);
-  });
-
-  it('advertises no Markdown address the route would reject', async () => {
-    const urls = await buildLegacySitemapUrls();
-    const md = urls.filter((u) => isMarkdown(u.loc));
-    // The route accepts a path whose French suffix names the day the path
-    // names, and nothing else. Every loc the builder emits has to clear that
-    // same check, or the sitemap publishes a 404.
-    for (const url of md) {
-      const [pathname = url.loc] = url.loc.split('?');
-      expect(datedPathIsWellFormed(pathname), `${url.loc} would 404`).toBe(true);
-    }
   });
 
   it('never lists the same address twice', async () => {

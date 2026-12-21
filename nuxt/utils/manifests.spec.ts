@@ -14,12 +14,19 @@ const topLeftPixel = (url: URL) => {
     const length = png.readUInt32BE(at);
     const type = png.toString('ascii', at + 4, at + 8);
     const body = png.subarray(at + 8, at + 8 + length);
-    if (type === 'IHDR') head = { depth: body[8], colour: body[9], interlace: body[12] };
+    if (type === 'IHDR')
+      head = { depth: body.readUInt8(8), colour: body.readUInt8(9), interlace: body.readUInt8(12) };
     if (type === 'IDAT') parts.push(body);
     at += length + 12;
   }
   if (head?.depth !== 8 || head.interlace !== 0) throw new Error(`unsupported PNG: ${url}`);
-  const [red, green, blue, alpha] = inflateSync(Buffer.concat(parts)).subarray(1, 5);
+  const pixels = inflateSync(Buffer.concat(parts));
+  const [red, green, blue, alpha] = [1, 2, 3, 4].map((at) => pixels.readUInt8(at)) as [
+    number,
+    number,
+    number,
+    number,
+  ];
   return {
     hex: `#${[red, green, blue].map((c) => c.toString(16).padStart(2, '0')).join('')}`,
     // Colour type 2 is RGB, which carries no alpha channel at all.
