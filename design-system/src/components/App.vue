@@ -39,6 +39,8 @@
             :onListSelect="(id) => selectList(id)"
             :rankings="rankings"
             :rankingsDisabled="rankingsDisabled"
+            :unavailableDate="unavailableDate"
+            :unavailableLabel="unavailableLabel"
             :listsDisabled="listsDisabled"
             :selectedRankingId="selectedRankingId"
             :onRankingSelect="(id) => selectRanking(id)"
@@ -117,6 +119,12 @@
             >
               <template :key="index" v-for="(post, index) in posts">
                 <li class="rdp-app__post-item" :style="postTransitionStyle(post)">
+                  <template v-if="animateReorder === true">
+                    <p :class="`rdp-app__rank-move rdp-app__rank-move--${rankMoveOf(post)}`">
+                      <span class="rdp-app__rank-move-glyph" aria-hidden="true">{{ RANK_MOVE_GLYPH[rankMoveOf(post)] }}</span>
+                      <span class="rdp-app__rank-move-label">{{ RANK_MOVE_LABEL[rankMoveOf(post)] }}</span>
+                    </p>
+                  </template>
                   <BlueskyPostCard
                     :post="post"
                     :locale="locale"
@@ -238,6 +246,12 @@
           >
             <template :key="index" v-for="(post, index) in posts">
               <li class="rdp-app__post-item" :style="postTransitionStyle(post)">
+                  <template v-if="animateReorder === true">
+                    <p :class="`rdp-app__rank-move rdp-app__rank-move--${rankMoveOf(post)}`">
+                      <span class="rdp-app__rank-move-glyph" aria-hidden="true">{{ RANK_MOVE_GLYPH[rankMoveOf(post)] }}</span>
+                      <span class="rdp-app__rank-move-label">{{ RANK_MOVE_LABEL[rankMoveOf(post)] }}</span>
+                    </p>
+                  </template>
                 <BlueskyPostCard
                   :post="post"
                   :locale="locale"
@@ -341,6 +355,8 @@
           :yearRange="yearRange"
           :minDate="minDate"
           :today="today"
+          :unavailableDate="unavailableDate"
+          :unavailableLabel="unavailableLabel"
           :hrefFor="hrefFor"
           :onSelect="(d) => pickFromCalendar(d)"
           :onDismiss="(event) => closeCalendar()"
@@ -424,6 +440,8 @@ type AppProps = {
   selectedListId?: string;
   rankings?: SnapshotItem[];
   rankingsDisabled?: boolean;
+  unavailableDate?: Date;
+  unavailableLabel?: string;
   listsDisabled?: boolean;
   selectedRankingId?: string;
   yearRange: {
@@ -465,6 +483,45 @@ const props = defineProps<AppProps>();
 
 // A view-transition-name must be a CSS custom-ident, so the post's own
 // identifier is reduced to the characters one may contain.
+// How each post's rank changed since the last ranking shown. Compared before
+// the render that shows the new order, so the marker a reader sees describes
+// the move they just watched. A list seen for the first time has moved from
+// nothing, and every post in it reads as stable rather than as newly arrived.
+type RankMove = "up" | "down" | "same" | "new";
+const rankMoves = ref<Record<string, RankMove>>({});
+let previousOrder: string[] | null = null;
+
+watch(
+  () => (props.posts ?? []).map((post) => post.id),
+  (ids) => {
+    const moves: Record<string, RankMove> = {};
+    ids.forEach((id, index) => {
+      const was = previousOrder === null ? index : previousOrder.indexOf(id);
+      moves[id] =
+        was === -1 ? "new" : was > index ? "up" : was < index ? "down" : "same";
+    });
+    rankMoves.value = moves;
+    previousOrder = ids;
+  },
+  { immediate: true, flush: "sync" },
+);
+
+const RANK_MOVE_GLYPH: Record<RankMove, string> = {
+  up: "\u25B2",
+  down: "\u25BC",
+  same: "\u2013",
+  new: "\u2605",
+};
+
+const RANK_MOVE_LABEL: Record<RankMove, string> = {
+  up: "en hausse",
+  down: "en baisse",
+  same: "stable",
+  new: "nouveau",
+};
+
+const rankMoveOf = (post: { id: string }): RankMove => rankMoves.value[post.id] ?? "same";
+
 const transitionKeyFor = (post: { id: string }) =>
   props.animateReorder === true
     ? post.id.replace(/[^a-zA-Z0-9]+/g, "-")
