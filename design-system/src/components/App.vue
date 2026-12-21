@@ -13,6 +13,9 @@
           :authenticated="false"
           :onLogoClick="(event) => goHome()"
         ></AppHeader>
+        <div v-if="$slots['header-action']" class="rdp-app__header-action">
+          <slot name="header-action"></slot>
+        </div>
       </div>
     </div>
     <template v-if="showPopularNews === true">

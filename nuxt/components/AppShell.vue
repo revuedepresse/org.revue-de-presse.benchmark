@@ -343,5 +343,9 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :on-ranking-select="onRankingSelect"
     :on-view-change="onViewChange"
     :on-logo-click="onLogoClick"
-  />
+  >
+    <template v-if="$slots['header-action']" #header-action>
+      <slot name="header-action" />
+    </template>
+  </App>
 </template>

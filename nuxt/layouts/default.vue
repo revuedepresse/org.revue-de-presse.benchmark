@@ -194,55 +194,102 @@ useHead(() => {
     :initial-date="initialDate"
     :empty-message-key="emptyMessageKey"
     :site-today="siteToday"
-  />
-  <!-- The switch between the settled day and the day in progress. It sits here
-       rather than in the shell's header because the header belongs to the
-       design system; placing it there is the follow-up. -->
-  <nav v-if="showsLiveSwitch" class="live-switch" aria-label="Classement du jour">
-    <NuxtLink v-if="isLive" to="/" class="live-switch__link">← Classement d'hier</NuxtLink>
-    <NuxtLink v-else :to="LIVE_PATH" class="live-switch__link live-switch__link--live">
-      <span class="live-switch__dot" aria-hidden="true" />En direct
-    </NuxtLink>
-  </nav>
+  >
+    <!-- Handed to the shell's header so it is laid out inside the header
+         band, beside the title, rather than floating over the thread. -->
+    <template v-if="showsLiveSwitch" #header-action>
+      <nav class="live-switch" aria-label="Classement du jour">
+        <template v-if="isLive">
+          <p class="live-switch__state">
+            <span class="live-switch__dot" aria-hidden="true" />En direct
+          </p>
+          <NuxtLink to="/" class="live-switch__link">Voir hier</NuxtLink>
+        </template>
+        <NuxtLink v-else :to="LIVE_PATH" class="live-switch__link live-switch__link--cta">
+          Voir en direct<span class="live-switch__arrow" aria-hidden="true">→</span>
+        </NuxtLink>
+      </nav>
+    </template>
+  </AppShell>
   <slot />
 </template>
 
 <style scoped>
 .live-switch {
-  position: fixed;
-  inset-block-start: 0.75rem;
-  inset-inline-end: 0.75rem;
-  z-index: 20;
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
 }
 
 .live-switch__link {
   display: inline-flex;
-  gap: 0.4rem;
+  gap: 0.35rem;
   align-items: center;
-  padding: 0.4rem 0.75rem;
+  padding: 0.45rem 0.8rem;
   border-radius: 999px;
   background: #006663;
   color: #fff;
   font: 600 0.85rem/1 system-ui, sans-serif;
   text-decoration: none;
+  white-space: nowrap;
+}
+
+.live-switch__link:hover,
+.live-switch__link:focus-visible {
+  background: #00807c;
+}
+
+.live-switch__arrow {
+  font-size: 1.05em;
+}
+
+/* Shown only on the live view, where it reports a state rather than offering
+   one: a green pill with a pulsing dot on the settled day read as a badge
+   saying the reader was already watching the day in progress. */
+.live-switch__state {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #d3d7d6;
+  border-radius: 999px;
+  background: #fff;
+  color: #1d2321;
+  font: 600 0.85rem/1 system-ui, sans-serif;
+  white-space: nowrap;
 }
 
 .live-switch__dot {
   inline-size: 0.5rem;
   block-size: 0.5rem;
   border-radius: 50%;
-  background: #ff5252;
+  background: #e02424;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .live-switch__link--live .live-switch__dot {
+  .live-switch__dot {
     animation: live-switch-pulse 2s ease-in-out infinite;
+  }
+}
+
+/* The width the shell switches to its mobile layout at: the header row has no
+   space there for both the state and the way back, and the way back is the
+   one the reader needs. */
+@media (max-width: 600px) {
+  .live-switch__state {
+    display: none;
+  }
+
+  .live-switch__link {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.8rem;
   }
 }
 
 @keyframes live-switch-pulse {
   50% {
-    opacity: 0.35;
+    opacity: 0.3;
   }
 }
 </style>

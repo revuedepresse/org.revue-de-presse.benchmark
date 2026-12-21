@@ -146,6 +146,20 @@
         .rdp-app__header-inner {
           max-width: 952px;
           margin: 0 auto;
+          display: flex;
+          align-items: center;
+        }
+        /* The header row keeps its own width; anything handed to the action
+           slot sits beside it, inside the band, so it overlays no content. */
+        .rdp-app__header-inner > .rdp-app-header {
+          flex: 1;
+          min-width: 0;
+        }
+        .rdp-app__header-action {
+          flex: none;
+          display: flex;
+          align-items: center;
+          padding-right: var(--separation-2);
         }
         .rdp-app--mobile .rdp-app__header-inner {
           max-width: 480px;
