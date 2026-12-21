@@ -119,6 +119,20 @@ describe('buildLegacySitemapUrls', () => {
     expect(urls.filter((u) => u.priority !== undefined)).toEqual([]);
   });
 
+  it('never dates an address later than the day it is about', async () => {
+    const urls = await buildLegacySitemapUrls();
+    const dated = urls.filter((u) => /\/\d{4}-\d{2}-\d{2}/.test(u.loc));
+
+    expect(dated.length).toBeGreaterThan(0);
+    expect(
+      dated.filter((u) => {
+        const day = /\/(\d{4}-\d{2}-\d{2})/.exec(u.loc)?.[1] ?? '';
+
+        return (u.lastmod ?? '').slice(0, 10) > day;
+      }),
+    ).toEqual([]);
+  });
+
   it('uses `loc` (not `url`) per @nuxtjs/sitemap v8 schema', async () => {
     const urls = await buildLegacySitemapUrls();
     expect(urls.every((u) => typeof u.loc === 'string')).toBe(true);
