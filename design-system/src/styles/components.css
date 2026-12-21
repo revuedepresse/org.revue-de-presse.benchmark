@@ -1641,11 +1641,16 @@
           display: inline-flex;
           align-items: center;
           justify-content: center;
+          gap: 0.28rem;
           min-inline-size: 1.6rem;
           block-size: 1.6rem;
-          padding: 0 0.45rem;
+          padding: 0 0.5rem;
           border-radius: 999px;
-          font: 700 0.8rem/1 system-ui, sans-serif;
+          font: 700 0.78rem/1 system-ui, sans-serif;
+          font-variant-numeric: tabular-nums;
+        }
+        .rdp-app__rank-move-place {
+          opacity: 0.75;
         }
         .rdp-app__rank-move--up .rdp-app__rank-move-glyph {
           background: #e3f3e9;

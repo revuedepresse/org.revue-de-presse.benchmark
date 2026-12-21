@@ -120,9 +120,15 @@
               <template :key="index" v-for="(post, index) in posts">
                 <li class="rdp-app__post-item" :style="postTransitionStyle(post)">
                   <template v-if="animateReorder === true">
-                    <p :class="`rdp-app__rank-move rdp-app__rank-move--${rankMoveOf(post)}`">
-                      <span class="rdp-app__rank-move-glyph" aria-hidden="true">{{ RANK_MOVE_GLYPH[rankMoveOf(post)] }}</span>
-                      <span class="rdp-app__rank-move-label">{{ RANK_MOVE_LABEL[rankMoveOf(post)] }}</span>
+                    <p
+                      :class="`rdp-app__rank-move rdp-app__rank-move--${rankMoveOf(post)}`"
+                      :title="rankMoveText(post, index)"
+                    >
+                      <span class="rdp-app__rank-move-glyph" aria-hidden="true"
+                        ><span class="rdp-app__rank-move-place">{{ index + 1 }}</span
+                        >{{ RANK_MOVE_GLYPH[rankMoveOf(post)] }}</span
+                      >
+                      <span class="rdp-app__rank-move-label">{{ rankMoveText(post, index) }}</span>
                     </p>
                   </template>
                   <BlueskyPostCard
@@ -247,9 +253,15 @@
             <template :key="index" v-for="(post, index) in posts">
               <li class="rdp-app__post-item" :style="postTransitionStyle(post)">
                   <template v-if="animateReorder === true">
-                    <p :class="`rdp-app__rank-move rdp-app__rank-move--${rankMoveOf(post)}`">
-                      <span class="rdp-app__rank-move-glyph" aria-hidden="true">{{ RANK_MOVE_GLYPH[rankMoveOf(post)] }}</span>
-                      <span class="rdp-app__rank-move-label">{{ RANK_MOVE_LABEL[rankMoveOf(post)] }}</span>
+                    <p
+                      :class="`rdp-app__rank-move rdp-app__rank-move--${rankMoveOf(post)}`"
+                      :title="rankMoveText(post, index)"
+                    >
+                      <span class="rdp-app__rank-move-glyph" aria-hidden="true"
+                        ><span class="rdp-app__rank-move-place">{{ index + 1 }}</span
+                        >{{ RANK_MOVE_GLYPH[rankMoveOf(post)] }}</span
+                      >
+                      <span class="rdp-app__rank-move-label">{{ rankMoveText(post, index) }}</span>
                     </p>
                   </template>
                 <BlueskyPostCard
@@ -521,6 +533,12 @@ const RANK_MOVE_LABEL: Record<RankMove, string> = {
 };
 
 const rankMoveOf = (post: { id: string }): RankMove => rankMoves.value[post.id] ?? "same";
+
+// The place the marker speaks about, said in full. A glyph on its own says
+// nothing a reader can act on — a lone dash is not obviously "unchanged" — so
+// the rank it qualifies is shown beside it and spelled out on hover.
+const rankMoveText = (post: { id: string }, index: number): string =>
+  `${index + 1}${index === 0 ? "re" : "e"} place, ${RANK_MOVE_LABEL[rankMoveOf(post)]}`;
 
 const transitionKeyFor = (post: { id: string }) =>
   props.animateReorder === true
