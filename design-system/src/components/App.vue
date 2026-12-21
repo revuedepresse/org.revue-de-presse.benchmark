@@ -126,8 +126,8 @@
                     >
                       <span class="rdp-app__rank-move-glyph" aria-hidden="true"
                         ><span class="rdp-app__rank-move-place">{{ index + 1 }}</span
-                        >{{ RANK_MOVE_GLYPH[rankMoveOf(post)] }}</span
-                      >
+                        ><RankMoveIcon :move="rankMoveOf(post)"
+                      /></span>
                       <span class="rdp-app__rank-move-label">{{ rankMoveText(post, index) }}</span>
                     </p>
                   </template>
@@ -259,8 +259,8 @@
                     >
                       <span class="rdp-app__rank-move-glyph" aria-hidden="true"
                         ><span class="rdp-app__rank-move-place">{{ index + 1 }}</span
-                        >{{ RANK_MOVE_GLYPH[rankMoveOf(post)] }}</span
-                      >
+                        ><RankMoveIcon :move="rankMoveOf(post)"
+                      /></span>
                       <span class="rdp-app__rank-move-label">{{ rankMoveText(post, index) }}</span>
                     </p>
                   </template>
@@ -398,6 +398,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 
+import RankMoveIcon from "./RankMoveIcon.vue";
+
 import { t } from "../utils/i18n";
 import { formatLegacyShortDay } from "../utils/intl";
 import AppHeader from "./AppHeader.vue";
@@ -517,16 +519,6 @@ watch(
   },
   { immediate: true, flush: "sync" },
 );
-
-// Signs rather than words: a triangle pointing up, one pointing down, an
-// equals sign, a star. They carry the meaning without being read, so the
-// marker says the same thing whatever language the page is in.
-const RANK_MOVE_GLYPH: Record<RankMove, string> = {
-  up: "\u25B2",
-  down: "\u25BC",
-  same: "=",
-  new: "\u2605",
-};
 
 const RANK_MOVE_LABEL: Record<RankMove, string> = {
   up: "en hausse",
