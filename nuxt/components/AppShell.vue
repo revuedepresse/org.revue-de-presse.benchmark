@@ -178,10 +178,20 @@ const refreshRanking = async (): Promise<void> => {
     return;
   }
 
-  let apply: () => void;
+  let next: { changed: boolean; apply: () => void };
   try {
-    apply = await fetchQuietly();
+    next = await fetchQuietly();
   } catch {
+    refreshing = false;
+
+    return;
+  }
+
+  // Nothing moved, so there is nothing to animate. Transitioning anyway would
+  // capture every named element and cross-fade it against an identical copy
+  // of itself, which a reader sees as the list flickering on a timer.
+  if (!next.changed) {
+    next.apply();
     refreshing = false;
 
     return;
@@ -194,7 +204,7 @@ const refreshRanking = async (): Promise<void> => {
   root.style.viewTransitionName = 'none';
   try {
     await doc.startViewTransition(() => {
-      apply();
+      next.apply();
 
       return nextTick();
     }).finished;
