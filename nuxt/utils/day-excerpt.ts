@@ -21,14 +21,12 @@ const balanced = (s: string): boolean =>
   (s.match(/"/g)?.length ?? 0) % 2 === 0;
 
 const PAIRS: ReadonlyArray<readonly [string, string]> = [
-  ['\u00ab', '\u00bb'],
-  ['\u201c', '\u201d'],
+  ['«', '»'],
+  ['“', '”'],
   ['(', ')'],
   ['[', ']'],
 ];
 
-// A lead carrying a delimiter it never matches — a smiley's bracket, a
-// quotation opened and left open — keeps its words and loses the stray mark.
 const withoutUnmatched = (text: string): string => {
   const drop = new Set<number>();
 
@@ -109,10 +107,6 @@ export const usableLead = (body: string | undefined): string | undefined => {
   return sentence !== undefined && sentence.length <= MAX ? sentence : undefined;
 };
 
-// What the leading publication gives the title. Length is not judged here:
-// a title shortens and marks what it cannot take whole, and a lead ending on
-// a stray bracket is cut back rather than thrown away. Only a post with no
-// words at all, or one this site will not repeat, yields nothing.
 export const titleLead = (body: string | undefined): string | undefined => {
   if (!body) return undefined;
   const sentence = leadSentence(body);
@@ -121,7 +115,7 @@ export const titleLead = (body: string | undefined): string | undefined => {
     .replace(TRAILING, '')
     .trim();
 
-  if (kept.length === 0) return undefined;
+  if (kept.length < MIN) return undefined;
   if (isRefused(kept)) return undefined;
 
   return kept;
@@ -178,12 +172,7 @@ export const digestFor = (posts: HasText[]): string | undefined =>
 // after it for the description.
 export type DayLeads = { title?: string; digest: string[] };
 
-// The title speaks for the day's first place and for nothing else. It never
-// moves to the second because the first was awkward to quote: a page whose
-// title named a post other than the one ranked first above it would be
-// disagreeing with itself.
-//
-// The description then takes the publications after it, by post and not by
+// The description takes the publications after it, by post and not by
 // sentence: the title's post is skipped even when its lead was too long for
 // the description to quote, so the two never speak for the same publication.
 export const dayLeads = (posts: HasText[]): DayLeads => {

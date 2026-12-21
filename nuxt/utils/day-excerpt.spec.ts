@@ -343,8 +343,8 @@ describe('dayLeads', () => {
     expect(leads.digest).toEqual([said('Deux'), said('Trois'), said('Quatre')]);
   });
 
-  it('keeps the first post\u2019s words even when they are brief', () => {
-    expect(dayLeads([{ body: 'Trop court' }, post('Deux')]).title).toBe('Trop court');
+  it('leaves the title to the date rather than hand it to the second post', () => {
+    expect(dayLeads([{ body: 'Trop court' }, post('Deux')]).title).toBeUndefined();
   });
 
   it('keeps a lone sentence in both places rather than leaving a page undescribed', () => {
@@ -353,8 +353,8 @@ describe('dayLeads', () => {
     expect(leads.digest).toEqual([said('Un')]);
   });
 
-  it('has nothing to give when the leading post has no words', () => {
-    expect(dayLeads([{ body: '' }])).toEqual({ title: undefined, digest: [] });
+  it('has nothing to give when no post says anything', () => {
+    expect(dayLeads([{ body: 'Trop court' }])).toEqual({ title: undefined, digest: [] });
   });
 });
 
