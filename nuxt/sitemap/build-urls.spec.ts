@@ -5,9 +5,12 @@ import {
   days,
   buildLegacySitemapUrls,
   HIGHLIGHTS_PATH_PREFIX,
+  DAY_VARIANTS,
+  DAY_VARIANT_QUERIES,
   LIST_QUERIES,
   SITEMAP_MIN_DATE,
 } from './build-urls';
+import { titleFor } from '../utils/page-meta-text';
 
 
 // A Markdown variant's loc: `.md` sits on the path, before any query.
@@ -108,8 +111,8 @@ describe('buildLegacySitemapUrls', () => {
   it('emits a yesterday-highlight entry with daily changefreq', async () => {
     const urls = await buildLegacySitemapUrls();
     const dailies = urls.filter((u) => u.changefreq === 'daily');
-    // Homepage + yesterday-highlight, for each publisher list.
-    expect(dailies.length).toBe(2 * LIST_QUERIES.length);
+    // The home page once per list, and yesterday once per list and ranking.
+    expect(dailies.length).toBe(LIST_QUERIES.length + DAY_VARIANT_QUERIES.length);
   });
 
   it('uses `loc` (not `url`) per @nuxtjs/sitemap v8 schema', async () => {
@@ -128,15 +131,13 @@ describe('buildLegacySitemapUrls', () => {
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
     })();
-    // HTML only: the Markdown variants have their own per-day count, asserted
-    // separately below, and they deliberately carry the ranking dimension the
-    // pages do not.
-    const matchingYesterday = urls.filter(
-      (u) => u.loc.startsWith(`/${yesterdayIso}/actualites-du-`) && !isMarkdown(u.loc),
+    const matchingYesterday = urls.filter((u) =>
+      u.loc.startsWith(`/${yesterdayIso}/actualites-du-`),
     );
-    // Once per list, and no more: days() still filters yesterday out of the archive.
-    expect(matchingYesterday.length).toBe(LIST_QUERIES.length);
-    expect(new Set(matchingYesterday.map((u) => u.loc)).size).toBe(LIST_QUERIES.length);
+    // Once per list and ranking, and no more: days() still filters yesterday
+    // out of the archive.
+    expect(matchingYesterday.length).toBe(DAY_VARIANT_QUERIES.length);
+    expect(new Set(matchingYesterday.map((u) => u.loc)).size).toBe(DAY_VARIANT_QUERIES.length);
   });
 
   it('offers the home page, yesterday and the sources through each list', async () => {
@@ -151,15 +152,51 @@ describe('buildLegacySitemapUrls', () => {
     }
   });
 
-  it('archives every day once per list', async () => {
+  it('archives every day once per list and ranking', async () => {
     const urls = await buildLegacySitemapUrls();
-    const dated = urls.filter((u) => u.loc.includes('/actualites-du-') && !isMarkdown(u.loc));
+    const dated = urls.filter((u) => u.loc.includes('/actualites-du-'));
     const firstDay = dated.filter((u) => u.loc.startsWith('/2025-03-04/'));
 
-    expect(firstDay.map((u) => u.loc.replace(/^[^?]+/, ''))).toEqual(LIST_QUERIES);
-    expect(dated.length % LIST_QUERIES.length).toBe(0);
-    // A day carries the same lastmod whichever list reads it.
+    expect(firstDay.map((u) => u.loc.replace(/^[^?]+/, ''))).toEqual(DAY_VARIANT_QUERIES);
+    expect(dated.length % DAY_VARIANT_QUERIES.length).toBe(0);
+    // A day carries the same lastmod whichever list and ranking read it.
     expect(new Set(firstDay.map((u) => u.lastmod)).size).toBe(1);
+  });
+
+  // The two rankings of a day are different documents — sampled across four
+  // days they share between 3 and 8 of their 10 posts — and the title names
+  // the ranking whenever the address does, so each is worth indexing on its
+  // own. The default ranking is spelled by its absence, exactly as the French
+  // list is: writing it out would address the same page twice.
+  it('carries both rankings of a day, the default spelled by its absence', async () => {
+    const urls = await buildLegacySitemapUrls();
+    const locs = urls.map((u) => u.loc);
+    const day = '/2025-03-04/actualites-du-mardi-4-mars-2025';
+
+    expect(DAY_VARIANT_QUERIES).toEqual([
+      '',
+      '?classement=premiere-mesure',
+      '?liste=coop-medias',
+      '?liste=coop-medias&classement=premiere-mesure',
+      '?liste=fr-coop-medias',
+      '?liste=fr-coop-medias&classement=premiere-mesure',
+    ]);
+    for (const query of DAY_VARIANT_QUERIES) expect(locs).toContain(`${day}${query}`);
+    expect(locs.filter((loc) => loc.includes('classement=fin-de-journee'))).toEqual([]);
+  });
+
+  // Six addresses for a day are only worth advertising if a reader can tell
+  // them apart: the title names the list and the ranking whenever the address
+  // does. Asserted over the very variants the file lists, so adding a reading
+  // without giving it a title of its own fails here rather than in the index.
+  it('gives every address it advertises for a day a title of its own', () => {
+    const titles = DAY_VARIANTS.map((variant) => titleFor({ day: '2025-03-04', ...variant }));
+    expect(new Set(titles).size).toBe(DAY_VARIANTS.length);
+    expect(titles).toContain('Revue de presse du mardi 4 mars 2025');
+    expect(titles).toContain('Revue de presse du mardi 4 mars 2025 — première mesure');
+    expect(titles).toContain(
+      'Revue de presse du mardi 4 mars 2025 — Médias français + Coop-médias, première mesure',
+    );
   });
 
   // A sitemap is the list of addresses asked to be indexed. Every Markdown

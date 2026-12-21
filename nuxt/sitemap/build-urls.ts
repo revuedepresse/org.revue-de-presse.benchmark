@@ -6,12 +6,14 @@
 // (UTC) the human-readable suffix renders in UTC, matching legacy build-time
 // behaviour. Pin it in utils/dates.ts if drift is observed in production.
 
-import { PUBLISHER_LISTS } from '../utils/publisher-lists';
+import { PUBLISHER_LISTS, PUBLISHER_LIST_IDS } from '../utils/publisher-lists';
 import { formatYmd, now, setTimezone, yesterday } from '../utils/dates';
+import { RANKING_CHOICES, type RankingChoice } from '../utils/rankings';
 import {
   HIGHLIGHTS_PATH_PREFIX,
-  datedPath,
+  htmlPathFor,
   localizeDate,
+  variantQuery,
 } from '../utils/addresses';
 
 // Re-exported so that this module's callers keep addressing day arithmetic and
@@ -28,6 +30,17 @@ export const LIST_QUERIES: string[] = [
   '',
   ...PUBLISHER_LISTS.filter((list) => list.id !== 'fr').map((list) => `?liste=${list.id}`),
 ];
+
+// Every reading of a day that is an address of its own: each list at each
+// ranking. Both dimensions spell their default by absence, so the six queries
+// start with the empty one — the French media at the ranking the API applies
+// unasked — and no address writes out a default it already means.
+export const DAY_VARIANTS: { list: (typeof PUBLISHER_LIST_IDS)[number]; ranking: RankingChoice['id'] }[] =
+  PUBLISHER_LIST_IDS.flatMap((list) => RANKING_CHOICES.map((choice) => ({ list, ranking: choice.id })));
+
+export const DAY_VARIANT_QUERIES: string[] = DAY_VARIANTS.map((variant) =>
+  variantQuery({ day: '1970-01-01', ...variant }),
+);
 
 export const SITEMAP_MIN_DATE = '04 Mar 2025 00:00:00 GMT';
 
@@ -59,25 +72,28 @@ export const days = (until: Date | undefined = undefined): string[] => {
   return out.map((d) => `/${formatYmd(d)}`);
 };
 
-// The dated address of a day, as the site writes it: /2026-11-14/actualites-du-…
-// `days()` yields '/2026-11-14'; addresses are built from the bare day.
-const datedLoc = (d: string): string => datedPath(d.replace('/', ''));
-
 export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   const yest = yesterday();
   const yestStr = formatYmd(yest);
   const yestIso = yest.toISOString();
   const sourcesLastmod = new Date('2025-03-08').toISOString();
 
-  // The home page, yesterday's top 10 and the sources, once per list.
+  // The home page and the sources, once per list: neither reads a ranking.
   const perList: SitemapUrl[] = LIST_QUERIES.flatMap((query) => [
     { loc: `/${query}`, changefreq: 'daily' as const, lastmod: yestIso },
-    { loc: `${datedLoc(`/${yestStr}`)}${query}`, changefreq: 'daily' as const, lastmod: yestIso },
     { loc: `/sources${query}`, lastmod: sourcesLastmod },
   ]);
 
+  // Yesterday's top 10, once per list and ranking, as the archive days are.
+  const yesterdayPages: SitemapUrl[] = DAY_VARIANTS.map((variant) => ({
+    loc: htmlPathFor({ day: yestStr, ...variant }),
+    changefreq: 'daily' as const,
+    lastmod: yestIso,
+  }));
+
   const fixed: SitemapUrl[] = [
     ...perList,
+    ...yesterdayPages,
     { loc: '/mentions-legales', lastmod: new Date('2026-05-27').toISOString() },
     { loc: '/conditions-utilisation', lastmod: new Date('2026-05-27').toISOString() },
     { loc: '/nous-contacter',   lastmod: new Date('2023-03-02').toISOString() },
@@ -97,14 +113,14 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
     return day.toISOString();
   };
 
-  const dated = (query: string): SitemapUrl[] =>
+  const dated = (variant: (typeof DAY_VARIANTS)[number]): SitemapUrl[] =>
     datedDays
-      .map((d) => ({ loc: `${datedLoc(d)}${query}`, lastmod: closeOf(d) }))
+      .map((d) => ({ loc: htmlPathFor({ day: d.replace('/', ''), ...variant }), lastmod: closeOf(d) }))
       .reverse();
 
-  // Newest first within a list, the lists one after another, so a reader of the
-  // file still walks each list's archive in the order it had on its own.
-  const dynamic: SitemapUrl[] = LIST_QUERIES.flatMap((query) => dated(query));
+  // Newest first within a reading, the readings one after another, so a reader
+  // of the file still walks each archive in the order it had on its own.
+  const dynamic: SitemapUrl[] = DAY_VARIANTS.flatMap((variant) => dated(variant));
 
   return [...fixed, ...dynamic];
 };
