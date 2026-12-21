@@ -104,7 +104,6 @@ const statusesOf = (raw: unknown): RawStatus[] => {
   return Array.isArray(value) ? value : Array.isArray(value.statuses) ? value.statuses : [];
 };
 
-// What a reader would see change: which posts, in what order, with what counts.
 const signatureOf = (raw: unknown): string =>
   statusesOf(raw)
     .map((s) => `${s.publication_id ?? ''}:${s.reposts ?? 0}:${s.likes ?? 0}:${s.replies ?? 0}`)

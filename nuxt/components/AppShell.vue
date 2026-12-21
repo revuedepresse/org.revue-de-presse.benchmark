@@ -159,6 +159,20 @@ const liveRefreshMs = (): number => {
   return Number.isFinite(configured) && configured > 0 ? configured : LIVE_REFRESH_MS;
 };
 let liveTimer: ReturnType<typeof setInterval> | undefined;
+
+const stopLive = (): void => {
+  if (liveTimer === undefined) return;
+
+  clearInterval(liveTimer);
+  liveTimer = undefined;
+};
+
+const startLive = (): void => {
+  stopLive();
+  liveTimer = setInterval(() => {
+    void refreshRanking();
+  }, liveRefreshMs());
+};
 // A second transition started while one is running aborts the first, so a
 // poll that lands mid-animation is dropped rather than cutting it short.
 let refreshing = false;
@@ -187,9 +201,6 @@ const refreshRanking = async (): Promise<void> => {
     return;
   }
 
-  // Nothing moved, so there is nothing to animate. Transitioning anyway would
-  // capture every named element and cross-fade it against an identical copy
-  // of itself, which a reader sees as the list flickering on a timer.
   if (!next.changed) {
     next.apply();
     refreshing = false;
@@ -323,15 +334,16 @@ function syncLayout() {
 onMounted(() => {
   syncLayout();
   window.addEventListener('resize', syncLayout);
-  if (props.live === true) {
-    liveTimer = setInterval(() => {
-      void refreshRanking();
-    }, liveRefreshMs());
-  }
+  if (props.live === true) startLive();
 });
+
+watch(
+  () => props.live === true,
+  (live) => (live ? startLive() : stopLive()),
+);
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') window.removeEventListener('resize', syncLayout);
-  if (liveTimer !== undefined) clearInterval(liveTimer);
+  stopLive();
 });
 
 // The address a calendar day points at, so each selectable cell is a real
@@ -414,6 +426,9 @@ function onRankingSelect(id: string) {
 
 function onLogoClick() {
   pickedDate.value = withinList(yesterday(), selectedListId.value);
+  if (import.meta.client && route.path !== '/') {
+    router.push({ path: '/', query: listQuery.value });
+  }
 }
 
 // A day the selected list has not reached yet (an old link, or the home page
