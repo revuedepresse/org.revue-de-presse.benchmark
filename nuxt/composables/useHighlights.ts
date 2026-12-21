@@ -64,6 +64,18 @@ export function useHighlights(date: Ref<Date>, list?: Ref<string>, ranking?: Ref
   // Hits the Nitro proxy at /api/highlights — it forwards to
   // `${NUXT_API_BASE_URL}/api/highlights` with a short-lived Bearer token
   // minted server-side from NUXT_API_CLIENT_SECRET. Browser never sees the secret.
+  const queryFor = computed(() => {
+    const day = formatYmd(date.value);
+    const selected = list?.value;
+
+    return {
+      startDate: day,
+      endDate: day,
+      ...(selected && selected !== 'fr' ? { list: selected } : {}),
+      ...(ranking?.value ? { ranking: ranking.value } : {}),
+    };
+  });
+
   const { data, pending, error, refresh } = useFetch<unknown>('/api/highlights', {
     query: computed(() => {
       const day = formatYmd(date.value);
@@ -85,15 +97,22 @@ export function useHighlights(date: Ref<Date>, list?: Ref<string>, ranking?: Ref
   // until the new day arrives, rather than flashing a spinner in between.
   const lastPosts = shallowRef<BlueskyPost[]>([]);
 
+const statusesOf = (raw: unknown): RawStatus[] => {
+  const value = raw as { statuses?: RawStatus[] } | RawStatus[] | null;
+  if (!value) return [];
+
+  return Array.isArray(value) ? value : Array.isArray(value.statuses) ? value.statuses : [];
+};
+
+const signatureOf = (raw: unknown): string =>
+  statusesOf(raw)
+    .map((s) => `${s.publication_id ?? ''}:${s.reposts ?? 0}:${s.likes ?? 0}:${s.replies ?? 0}`)
+    .join('|');
+
   const posts = computed<BlueskyPost[]>(() => {
-    const raw = data.value as { statuses?: RawStatus[] } | RawStatus[] | null;
-    if (!raw) return pending.value ? lastPosts.value : [];
-    const items: RawStatus[] = Array.isArray(raw)
-      ? raw
-      : Array.isArray(raw.statuses)
-        ? raw.statuses
-        : [];
-    return items.map((s) => mapStatus(s, formatYmd(date.value)));
+    if (!data.value) return pending.value ? lastPosts.value : [];
+
+    return statusesOf(data.value).map((s) => mapStatus(s, formatYmd(date.value)));
   });
 
   watch(
@@ -104,5 +123,19 @@ export function useHighlights(date: Ref<Date>, list?: Ref<string>, ranking?: Ref
     { immediate: true },
   );
 
-  return { posts, loading: pending, error, refresh };
+  // Fetches without applying, and hands back the applying. A view transition
+  // aborts if its callback does not update the DOM promptly, so the network
+  // has to happen before the transition starts, never inside it.
+  const fetchQuietly = async (): Promise<{ changed: boolean; apply: () => void }> => {
+    const fresh = await $fetch<unknown>('/api/highlights', { query: queryFor.value });
+
+    return {
+      changed: signatureOf(fresh) !== signatureOf(data.value),
+      apply: () => {
+        data.value = fresh;
+      },
+    };
+  };
+
+  return { posts, loading: pending, error, refresh, fetchQuietly };
 }

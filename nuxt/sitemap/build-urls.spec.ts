@@ -5,12 +5,14 @@ import {
   days,
   buildLegacySitemapUrls,
   HIGHLIGHTS_PATH_PREFIX,
+  DAY_VARIANTS,
+  DAY_VARIANT_QUERIES,
   LIST_QUERIES,
   SITEMAP_MIN_DATE,
-  DAY_VARIANTS,
 } from './build-urls';
+import { titleFor } from '../utils/page-meta-text';
+import { SITE_ORIGIN, canonicalForHtml } from '../utils/addresses';
 
-import { datedPathIsWellFormed } from '../utils/addresses';
 
 // A Markdown variant's loc: `.md` sits on the path, before any query.
 const isMarkdown = (loc: string): boolean => /\.md(\?|$)/.test(loc);
@@ -75,9 +77,11 @@ describe('days', () => {
 });
 
 describe('buildLegacySitemapUrls', () => {
-  it('emits the homepage first with daily changefreq', async () => {
+  it('emits yesterday first with daily changefreq', async () => {
     const urls = await buildLegacySitemapUrls();
-    expect(urls[0]?.loc).toBe('/');
+    // The freshest settled day leads the file, the home page having left it.
+    expect(urls[0]?.loc).toContain('/actualites-du-');
+    expect(urls[0]?.loc).not.toContain('?');
     expect(urls[0]?.changefreq).toBe('daily');
     expect(urls[0]?.lastmod).toBeDefined();
   });
@@ -110,8 +114,8 @@ describe('buildLegacySitemapUrls', () => {
   it('emits a yesterday-highlight entry with daily changefreq', async () => {
     const urls = await buildLegacySitemapUrls();
     const dailies = urls.filter((u) => u.changefreq === 'daily');
-    // Homepage + yesterday-highlight, for each publisher list.
-    expect(dailies.length).toBe(2 * LIST_QUERIES.length);
+    // Yesterday once per list and ranking. The home page is not in the file.
+    expect(dailies.length).toBe(DAY_VARIANT_QUERIES.length);
   });
 
   it('uses `loc` (not `url`) per @nuxtjs/sitemap v8 schema', async () => {
@@ -130,85 +134,107 @@ describe('buildLegacySitemapUrls', () => {
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
     })();
-    // HTML only: the Markdown variants have their own per-day count, asserted
-    // separately below, and they deliberately carry the ranking dimension the
-    // pages do not.
-    const matchingYesterday = urls.filter(
-      (u) => u.loc.startsWith(`/${yesterdayIso}/actualites-du-`) && !isMarkdown(u.loc),
+    const matchingYesterday = urls.filter((u) =>
+      u.loc.startsWith(`/${yesterdayIso}/actualites-du-`),
     );
-    // Once per list, and no more: days() still filters yesterday out of the archive.
-    expect(matchingYesterday.length).toBe(LIST_QUERIES.length);
-    expect(new Set(matchingYesterday.map((u) => u.loc)).size).toBe(LIST_QUERIES.length);
+    // Once per list and ranking, and no more: days() still filters yesterday
+    // out of the archive.
+    expect(matchingYesterday.length).toBe(DAY_VARIANT_QUERIES.length);
+    expect(new Set(matchingYesterday.map((u) => u.loc)).size).toBe(DAY_VARIANT_QUERIES.length);
   });
 
-  it('offers the home page, yesterday and the sources through each list', async () => {
+  it('offers yesterday and the sources through each list', async () => {
     const urls = await buildLegacySitemapUrls();
     const locs = urls.map((u) => u.loc);
 
     expect(LIST_QUERIES).toEqual(['', '?liste=coop-medias', '?liste=fr-coop-medias']);
     for (const query of LIST_QUERIES) {
-      expect(locs).toContain(`/${query}`);
       expect(locs).toContain(`/sources${query}`);
       expect(locs.some((loc) => loc.includes('/actualites-du-') && loc.endsWith(query))).toBe(true);
     }
   });
 
-  it('archives every day once per list', async () => {
+  // The file lists what is asked to be indexed, so nothing in it may name a
+  // different address as its canonical. The home page does exactly that — it
+  // names the dated page it is showing — which is why it is absent, and the
+  // dated addresses are present: each names itself.
+  it('lists no address that names another as its canonical', async () => {
     const urls = await buildLegacySitemapUrls();
-    const dated = urls.filter((u) => u.loc.includes('/actualites-du-') && !isMarkdown(u.loc));
-    const firstDay = dated.filter((u) => u.loc.startsWith('/2025-03-04/'));
+    expect(urls.map((u) => u.loc)).not.toContain('/');
+    for (const query of LIST_QUERIES) expect(urls.map((u) => u.loc)).not.toContain(`/${query}`);
 
-    expect(firstDay.map((u) => u.loc.replace(/^[^?]+/, ''))).toEqual(LIST_QUERIES);
-    expect(dated.length % LIST_QUERIES.length).toBe(0);
-    // A day carries the same lastmod whichever list reads it.
-    expect(new Set(firstDay.map((u) => u.lastmod)).size).toBe(1);
-  });
-
-  it('carries a Markdown variant of every day, for every list and both rankings', async () => {
-    const urls = await buildLegacySitemapUrls();
-    const md = urls.filter((u) => isMarkdown(u.loc));
-    const html = urls.filter((u) => u.loc.includes('/actualites-du-') && !isMarkdown(u.loc));
-
-    // Three lists times two rankings, against three HTML pages: the ranking
-    // dimension belongs to the Markdown surface only.
-    expect(md.length).toBe((html.length / LIST_QUERIES.length) * DAY_VARIANTS.length);
-
-    const firstDay = md
-      .filter((u) => u.loc.startsWith('/2025-03-04/'))
-      .map((u) => u.loc.replace(/^[^?]+/, ''));
-    expect(new Set(firstDay).size).toBe(DAY_VARIANTS.length);
-    expect(firstDay).toContain('');
-    expect(firstDay).toContain('?classement=premiere-mesure');
-    expect(firstDay).toContain('?liste=coop-medias');
-    expect(firstDay).toContain('?liste=fr-coop-medias&classement=premiere-mesure');
-  });
-
-  it('puts .md before the query string, never after it', async () => {
-    const urls = await buildLegacySitemapUrls();
-    for (const url of urls.filter((u) => isMarkdown(u.loc))) {
-      expect(url.loc).toMatch(/\.md(\?|$)/);
+    // Each dated address in the file is exactly the address that page names
+    // for itself, so listing it asks for the page it actually is.
+    for (const variant of DAY_VARIANTS) {
+      const self = canonicalForHtml({ day: '2025-03-04', ...variant });
+      expect(urls.map((u) => u.loc)).toContain(self.replace(SITE_ORIGIN, ''));
     }
   });
 
-  it('gives a day the same lastmod in both representations', async () => {
+  it('archives every day once per list and ranking', async () => {
+    const urls = await buildLegacySitemapUrls();
+    const dated = urls.filter((u) => u.loc.includes('/actualites-du-'));
+    const firstDay = dated.filter((u) => u.loc.startsWith('/2025-03-04/'));
+
+    expect(firstDay.map((u) => u.loc.replace(/^[^?]+/, ''))).toEqual(DAY_VARIANT_QUERIES);
+    expect(dated.length % DAY_VARIANT_QUERIES.length).toBe(0);
+    // A day carries the same lastmod whichever list and ranking read it.
+    expect(new Set(firstDay.map((u) => u.lastmod)).size).toBe(1);
+  });
+
+  // The two rankings of a day are different documents — sampled across four
+  // days they share between 3 and 8 of their 10 posts — and the title names
+  // the ranking whenever the address does, so each is worth indexing on its
+  // own. The default ranking is spelled by its absence, exactly as the French
+  // list is: writing it out would address the same page twice.
+  it('carries both rankings of a day, the default spelled by its absence', async () => {
+    const urls = await buildLegacySitemapUrls();
+    const locs = urls.map((u) => u.loc);
+    const day = '/2025-03-04/actualites-du-mardi-4-mars-2025';
+
+    expect(DAY_VARIANT_QUERIES).toEqual([
+      '',
+      '?classement=premiere-mesure',
+      '?liste=coop-medias',
+      '?liste=coop-medias&classement=premiere-mesure',
+      '?liste=fr-coop-medias',
+      '?liste=fr-coop-medias&classement=premiere-mesure',
+    ]);
+    for (const query of DAY_VARIANT_QUERIES) expect(locs).toContain(`${day}${query}`);
+    expect(locs.filter((loc) => loc.includes('classement=fin-de-journee'))).toEqual([]);
+  });
+
+  // Six addresses for a day are only worth advertising if a reader can tell
+  // them apart: the title names the list and the ranking whenever the address
+  // does. Asserted over the very variants the file lists, so adding a reading
+  // without giving it a title of its own fails here rather than in the index.
+  it('gives every address it advertises for a day a title of its own', () => {
+    const titles = DAY_VARIANTS.map((variant) => titleFor({ day: '2025-03-04', ...variant }));
+    expect(new Set(titles).size).toBe(DAY_VARIANTS.length);
+    expect(titles).toContain('Revue de presse du mardi 4 mars 2025');
+    expect(titles).toContain('Revue de presse du mardi 4 mars 2025 — première mesure');
+    expect(titles).toContain(
+      'Revue de presse du mardi 4 mars 2025 — Médias français + Coop-médias, première mesure',
+    );
+  });
+
+  // A sitemap is the list of addresses asked to be indexed. Every Markdown
+  // address answers with `Link: <html>; rel="canonical"`, which disclaims
+  // itself in favour of the page, so listing one asks Google to index an
+  // address that tells it not to. Agents reach the Markdown through llms.txt,
+  // which states the rule and links the current day, not through this file.
+  it('lists no Markdown address, each having named the page as its canonical', async () => {
+    const urls = await buildLegacySitemapUrls();
+    expect(urls.filter((u) => isMarkdown(u.loc))).toEqual([]);
+  });
+
+  it('gives a day one lastmod across every address it has', async () => {
     const urls = await buildLegacySitemapUrls();
     const day = '/2025-03-04/';
     const lastmods = new Set(
       urls.filter((u) => u.loc.startsWith(day)).map((u) => u.lastmod),
     );
     expect(lastmods.size).toBe(1);
-  });
-
-  it('advertises no Markdown address the route would reject', async () => {
-    const urls = await buildLegacySitemapUrls();
-    const md = urls.filter((u) => isMarkdown(u.loc));
-    // The route accepts a path whose French suffix names the day the path
-    // names, and nothing else. Every loc the builder emits has to clear that
-    // same check, or the sitemap publishes a 404.
-    for (const url of md) {
-      const [pathname = url.loc] = url.loc.split('?');
-      expect(datedPathIsWellFormed(pathname), `${url.loc} would 404`).toBe(true);
-    }
   });
 
   it('never lists the same address twice', async () => {

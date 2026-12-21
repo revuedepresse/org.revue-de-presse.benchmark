@@ -146,6 +146,23 @@
         .rdp-app__header-inner {
           max-width: 952px;
           margin: 0 auto;
+          display: flex;
+          align-items: center;
+        }
+        /* One row at every width. The header row takes what is left after the
+           action beside it, and gives way first when there is not enough for
+           both; the action keeps its size, since a control cut in half is no
+           longer one. */
+        .rdp-app__header-inner > .rdp-app-header {
+          flex: 1 1 auto;
+          min-width: 0;
+        }
+        .rdp-app__header-action {
+          flex: 0 0 auto;
+          display: flex;
+          align-items: center;
+          margin-left: auto;
+          padding-right: var(--separation-2);
         }
         .rdp-app--mobile .rdp-app__header-inner {
           max-width: 480px;
@@ -499,6 +516,7 @@
         }
         .rdp-bsky-post__metrics {
           display: flex;
+          align-items: center;
           justify-content: flex-end;
           padding-right: var(--separation-2);
         }
@@ -961,6 +979,11 @@
           gap: var(--separation-1);
         }
         .rdp-logo__wordmark {
+          /* The brand never breaks across lines. On a screen too narrow for
+             the whole header it is cut short rather than wrapped. */
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
           font-family: Signika, 'Signika Fallback', sans-serif;
           font-size: 24px;
           color: var(--color-brand);
@@ -1466,4 +1489,190 @@
         .rdp-year-picker__item--selected {
           background: var(--color-brand);
           color: var(--color-white);
+        }
+
+        /* A ranking that changes while the reader is looking at it. Each post
+           carries its own view-transition-name; this names the shared
+           behaviour once rather than per post. */
+        .rdp-app__post-item {
+          view-transition-class: rdp-post;
+        }
+        ::view-transition-group(.rdp-post) {
+          animation-duration: 0.7s;
+          animation-timing-function: ease-in-out;
+        }
+        /* Only child means the post is on one side of the change alone: it
+           entered the ranking, or it dropped out of it. */
+        ::view-transition-new(.rdp-post):only-child {
+          animation: rdp-post-enter 0.7s ease-out;
+        }
+        ::view-transition-old(.rdp-post):only-child {
+          animation: rdp-post-leave 0.5s ease-in;
+        }
+        @keyframes rdp-post-enter {
+          from {
+            opacity: 0;
+            transform: translateY(-0.75rem);
+          }
+        }
+        @keyframes rdp-post-leave {
+          to {
+            opacity: 0;
+            transform: translateY(0.75rem);
+          }
+        }
+        /* The snapshots sit over the page; without this the controls under
+           them stop responding for the length of the animation. */
+        ::view-transition {
+          pointer-events: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          ::view-transition-group(*),
+          ::view-transition-old(*),
+          ::view-transition-new(*) {
+            animation: none !important;
+          }
+        }
+
+        /* How the brand gives way to whatever sits beside it in the header.
+           Keyed to the viewport rather than to the layout the shell picks in
+           script, so the rule holds before hydration as well as after. */
+        @media (max-width: 600px) {
+          .rdp-logo__wordmark {
+            font-size: 20px;
+          }
+        }
+        /* Narrower than this the name cannot share the row at any size, so the
+           mark carries the brand alone. The name stays in the home control's
+           accessible name, which is what a screen reader announces. */
+        @media (max-width: 374px) {
+          .rdp-logo__wordmark {
+            display: none;
+          }
+        }
+
+        /* The live view puts two controls in the header where the settled day
+           puts one. On a phone the brand's name gives way to them rather than
+           the state pill giving way: the pill is the one thing on screen that
+           says the ranking is still moving. */
+        @media (max-width: 600px) {
+          .rdp-app__header-inner:has(.live-switch__state) .rdp-logo__wordmark {
+            display: none;
+          }
+        }
+
+        /* A count that changes while its post keeps its rank. Without a name
+           of its own it would be part of the card's snapshot, and the card
+           cross-fading into a near-identical copy of itself reads as nothing
+           happening at all. Named separately, the old number leaves upward and
+           the new one arrives from below, the way a counter ticks. */
+        .rdp-metrics-bar__count {
+          view-transition-class: rdp-count;
+          /* The snapshot is taken from the element's own box, so it needs one
+             of its own to be lifted out of the card's. */
+          display: inline-block;
+        }
+        ::view-transition-group(.rdp-count) {
+          animation-duration: 0.5s;
+        }
+        ::view-transition-old(.rdp-count) {
+          animation: rdp-count-leave 0.5s ease-in forwards;
+        }
+        ::view-transition-new(.rdp-count) {
+          animation: rdp-count-enter 0.5s ease-out backwards;
+        }
+        @keyframes rdp-count-leave {
+          to {
+            opacity: 0;
+            transform: translateY(-60%);
+          }
+        }
+        @keyframes rdp-count-enter {
+          from {
+            opacity: 0;
+            transform: translateY(60%);
+          }
+        }
+
+        /* A choice that does not apply to what is on screen. Shown rather than
+           removed, so the reader sees the option exists and that it is not
+           available here, instead of finding the panel's contents change
+           between one view and the next. */
+        .rdp-snapshots-list--disabled .rdp-snapshots-list__header {
+          background: #56706e;
+        }
+        .rdp-snapshots-list--disabled .rdp-snapshots-list__items {
+          color: #5a6b69;
+        }
+        .rdp-snapshots-list--disabled .rdp-snapshots-list__item {
+          cursor: not-allowed;
+        }
+
+        .rdp-date-grid__link--unavailable {
+          color: #5a6b69;
+          cursor: not-allowed;
+        }
+
+        .rdp-metrics-bar__count--steady {
+          view-transition-class: rdp-count-steady;
+        }
+        ::view-transition-group(.rdp-count-steady),
+        ::view-transition-old(.rdp-count-steady),
+        ::view-transition-new(.rdp-count-steady) {
+          animation: none;
+        }
+
+        .rdp-app__rank-move {
+          display: flex;
+          align-items: center;
+          margin: 0 auto 0 0;
+        }
+        .rdp-app__rank-move-glyph {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.28rem;
+          min-inline-size: 1.6rem;
+          block-size: 1.6rem;
+          padding: 0 0.5rem;
+          border-radius: 999px;
+          font: 700 0.78rem/1 system-ui, sans-serif;
+          font-variant-numeric: tabular-nums;
+        }
+        .rdp-app__rank-move-place {
+          opacity: 0.75;
+        }
+        .rdp-app__rank-move--up .rdp-app__rank-move-glyph {
+          background: #e3f3e9;
+          color: #0a7d3f;
+        }
+        .rdp-app__rank-move--down .rdp-app__rank-move-glyph {
+          background: #fae8e5;
+          color: #9c3a2f;
+        }
+        .rdp-app__rank-move--same .rdp-app__rank-move-glyph {
+          background: #eef1f0;
+          color: #5a6b69;
+        }
+        .rdp-app__rank-move--new .rdp-app__rank-move-glyph {
+          background: #e3f3e9;
+          color: #0a7d3f;
+        }
+        /* Visually hidden; read aloud. */
+        .rdp-date-grid__unavailable-note {
+          position: absolute;
+          inline-size: 1px;
+          block-size: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+        /* Visually hidden; read aloud. */
+        .rdp-app__rank-move-label {
+          position: absolute;
+          inline-size: 1px;
+          block-size: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
         }

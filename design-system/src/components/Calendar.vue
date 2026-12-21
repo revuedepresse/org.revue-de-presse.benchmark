@@ -45,6 +45,8 @@
           :selectedDate="focusedDate"
           :minDate="minDate"
           :today="today"
+          :unavailableDate="unavailableDate"
+          :unavailableLabel="unavailableLabel"
           :hrefFor="hrefFor"
           :locale="locale"
           :onSelect="(d) => selectDay(d)"
@@ -104,6 +106,8 @@ type CalendarProps = {
   // reach a day that had not been published. Falls back to the ambient clock,
   // so standalone use is unchanged.
   today?: Date;
+  unavailableDate?: Date;
+  unavailableLabel?: string;
   // The address each selectable day points at, passed down to the date grid so
   // the calendar renders real links rather than click targets alone.
   hrefFor?: (date: Date) => string;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import App from '@design-system/components/App.vue';
+import { LIVE_PATH } from '~/utils/addresses';
 import {
   PUBLISHER_LISTS,
   firstDayOf,
@@ -30,6 +31,9 @@ const props = defineProps<{
   // calendar would then gate which days can be chosen by the visitor's
   // midnight rather than the site's.
   siteToday?: Date;
+  // The day in progress, which is ranked from counts that are still moving.
+  // Only that view asks for the ranking again, and only it animates a change.
+  live?: boolean;
 }>();
 
 const router = useRouter();
@@ -105,7 +109,121 @@ const yearRange = computed(() => ({
 }));
 
 const pickedDate = ref<Date>(props.initialDate ?? yesterday());
-const { posts, loading } = useHighlights(pickedDate, selectedListId, ranking);
+// The calendar blanks this day and every later one: it is the first day
+// with no ranking to show, not the last day with one.
+const siteTodayRef = computed(() => props.siteToday ?? new Date());
+const { ready: liveReady, publishers: livePublishers } = useLiveReadiness(siteTodayRef);
+
+const isLiveDay = (d: Date): boolean =>
+  props.siteToday !== undefined &&
+  d.getFullYear() === props.siteToday.getFullYear() &&
+  d.getMonth() === props.siteToday.getMonth() &&
+  d.getDate() === props.siteToday.getDate();
+
+const unavailableDate = computed(() =>
+  props.live !== true && !liveReady.value ? props.siteToday : undefined,
+);
+
+const unavailableLabel = computed(
+  () =>
+    `Le classement du jour n'est pas encore disponible : ${livePublishers.value} média${
+      livePublishers.value > 1 ? 's' : ''
+    } sur les ${LIVE_MINIMUM_PUBLISHERS} nécessaires ont publié jusqu'ici.`,
+);
+
+const calendarToday = computed(() => {
+  if (props.siteToday === undefined) return props.siteToday;
+  if (props.live !== true && !liveReady.value) return props.siteToday;
+
+  const dayAfter = new Date(props.siteToday);
+  dayAfter.setDate(dayAfter.getDate() + 1);
+
+  return dayAfter;
+});
+
+const { posts, loading, refresh, fetchQuietly } = useHighlights(pickedDate, selectedListId, ranking);
+
+// View transitions are a progressive enhancement, and TypeScript's DOM library
+// does not describe them yet.
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => Promise<void> | void) => { finished: Promise<void> };
+};
+
+// A new measurement lands somewhere in the list about every 43 seconds, which
+// is the floor: asking more often than that returns a ranking nothing has
+// moved. A poll on a hidden tab is skipped rather than queued.
+const LIVE_REFRESH_MS = 60_000;
+const liveRefreshMs = (): number => {
+  const configured = Number(useRuntimeConfig().public.liveRefreshMs);
+
+  return Number.isFinite(configured) && configured > 0 ? configured : LIVE_REFRESH_MS;
+};
+let liveTimer: ReturnType<typeof setInterval> | undefined;
+
+const stopLive = (): void => {
+  if (liveTimer === undefined) return;
+
+  clearInterval(liveTimer);
+  liveTimer = undefined;
+};
+
+const startLive = (): void => {
+  stopLive();
+  liveTimer = setInterval(() => {
+    void refreshRanking();
+  }, liveRefreshMs());
+};
+// A second transition started while one is running aborts the first, so a
+// poll that lands mid-animation is dropped rather than cutting it short.
+let refreshing = false;
+
+const refreshRanking = async (): Promise<void> => {
+  if (document.visibilityState === 'hidden' || refreshing) return;
+  refreshing = true;
+
+  const doc = document as ViewTransitionDocument;
+  if (typeof doc.startViewTransition !== 'function') {
+    try {
+      await refresh();
+    } finally {
+      refreshing = false;
+    }
+
+    return;
+  }
+
+  let next: { changed: boolean; apply: () => void };
+  try {
+    next = await fetchQuietly();
+  } catch {
+    refreshing = false;
+
+    return;
+  }
+
+  if (!next.changed) {
+    next.apply();
+    refreshing = false;
+
+    return;
+  }
+
+  const root = document.documentElement;
+  // The root has a transition of its own, which would cross-fade the whole
+  // page over the posts as they move. Only the posts should animate, and the
+  // name is cleared again so an ordinary navigation still transitions.
+  root.style.viewTransitionName = 'none';
+  try {
+    await doc.startViewTransition(() => {
+      next.apply();
+
+      return nextTick();
+    }).finished;
+  } finally {
+    root.style.removeProperty('view-transition-name');
+    refreshing = false;
+  }
+};
 
 // The day's leading publications, in their own words. The first feeds the
 // title, the ones after it feed the description: the title says what the day
@@ -129,7 +247,28 @@ const headlineTitle = computed(() => {
   );
 });
 
+const liveListLabel = computed(
+  () =>
+    PUBLISHER_LISTS.find((list) => list.id === selectedListId.value)?.label ??
+    PUBLISHER_LISTS[0].label,
+);
+
 useHead(() => {
+  if (props.live === true) {
+    const sentence = leads.value.title;
+    if (sentence === undefined) return {};
+
+    const title = `${headlineOf(sentence)} — En direct, ${liveListLabel.value}`;
+
+    return {
+      title,
+      meta: [
+        { property: 'og:title', content: title },
+        { name: 'twitter:title', content: title },
+      ],
+    };
+  }
+
   const description = leads.value.digest.length > 0 ? leads.value.digest.join(' · ') : undefined;
   const title = headlineTitle.value;
   const head: Record<string, unknown> = {};
@@ -216,9 +355,16 @@ function syncLayout() {
 onMounted(() => {
   syncLayout();
   window.addEventListener('resize', syncLayout);
+  if (props.live === true) startLive();
 });
+
+watch(
+  () => props.live === true,
+  (live) => (live ? startLive() : stopLive()),
+);
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') window.removeEventListener('resize', syncLayout);
+  stopLive();
 });
 
 // The address a calendar day points at, so each selectable cell is a real
@@ -229,6 +375,9 @@ onBeforeUnmount(() => {
 // pushes, so following the link and clicking the cell land on the same page —
 // the click handler cancels the navigation, so for a reader nothing changes.
 function hrefForDate(d: Date): string {
+  // The day in progress has no dated address.
+  if (isLiveDay(d)) return LIVE_PATH;
+
   const entries = Object.entries(listQuery.value).filter(
     (pair): pair is [string, string] => typeof pair[1] === 'string',
   );
@@ -237,6 +386,12 @@ function hrefForDate(d: Date): string {
 }
 
 function onDateSelect(d: Date) {
+  if (isLiveDay(d)) {
+    if (import.meta.client) router.push({ path: LIVE_PATH, query: listQuery.value });
+
+    return;
+  }
+
   pickedDate.value = d;
   if (import.meta.client) router.push({ path: urlForDate(d), query: listQuery.value });
 }
@@ -256,11 +411,18 @@ function onViewChange(view: ViewKey) {
 // nothing at all with JavaScript off.
 function hrefForList(id: string): string {
   const listId = publisherListFromQuery(id);
-  const query = { ...(listId === 'fr' ? {} : { liste: listId }), ...rankingQuery.value };
+  // The live view has no date in its address and no ranking to carry: picking
+  // a list there changes which list is live, and must not send the reader to
+  // a dated page, which is what every other view's address is built from.
+  const query = {
+    ...(listId === 'fr' ? {} : { liste: listId }),
+    ...(props.live === true ? {} : rankingQuery.value),
+  };
   const path =
-    route.path === urlForView('sources')
+    props.live === true || route.path === urlForView('sources')
       ? route.path
       : urlForDate(withinList(pickedDate.value, listId));
+
   return router.resolve({ path, query }).fullPath;
 }
 
@@ -285,6 +447,9 @@ function onRankingSelect(id: string) {
 
 function onLogoClick() {
   pickedDate.value = withinList(yesterday(), selectedListId.value);
+  if (import.meta.client && route.path !== '/') {
+    router.push({ path: '/', query: listQuery.value });
+  }
 }
 
 // A day the selected list has not reached yet (an old link, or the home page
@@ -323,13 +488,17 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :selected-list-id="selectedListId"
     :year-range="yearRange"
     :min-date="minDate"
-    :today="siteToday"
+    :today="calendarToday"
+    :unavailable-date="unavailableDate"
+    :unavailable-label="unavailableLabel"
     :href-for="hrefForDate"
     :loading="loading"
     :href-for-list="hrefForList"
     :href-for-ranking="hrefForRanking"
     :recent-days="recentDays"
     :sitemap-lists="sitemapLists"
+    :animate-reorder="props.live === true"
+    :rankings-disabled="props.live === true"
     :initial-view="props.initialView ?? 'main'"
     :empty-message-key="props.emptyMessageKey"
     :notice-message-key="props.noticeMessageKey"
@@ -343,5 +512,9 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :on-ranking-select="onRankingSelect"
     :on-view-change="onViewChange"
     :on-logo-click="onLogoClick"
-  />
+  >
+    <template v-if="$slots['header-action']" #header-action>
+      <slot name="header-action" />
+    </template>
+  </App>
 </template>

@@ -13,6 +13,9 @@
           :authenticated="false"
           :onLogoClick="(event) => goHome()"
         ></AppHeader>
+        <div v-if="$slots['header-action']" class="rdp-app__header-action">
+          <slot name="header-action"></slot>
+        </div>
       </div>
     </div>
     <template v-if="showPopularNews === true">
@@ -35,6 +38,10 @@
             :locale="locale"
             :onListSelect="(id) => selectList(id)"
             :rankings="rankings"
+            :rankingsDisabled="rankingsDisabled"
+            :unavailableDate="unavailableDate"
+            :unavailableLabel="unavailableLabel"
+            :listsDisabled="listsDisabled"
             :selectedRankingId="selectedRankingId"
             :onRankingSelect="(id) => selectRanking(id)"
             :onDateSelect="(d) => selectFromSidebar(d)"
@@ -111,11 +118,25 @@
               "
             >
               <template :key="index" v-for="(post, index) in posts">
-                <li class="rdp-app__post-item">
+                <li class="rdp-app__post-item" v-bind="postTransitionAttrs(post)">
                   <BlueskyPostCard
                     :post="post"
                     :locale="locale"
-                  ></BlueskyPostCard>
+                    :metricsTransitionKey="transitionKeyFor(post)"
+                  >
+                    <template v-if="animateReorder === true" #rank>
+                      <p
+                        :class="`rdp-app__rank-move rdp-app__rank-move--${rankMoveOf(post)}`"
+                        :title="rankMoveText(post, index)"
+                      >
+                        <span class="rdp-app__rank-move-glyph" aria-hidden="true"
+                          ><span class="rdp-app__rank-move-place">{{ index + 1 }}</span
+                          ><RankMoveIcon :move="rankMoveOf(post)"
+                        /></span>
+                        <span class="rdp-app__rank-move-label">{{ rankMoveText(post, index) }}</span>
+                      </p>
+                    </template>
+                  </BlueskyPostCard>
                 </li>
               </template>
             </ol>
@@ -231,11 +252,25 @@
             "
           >
             <template :key="index" v-for="(post, index) in posts">
-              <li class="rdp-app__post-item">
+              <li class="rdp-app__post-item" v-bind="postTransitionAttrs(post)">
                 <BlueskyPostCard
                   :post="post"
                   :locale="locale"
-                ></BlueskyPostCard>
+                  :metricsTransitionKey="transitionKeyFor(post)"
+                >
+                  <template v-if="animateReorder === true" #rank>
+                    <p
+                      :class="`rdp-app__rank-move rdp-app__rank-move--${rankMoveOf(post)}`"
+                      :title="rankMoveText(post, index)"
+                    >
+                      <span class="rdp-app__rank-move-glyph" aria-hidden="true"
+                        ><span class="rdp-app__rank-move-place">{{ index + 1 }}</span
+                        ><RankMoveIcon :move="rankMoveOf(post)"
+                      /></span>
+                      <span class="rdp-app__rank-move-label">{{ rankMoveText(post, index) }}</span>
+                    </p>
+                  </template>
+                </BlueskyPostCard>
               </li>
             </template>
           </ol>
@@ -305,6 +340,8 @@
           :lists="lists"
           :selectedListId="selectedListId"
           :rankings="rankings ?? []"
+          :rankingsDisabled="rankingsDisabled"
+          :listsDisabled="listsDisabled"
           :selectedRankingId="selectedRankingId"
           :hrefForList="hrefForList"
           :hrefForRanking="hrefForRanking"
@@ -332,6 +369,8 @@
           :yearRange="yearRange"
           :minDate="minDate"
           :today="today"
+          :unavailableDate="unavailableDate"
+          :unavailableLabel="unavailableLabel"
           :hrefFor="hrefFor"
           :onSelect="(d) => pickFromCalendar(d)"
           :onDismiss="(event) => closeCalendar()"
@@ -360,6 +399,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
+
+import RankMoveIcon from "./RankMoveIcon.vue";
 
 import { t } from "../utils/i18n";
 import { formatLegacyShortDay } from "../utils/intl";
@@ -406,11 +447,18 @@ type AppProps = {
   recentDays?: SitemapDay[];
   sitemapLists?: SitemapList[];
   layout?: "mobile" | "desktop";
+  // Give each post a view-transition name so a change of ranking animates
+  // from the old order to the new one instead of cutting to it.
+  animateReorder?: boolean;
   posts: BlueskyPost[];
   pickedDate: Date;
   lists: SnapshotItem[];
   selectedListId?: string;
   rankings?: SnapshotItem[];
+  rankingsDisabled?: boolean;
+  unavailableDate?: Date;
+  unavailableLabel?: string;
+  listsDisabled?: boolean;
   selectedRankingId?: string;
   yearRange: {
     min: number;
@@ -448,6 +496,61 @@ type AppProps = {
 };
 
 const props = defineProps<AppProps>();
+
+// A view-transition-name must be a CSS custom-ident, so the post's own
+// identifier is reduced to the characters one may contain.
+// Must compare before the render it describes: hence flush "sync".
+type RankMove = "up" | "down" | "same" | "new";
+const rankMoves = ref<Record<string, RankMove>>({});
+let previousOrder: string[] | null = null;
+
+watch(
+  () => (props.posts ?? []).map((post) => post.id),
+  (ids) => {
+    const moves: Record<string, RankMove> = {};
+    ids.forEach((id, index) => {
+      const was = previousOrder === null ? index : previousOrder.indexOf(id);
+      moves[id] =
+        was === -1 ? "new" : was > index ? "up" : was < index ? "down" : "same";
+    });
+    rankMoves.value = moves;
+    previousOrder = ids;
+  },
+  { immediate: true, flush: "sync" },
+);
+
+const RANK_MOVE_LABEL: Record<RankMove, string> = {
+  up: "en hausse",
+  down: "en baisse",
+  same: "inchangée",
+  new: "nouvelle entrée",
+};
+
+const rankMoveOf = (post: { id: string }): RankMove => rankMoves.value[post.id] ?? "same";
+
+const rankMoveText = (post: { id: string }, index: number): string =>
+  `${index + 1}${index === 0 ? "re" : "e"} place, ${RANK_MOVE_LABEL[rankMoveOf(post)]}`;
+
+const transitionKeyFor = (post: { id: string }) =>
+  props.animateReorder === true
+    ? post.id.replace(/[^a-zA-Z0-9]+/g, "-")
+    : undefined;
+
+// A view transition is a client-only affair, so its names are attached once the
+// browser has the page, and never travel in the served markup.
+const hydrated = ref(false);
+onMounted(() => {
+  hydrated.value = true;
+});
+
+// Bound as attributes rather than :style, because a :style that resolves to
+// nothing still renders style="" — an inline style as far as a validator is
+// concerned. An empty object adds no attribute at all.
+const postTransitionAttrs = (post: { id: string }) => {
+  const key = hydrated.value ? transitionKeyFor(post) : undefined;
+
+  return key === undefined ? {} : { style: { viewTransitionName: `rdp-post-${key}` } };
+};
 const focusedDate = ref(new Date());
 const isCalendarOpen = ref(false);
 const isFiltersOpen = ref(false);

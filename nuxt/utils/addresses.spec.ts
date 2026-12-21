@@ -3,6 +3,7 @@ import {
   MARKDOWN_SUFFIX,
   SITE_ORIGIN,
   canonicalForHome,
+  canonicalForHtml,
   canonicalForMarkdown,
   datedPath,
   datedPathIsWellFormed,
@@ -13,11 +14,37 @@ import {
   markdownUrlFor,
   parseDatedPath,
   variantQuery,
+  normalizeOrigin,
+  PRODUCTION_ORIGIN,
 } from './addresses';
 
 const DAY = '2026-12-11';
 // The suffix depends on the resolved timezone, so derive it rather than hardcode.
 const SUFFIX = localizeDate(DAY);
+
+describe('the origin addresses are built from', () => {
+  it('is production when nothing is configured', () => {
+    expect(normalizeOrigin(undefined)).toBe(PRODUCTION_ORIGIN);
+    expect(normalizeOrigin('')).toBe(PRODUCTION_ORIGIN);
+    expect(normalizeOrigin('   ')).toBe(PRODUCTION_ORIGIN);
+  });
+
+  it('takes the origin it is given, so a preview links to itself', () => {
+    expect(normalizeOrigin('https://deploy-preview-42--revue-de-presse.netlify.app')).toBe(
+      'https://deploy-preview-42--revue-de-presse.netlify.app',
+    );
+    expect(normalizeOrigin('https://local.revue-de-presse.org')).toBe('https://local.revue-de-presse.org');
+  });
+
+  it('drops a trailing slash, which would otherwise double up in every address', () => {
+    expect(normalizeOrigin('https://local.revue-de-presse.org/')).toBe('https://local.revue-de-presse.org');
+    expect(normalizeOrigin('https://local.revue-de-presse.org///')).toBe('https://local.revue-de-presse.org');
+  });
+
+  it('builds a day address on whatever origin it was given', () => {
+    expect(htmlUrlFor({ day: '2025-03-04', list: 'fr' }).startsWith(SITE_ORIGIN)).toBe(true);
+  });
+});
 
 describe('variantQuery', () => {
   it('spells nothing for the French media on the default ranking', () => {
@@ -115,21 +142,29 @@ describe('datedPathIsWellFormed', () => {
 });
 
 describe('canonicalForHome', () => {
-  it('names the bare origin when both dimensions are default', () => {
+  it('names the dated page it is showing, not itself', () => {
     expect(canonicalForHome({ day: '2026-12-12', list: 'fr', ranking: 'fin-de-journee' })).toBe(
-      'https://revue-de-presse.org/',
+      'https://revue-de-presse.org/2026-12-12/actualites-du-samedi-12-decembre-2026',
     );
   });
 
-  it('keeps a non-default list and ranking, so each reading is its own page', () => {
+  it('keeps a non-default list and ranking, so each reading names its own page', () => {
     expect(
       canonicalForHome({ day: '2026-12-12', list: 'coop-medias', ranking: 'premiere-mesure' }),
-    ).toBe('https://revue-de-presse.org/?liste=coop-medias&classement=premiere-mesure');
+    ).toBe(
+      'https://revue-de-presse.org/2026-12-12/actualites-du-samedi-12-decembre-2026' +
+        '?liste=coop-medias&classement=premiere-mesure',
+    );
   });
 
-  it('never carries the day: the home page is not a dated address', () => {
+  it('carries the day, so the address it names stops meaning this one tomorrow', () => {
     const a = canonicalForHome({ day: '2026-12-12', list: 'fr', ranking: 'fin-de-journee' });
     const b = canonicalForHome({ day: '2024-01-01', list: 'fr', ranking: 'fin-de-journee' });
-    expect(a).toBe(b);
+    expect(a).not.toBe(b);
+  });
+
+  it('names exactly what the dated page names for itself', () => {
+    const variant = { day: '2026-12-12', list: 'coop-medias', ranking: 'premiere-mesure' } as const;
+    expect(canonicalForHome(variant)).toBe(canonicalForHtml(variant));
   });
 });

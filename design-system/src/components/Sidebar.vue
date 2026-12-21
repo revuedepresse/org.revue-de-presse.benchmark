@@ -6,12 +6,15 @@
       :yearRange="yearRange"
       :minDate="minDate"
       :today="today"
+      :unavailableDate="unavailableDate"
+      :unavailableLabel="unavailableLabel"
       :hrefFor="hrefFor"
       :onSelect="(d) => onDateSelect?.(d)"
     ></Calendar>
     <template v-if="(lists ?? []).length > 1">
       <SnapshotsList
         :items="lists ?? []"
+        :disabled="listsDisabled"
         :selectedId="selectedListId"
         :hrefFor="hrefForList"
         :onSelect="(id) => onListSelect?.(id)"
@@ -24,6 +27,7 @@
         :items="rankings ?? []"
         :selectedId="selectedRankingId"
         :hrefFor="hrefForRanking"
+        :disabled="rankingsDisabled"
         :onSelect="(id) => onRankingSelect?.(id)"
       ></SnapshotsList>
     </template>
@@ -58,6 +62,8 @@ type SidebarProps = {
   lists?: ListItem[];
   selectedListId?: string;
   rankings?: ListItem[];
+  rankingsDisabled?: boolean;
+  listsDisabled?: boolean;
   selectedRankingId?: string;
   selectedDate: Date;
   yearRange: {
@@ -87,6 +93,8 @@ type SidebarProps = {
   // reach a day that had not been published. Falls back to the ambient clock,
   // so standalone use is unchanged.
   today?: Date;
+  unavailableDate?: Date;
+  unavailableLabel?: string;
   // The address each selectable day points at, passed down to the date grid so
   // the calendar renders real links rather than click targets alone.
   hrefFor?: (date: Date) => string;

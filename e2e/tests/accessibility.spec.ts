@@ -29,6 +29,7 @@ const ROUTES = [
   { id: 'newsletter', path: '/lettre-quotidienne' },
   { id: 'newsletter-coop-medias', path: '/lettre-quotidienne-coop-medias' },
   { id: 'introuvable', path: '/contenu-introuvable' },
+  { id: 'live', path: '/en-direct' },
   { id: 'day', path: '/2026-05-01' },
   { id: 'day-localized', path: '/2026-05-01/actualites-du-vendredi-1-mai-2026' },
   { id: 'source', path: '/source/123/abc' },

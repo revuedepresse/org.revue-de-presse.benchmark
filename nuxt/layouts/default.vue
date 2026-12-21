@@ -7,10 +7,12 @@ import {
   markdownUrlFor,
   parseDatedPath,
   type DayVariant,
+  LIVE_PATH,
+  liveUrl,
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
 import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
-import { publisherListFromQuery } from '~/utils/publisher-lists';
+import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
 import { selectedRankingChoice } from '~/utils/rankings';
 
 // One AppShell for every page. Pages only declare which view they show
@@ -44,7 +46,19 @@ const siteToday = computed(() => {
   return date;
 });
 
+// The day in progress, as opposed to the settled day `/` shows.
+const isLive = computed(() => route.path === LIVE_PATH);
+
+const liveListLabel = computed(() => {
+  const id = publisherListFromQuery(route.query.liste);
+
+  return PUBLISHER_LISTS.find((list) => list.id === id)?.label ?? PUBLISHER_LISTS[0].label;
+});
+
 const initialDate = computed(() => {
+  // The live view is the day that has not finished yet: the one after the day
+  // `/` shows, taken from the same pinned value so the two cannot disagree.
+  if (isLive.value) return siteToday.value;
   // `/` always means yesterday's top 10, even when arriving from another day.
   if (route.path === '/') return dateFromYmd(homeDay.value);
   const day = route.params.day;
@@ -72,6 +86,22 @@ const datedVariant = computed<DayVariant | undefined>(() => {
     ),
   };
 });
+
+// Offered on every view of a ranking — the home page, a dated day and the
+// live day — so a reader is never on a ranking without a way to the one that
+// is still moving. Not on the sources or the legal pages, which rank nothing.
+const { publishers: livePublishers, ready: liveReady } = useLiveReadiness(siteToday);
+
+const liveNotReadyLabel = computed(
+  () =>
+    `Le classement du jour n'est pas encore disponible : ${livePublishers.value} média${
+      livePublishers.value > 1 ? 's' : ''
+    } sur les ${LIVE_MINIMUM_PUBLISHERS} nécessaires ont publié jusqu'ici.`,
+);
+
+const showsLiveSwitch = computed(
+  () => isLive.value || route.path === '/' || datedVariant.value !== undefined,
+);
 
 const homeVariant = computed<DayVariant | undefined>(() => {
   if (route.path !== '/') return undefined;
@@ -103,6 +133,23 @@ const headTextFor = (title: string, description: string, canonical: string) => (
 });
 
 useHead(() => {
+  if (isLive.value) {
+    const canonical = liveUrl();
+
+    return {
+      ...headTextFor(
+        `Revue de presse en direct — ${liveListLabel.value}, le classement du jour en cours`,
+        "Le classement du jour, tel qu'il se présente à cette heure. Il n'est pas définitif : il change à mesure que les publications sont relevées.",
+        canonical,
+      ),
+      link: [{ rel: 'canonical', href: canonical }],
+      // A page whose content changes under the reader has nothing stable to
+      // offer an index, and would compete with the dated page that settles the
+      // same day. It is excluded from the sitemap for the same reason.
+      meta: [{ name: 'robots', content: 'noindex, follow' }],
+    };
+  }
+
   const variant = datedVariant.value;
   if (!variant) {
     const home = homeVariant.value;
@@ -166,6 +213,111 @@ useHead(() => {
     :initial-date="initialDate"
     :empty-message-key="emptyMessageKey"
     :site-today="siteToday"
-  />
+    :live="isLive"
+  >
+    <!-- Handed to the shell's header so it is laid out inside the header
+         band, beside the title, rather than floating over the thread. -->
+    <template v-if="showsLiveSwitch" #header-action>
+      <nav class="live-switch" aria-label="Classement du jour">
+        <template v-if="isLive">
+          <p class="live-switch__state" role="status">
+            <span class="live-switch__dot" aria-hidden="true" />En direct
+          </p>
+          <NuxtLink to="/" class="live-switch__link">Voir hier</NuxtLink>
+        </template>
+        <NuxtLink
+          v-else-if="liveReady"
+          :to="LIVE_PATH"
+          class="live-switch__link live-switch__link--cta"
+        >
+          En direct<span class="live-switch__arrow" aria-hidden="true">→</span>
+        </NuxtLink>
+        <span
+          v-else
+          class="live-switch__link live-switch__link--cta live-switch__link--unavailable"
+          role="link"
+          aria-disabled="true"
+          :title="liveNotReadyLabel"
+        >
+          En direct<span class="live-switch__arrow" aria-hidden="true">→</span>
+        </span>
+      </nav>
+    </template>
+  </AppShell>
   <slot />
 </template>
+
+<style scoped>
+.live-switch {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.live-switch__link {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: #006663;
+  color: #fff;
+  font: 600 0.78rem/1 system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.live-switch__link:hover,
+.live-switch__link:focus-visible {
+  background: #00807c;
+}
+
+.live-switch__link--unavailable {
+  background: #6b7b79;
+  cursor: not-allowed;
+}
+
+.live-switch__link--unavailable:hover {
+  background: #6b7b79;
+}
+
+.live-switch__arrow {
+  font-size: 1.05em;
+}
+
+/* Shown only on the live view, where it reports a state rather than offering
+   one: a green pill with a pulsing dot on the settled day read as a badge
+   saying the reader was already watching the day in progress. */
+.live-switch__state {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #d3d7d6;
+  border-radius: 999px;
+  background: #fff;
+  color: #1d2321;
+  font: 600 0.78rem/1 system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.live-switch__dot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: #e02424;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .live-switch__dot {
+    animation: live-switch-pulse 2s ease-in-out infinite;
+  }
+}
+
+@keyframes live-switch-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+</style>
