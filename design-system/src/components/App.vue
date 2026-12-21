@@ -119,23 +119,24 @@
             >
               <template :key="index" v-for="(post, index) in posts">
                 <li class="rdp-app__post-item" :style="postTransitionStyle(post)">
-                  <template v-if="animateReorder === true">
-                    <p
-                      :class="`rdp-app__rank-move rdp-app__rank-move--${rankMoveOf(post)}`"
-                      :title="rankMoveText(post, index)"
-                    >
-                      <span class="rdp-app__rank-move-glyph" aria-hidden="true"
-                        ><span class="rdp-app__rank-move-place">{{ index + 1 }}</span
-                        ><RankMoveIcon :move="rankMoveOf(post)"
-                      /></span>
-                      <span class="rdp-app__rank-move-label">{{ rankMoveText(post, index) }}</span>
-                    </p>
-                  </template>
                   <BlueskyPostCard
                     :post="post"
                     :locale="locale"
                     :metricsTransitionKey="transitionKeyFor(post)"
-                  ></BlueskyPostCard>
+                  >
+                    <template v-if="animateReorder === true" #rank>
+                      <p
+                        :class="`rdp-app__rank-move rdp-app__rank-move--${rankMoveOf(post)}`"
+                        :title="rankMoveText(post, index)"
+                      >
+                        <span class="rdp-app__rank-move-glyph" aria-hidden="true"
+                          ><span class="rdp-app__rank-move-place">{{ index + 1 }}</span
+                          ><RankMoveIcon :move="rankMoveOf(post)"
+                        /></span>
+                        <span class="rdp-app__rank-move-label">{{ rankMoveText(post, index) }}</span>
+                      </p>
+                    </template>
+                  </BlueskyPostCard>
                 </li>
               </template>
             </ol>
@@ -252,7 +253,12 @@
           >
             <template :key="index" v-for="(post, index) in posts">
               <li class="rdp-app__post-item" :style="postTransitionStyle(post)">
-                  <template v-if="animateReorder === true">
+                <BlueskyPostCard
+                  :post="post"
+                  :locale="locale"
+                  :metricsTransitionKey="transitionKeyFor(post)"
+                >
+                  <template v-if="animateReorder === true" #rank>
                     <p
                       :class="`rdp-app__rank-move rdp-app__rank-move--${rankMoveOf(post)}`"
                       :title="rankMoveText(post, index)"
@@ -264,11 +270,7 @@
                       <span class="rdp-app__rank-move-label">{{ rankMoveText(post, index) }}</span>
                     </p>
                   </template>
-                <BlueskyPostCard
-                  :post="post"
-                  :locale="locale"
-                  :metricsTransitionKey="transitionKeyFor(post)"
-                ></BlueskyPostCard>
+                </BlueskyPostCard>
               </li>
             </template>
           </ol>

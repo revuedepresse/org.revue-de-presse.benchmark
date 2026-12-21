@@ -516,6 +516,7 @@
         }
         .rdp-bsky-post__metrics {
           display: flex;
+          align-items: center;
           justify-content: flex-end;
           padding-right: var(--separation-2);
         }
@@ -1633,9 +1634,10 @@
            Aligned with the counters, which are the other per-post figure. */
         .rdp-app__rank-move {
           display: flex;
-          justify-content: flex-start;
           align-items: center;
-          margin: 0 0 0.35rem;
+          /* Pushed against the counters at the other end of the same row, so
+             rank and engagement sit on one line and one baseline. */
+          margin: 0 auto 0 0;
         }
         .rdp-app__rank-move-glyph {
           display: inline-flex;
