@@ -217,6 +217,7 @@ export default defineNuxtConfig({
     // The newsletter pages are public; they are simply not advertised through
     // the sitemap yet.
     exclude: [
+      '/',
       '/contenu-introuvable',
       '/en-direct',
       '/source/**',
@@ -227,7 +228,6 @@ export default defineNuxtConfig({
       '/lettre-quotidienne',
       '/lettre-quotidienne-coop-medias',
     ],
-    defaults: { changefreq: 'monthly', priority: 0.7 },
     urls: buildLegacySitemapUrls,
   },
 
