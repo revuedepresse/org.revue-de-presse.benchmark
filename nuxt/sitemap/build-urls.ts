@@ -89,7 +89,6 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   // Yesterday's top 10, once per list and ranking, as the archive days are.
   const yesterdayPages: SitemapUrl[] = DAY_VARIANTS.map((variant) => ({
     loc: htmlPathFor({ day: yestStr, ...variant }),
-    changefreq: 'daily' as const,
     lastmod: yestIso,
   }));
 
@@ -100,6 +99,8 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
     { loc: '/conditions-utilisation', lastmod: new Date('2026-05-27').toISOString() },
     { loc: '/nous-contacter',   lastmod: new Date('2023-03-02').toISOString() },
     { loc: '/nous-soutenir',    lastmod: new Date('2023-03-07').toISOString() },
+    { loc: '/accessibilite',    lastmod: new Date('2026-12-18').toISOString() },
+    { loc: '/plan-du-site',     lastmod: new Date('2026-12-19').toISOString() },
     // The newsletter pages (/lettre-quotidienne…) are reachable but stay out
     // of the sitemap until they are advertised (see nuxt.config.ts).
   ];

@@ -288,6 +288,39 @@ describe('digestOf', () => {
 });
 
 describe('dayLeads', () => {
+  it('speaks for the first post when its lead ends on a smiley', () => {
+    // Seen in production: the title named the second post, because the first
+    // closed a parenthesis it never opened and was discarded whole.
+    const first = {
+      body: 'Notre livre Le RN contre les Français a été vendu à plus de 50 000 exemplaires, un peu plus de deux mois après sa sortie ! 🥳 et ce n’est que le début, Noël arrive ; )\nMERCI MERCI MERCI !',
+    };
+    const second = {
+      body: 'La Caisse alsacienne de l’alimentation est financée uniquement par des cotisations.',
+    };
+
+    const { title } = dayLeads([first, second]);
+
+    expect(title).toContain('Notre livre Le RN contre les Français');
+    expect(title).not.toContain('Caisse alsacienne');
+    expect(title).not.toMatch(/\)\s*$/);
+  });
+
+  it('never hands the title to a post that is not first', () => {
+    const awkward = { body: '« Une citation qui ne se referme jamais et qui court sur la ligne entière' };
+    const tidy = { body: 'Une phrase parfaitement ordinaire qui se tient toute seule sans rien ouvrir.' };
+
+    expect(dayLeads([awkward, tidy]).title ?? '').not.toContain('parfaitement ordinaire');
+  });
+
+  it('keeps a long lead, for the title to shorten and mark', () => {
+    const long = { body: 'Une phrase qui court bien au-delà de ce que la description accepte et qui ne pose aucun point final avant très longtemps parce qu’elle continue encore' };
+
+    const { title } = dayLeads([long]);
+
+    expect(title).toBeDefined();
+    expect(headlineOf(title ?? '')).toMatch(/…$/);
+  });
+
   const said = (n: string) => `${n} a fait quelque chose de notable ce jeudi matin`;
   const post = (n: string) => ({ body: said(n) });
   // Longer than a description will quote, shorter than nothing.
@@ -310,8 +343,8 @@ describe('dayLeads', () => {
     expect(leads.digest).toEqual([said('Deux'), said('Trois'), said('Quatre')]);
   });
 
-  it('passes over a post that says nothing and takes the next for the title', () => {
-    expect(dayLeads([{ body: 'Trop court' }, post('Deux')]).title).toBe(said('Deux'));
+  it('leaves the title to the date rather than hand it to the second post', () => {
+    expect(dayLeads([{ body: 'Trop court' }, post('Deux')]).title).toBeUndefined();
   });
 
   it('keeps a lone sentence in both places rather than leaving a page undescribed', () => {

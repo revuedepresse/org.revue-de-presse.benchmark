@@ -77,12 +77,11 @@ describe('days', () => {
 });
 
 describe('buildLegacySitemapUrls', () => {
-  it('emits yesterday first with daily changefreq', async () => {
+  it('emits yesterday first, dated', async () => {
     const urls = await buildLegacySitemapUrls();
     // The freshest settled day leads the file, the home page having left it.
     expect(urls[0]?.loc).toContain('/actualites-du-');
     expect(urls[0]?.loc).not.toContain('?');
-    expect(urls[0]?.changefreq).toBe('daily');
     expect(urls[0]?.lastmod).toBeDefined();
   });
 
@@ -111,11 +110,27 @@ describe('buildLegacySitemapUrls', () => {
     expect(urls.filter((u) => u.loc.startsWith('/lettre-quotidienne'))).toEqual([]);
   });
 
-  it('emits a yesterday-highlight entry with daily changefreq', async () => {
+  it('says when each address last changed, and claims nothing a crawler ignores', async () => {
     const urls = await buildLegacySitemapUrls();
-    const dailies = urls.filter((u) => u.changefreq === 'daily');
-    // Yesterday once per list and ranking. The home page is not in the file.
-    expect(dailies.length).toBe(DAY_VARIANT_QUERIES.length);
+    // lastmod is the one element Google reads; changefreq and priority it
+    // documents as ignored, and ours said the same thing on every address.
+    expect(urls.filter((u) => u.lastmod === undefined)).toEqual([]);
+    expect(urls.filter((u) => u.changefreq !== undefined)).toEqual([]);
+    expect(urls.filter((u) => u.priority !== undefined)).toEqual([]);
+  });
+
+  it('never dates an address later than the day it is about', async () => {
+    const urls = await buildLegacySitemapUrls();
+    const dated = urls.filter((u) => /\/\d{4}-\d{2}-\d{2}/.test(u.loc));
+
+    expect(dated.length).toBeGreaterThan(0);
+    expect(
+      dated.filter((u) => {
+        const day = /\/(\d{4}-\d{2}-\d{2})/.exec(u.loc)?.[1] ?? '';
+
+        return (u.lastmod ?? '').slice(0, 10) > day;
+      }),
+    ).toEqual([]);
   });
 
   it('uses `loc` (not `url`) per @nuxtjs/sitemap v8 schema', async () => {

@@ -20,6 +20,35 @@ const balanced = (s: string): boolean =>
   s.split('[').length === s.split(']').length &&
   (s.match(/"/g)?.length ?? 0) % 2 === 0;
 
+const PAIRS: ReadonlyArray<readonly [string, string]> = [
+  ['«', '»'],
+  ['“', '”'],
+  ['(', ')'],
+  ['[', ']'],
+];
+
+const withoutUnmatched = (text: string): string => {
+  const drop = new Set<number>();
+
+  for (const [open, close] of PAIRS) {
+    const opened: number[] = [];
+    for (let i = 0; i < text.length; i += 1) {
+      if (text[i] === open) opened.push(i);
+      else if (text[i] === close && opened.pop() === undefined) drop.add(i);
+    }
+    for (const i of opened) drop.add(i);
+  }
+
+  const quotes: number[] = [];
+  for (let i = 0; i < text.length; i += 1) if (text[i] === '"') quotes.push(i);
+  if (quotes.length % 2 === 1) drop.add(quotes[quotes.length - 1] as number);
+
+  let out = '';
+  for (let i = 0; i < text.length; i += 1) if (!drop.has(i)) out += text[i];
+
+  return out;
+};
+
 const SLURS = [
   'bougnoule', 'bicot', 'negre', 'negresse', 'negro', 'youpin', 'raton',
   'pede', 'pedale', 'fiotte', 'gouine', 'pute', 'salope',
@@ -78,6 +107,20 @@ export const usableLead = (body: string | undefined): string | undefined => {
   return sentence !== undefined && sentence.length <= MAX ? sentence : undefined;
 };
 
+export const titleLead = (body: string | undefined): string | undefined => {
+  if (!body) return undefined;
+  const sentence = leadSentence(body);
+  const kept = (balanced(sentence) ? sentence : withoutUnmatched(sentence))
+    .replace(/\s+/g, ' ')
+    .replace(TRAILING, '')
+    .trim();
+
+  if (kept.length < MIN) return undefined;
+  if (isRefused(kept)) return undefined;
+
+  return kept;
+};
+
 export const excerptFor = (posts: HasText[]): string | undefined => {
   for (const post of posts) {
     const sentence = usableLead(post?.body);
@@ -129,24 +172,12 @@ export const digestFor = (posts: HasText[]): string | undefined =>
 // after it for the description.
 export type DayLeads = { title?: string; digest: string[] };
 
-// The title takes the most relayed post that says anything at all, whatever
-// its length, because it can shorten. Holding it to the description's length
-// instead passed over the day's leading publication on 29% of pages and
-// quoted a lesser one in its place.
-//
-// The description then takes the publications after it, by post and not by
+// The description takes the publications after it, by post and not by
 // sentence: the title's post is skipped even when its lead was too long for
 // the description to quote, so the two never speak for the same publication.
 export const dayLeads = (posts: HasText[]): DayLeads => {
-  let title: string | undefined;
-  let spoken = -1;
-  for (const [index, post] of posts.entries()) {
-    const sentence = soundLead(post?.body);
-    if (sentence === undefined) continue;
-    title = sentence;
-    spoken = index;
-    break;
-  }
+  const title = titleLead(posts[0]?.body);
+  const spoken = title === undefined ? -1 : 0;
 
   const digest: string[] = [];
   for (const [index, post] of posts.entries()) {
