@@ -1,6 +1,31 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+
+// A PNG's top-left pixel. Whatever row filter the encoder chose, the first
+// pixel of the first row has no left, above or above-left neighbour, so every
+// filter resolves to the stored byte.
+const topLeftPixel = (url: URL) => {
+  const png = readFileSync(fileURLToPath(url));
+  const parts: Buffer[] = [];
+  let head: { depth: number; colour: number; interlace: number } | undefined;
+  for (let at = 8; at < png.length; ) {
+    const length = png.readUInt32BE(at);
+    const type = png.toString('ascii', at + 4, at + 8);
+    const body = png.subarray(at + 8, at + 8 + length);
+    if (type === 'IHDR') head = { depth: body[8], colour: body[9], interlace: body[12] };
+    if (type === 'IDAT') parts.push(body);
+    at += length + 12;
+  }
+  if (head?.depth !== 8 || head.interlace !== 0) throw new Error(`unsupported PNG: ${url}`);
+  const [red, green, blue, alpha] = inflateSync(Buffer.concat(parts)).subarray(1, 5);
+  return {
+    hex: `#${[red, green, blue].map((c) => c.toString(16).padStart(2, '0')).join('')}`,
+    // Colour type 2 is RGB, which carries no alpha channel at all.
+    opaque: head.colour === 2 || alpha === 255,
+  };
+};
 
 const read = (path: string) =>
   JSON.parse(readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8'));
@@ -68,17 +93,17 @@ describe('Android app version', () => {
 });
 
 describe('splash screen', () => {
-  // The splash shows the icon on background_color, then the page paints its
-  // own background. When the two differ the handoff flashes — visible only
-  // to installed and Android users, and invisible to every layout metric.
-  const pageBackground = readFileSync(
-    fileURLToPath(new URL('../../design-system/src/tokens/tokens.css', import.meta.url)),
-    'utf8',
-  ).match(/--color-taupe-grey:\s*(#[0-9a-f]{6})/i)?.[1];
+  // The splash paints background_color and centres the icon on it. This icon is
+  // a full-bleed opaque tile, so every background but the tile's own colour
+  // shows the tile's edges as a square. The expected colour is read from the
+  // PNG, so neither recolouring the icon nor repointing the manifest at another
+  // one can leave the background behind.
+  const iconSource = webManifest.icons.find((i: { purpose: string }) => i.purpose === 'any')?.src;
+  const tile = topLeftPixel(new URL(`../public${iconSource}`, import.meta.url));
 
-  it('hands over to the page without a flash', () => {
-    expect(pageBackground).toBeDefined();
-    expect(webManifest.background_color).toBe(pageBackground);
+  it('paints the background in the icon tile\'s own colour', () => {
+    expect(tile.opaque).toBe(true);
+    expect(webManifest.background_color.toLowerCase()).toBe(tile.hex);
   });
 
   // bubblewrap rewrites twa-manifest.json on every build and uppercases the
@@ -87,6 +112,10 @@ describe('splash screen', () => {
     expect(twaManifest.backgroundColor.toLowerCase()).toBe(
       webManifest.background_color.toLowerCase(),
     );
+  });
+
+  it('draws the Android splash from that same icon', () => {
+    expect(twaManifest.iconUrl).toBe(ORIGIN + iconSource);
   });
 
   it('keeps the brand colour on the toolbar, which is not the splash', () => {
