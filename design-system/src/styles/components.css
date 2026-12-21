@@ -1613,3 +1613,16 @@
           cursor: not-allowed;
         }
 
+        /* A count that fell or held still. It keeps its transition name, since
+           a pair is what makes an animation possible at all, but this class
+           gives that pair no animation: the number is simply there, and the
+           upward tick stays reserved for a number that actually went up. */
+        .rdp-metrics-bar__count--steady {
+          view-transition-class: rdp-count-steady;
+        }
+        ::view-transition-group(.rdp-count-steady),
+        ::view-transition-old(.rdp-count-steady),
+        ::view-transition-new(.rdp-count-steady) {
+          animation: none;
+        }
+

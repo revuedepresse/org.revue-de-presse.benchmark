@@ -14,7 +14,7 @@
       "
       ><span class="rdp-metrics-bar__icon rdp-metrics-bar__icon--repost"
         ><Icon name="retweet" :size="16" :decorative="true"></Icon></span
-      ><span class="rdp-metrics-bar__count rdp-metrics-bar__count--repost" :style="countStyle('repost')">{{
+      ><span :class="countClass('repost')" :style="countStyle('repost')">{{
         formatCount(reposts, locale ?? "fr-FR")
       }}</span></span
     ><span
@@ -31,7 +31,7 @@
       "
       ><span class="rdp-metrics-bar__icon rdp-metrics-bar__icon--like"
         ><Icon name="like-metric" :size="16" :decorative="true"></Icon></span
-      ><span class="rdp-metrics-bar__count rdp-metrics-bar__count--like" :style="countStyle('like')">{{
+      ><span :class="countClass('like')" :style="countStyle('like')">{{
         formatCount(likes, locale ?? "fr-FR")
       }}</span></span
     >
@@ -39,6 +39,8 @@
 </template>
 
 <script setup lang="ts">
+import { ref, watch } from "vue";
+
 import { t } from "../utils/i18n";
 import { formatCount } from "../utils/intl";
 import type { Locale } from "../utils/i18n";
@@ -56,6 +58,32 @@ type MetricsBarProps = {
 };
 
 const props = defineProps<MetricsBarProps>();
+
+// Whether each count has just risen. Compared before the render that shows
+// the new value, so the markup that the view transition captures already says
+// which way the number went. A count that fell or held still keeps its name —
+// it must, or there would be no pair to animate between — but carries a class
+// that animates it not at all.
+const rose = ref({ repost: false, like: false });
+let previous: { reposts: number; likes: number } | null = null;
+
+watch(
+  () => [props.reposts, props.likes] as const,
+  ([reposts, likes]) => {
+    rose.value = {
+      repost: previous !== null && reposts > previous.reposts,
+      like: previous !== null && likes > previous.likes,
+    };
+    previous = { reposts, likes };
+  },
+  { immediate: true, flush: "sync" },
+);
+
+const countClass = (metric: "repost" | "like") => [
+  "rdp-metrics-bar__count",
+  `rdp-metrics-bar__count--${metric}`,
+  rose.value[metric] ? "" : "rdp-metrics-bar__count--steady",
+];
 
 const countStyle = (metric: "repost" | "like") =>
   props.transitionKey === undefined
