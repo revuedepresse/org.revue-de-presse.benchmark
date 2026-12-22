@@ -211,7 +211,7 @@ export default defineNuxtConfig({
       navigateFallback: undefined,
       // index.html is stripped from precached addresses, so the offline page
       // is precached as /offline -- which is why it is a directory.
-      globPatterns: ['**/*.{js,css,svg,png,ico,woff2}', 'offline/index.html'],
+      globPatterns: ['**/*.{js,css,svg,png,ico,woff2,webmanifest}', 'offline/index.html'],
       cleanupOutdatedCaches: true,
       clientsClaim: true,
       skipWaiting: true,

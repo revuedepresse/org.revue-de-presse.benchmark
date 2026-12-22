@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 
@@ -55,5 +55,18 @@ describe('what the worker keeps of another origin', () => {
     const cap = Number(/maxEntries:\s*(\d+)/.exec(rule)?.[1]);
 
     expect(cap).toBeGreaterThanOrEqual(avatars.length);
+  });
+});
+
+describe('what the worker keeps of our own build', () => {
+  // The app that a launcher installed reads its manifest like any other
+  // address. Left out of the precache it is simply absent once the network
+  // is, which is how an installed app loses its own name and icons.
+  it('keeps the manifest it is installed from', () => {
+    const globs = /globPatterns:\s*\[([^\]]*)\]/.exec(config)?.[1] ?? '';
+    const manifest = readdirSync(join(here, '..', 'public')).find((name) => name.endsWith('.webmanifest'));
+
+    expect(manifest, 'no manifest in public/').toBeDefined();
+    expect(globs).toMatch(/webmanifest/);
   });
 });
