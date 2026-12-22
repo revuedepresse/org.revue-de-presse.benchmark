@@ -33,8 +33,6 @@ export async function rewriteEnvLine(
 
   const tmp = `${path}.tmp`;
   await writeFile(tmp, next, 'utf-8');
-  // Tightened before the rename rather than after: the replacement is the
-  // live file from the instant it lands.
   await chmod(tmp, mode);
   await rename(tmp, path);
 }

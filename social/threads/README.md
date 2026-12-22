@@ -2,10 +2,9 @@
 
 Groundwork for posting the daily 9:16 scroll capture to Threads.
 
-**No publisher yet** — only the env template, and the two API facts that decide
-what a publisher here has to look like. Nothing is registered in
-`pnpm-workspace.yaml` or the `PUBLISHERS` list, so `make install` and `pnpm -r`
-do not see this directory.
+Authorization, publishing and the App Review test calls all run from here;
+`make help` lists the targets. The package is registered in
+`pnpm-workspace.yaml`, so `pnpm -r` sees it.
 
 ## Two constraints to build around
 

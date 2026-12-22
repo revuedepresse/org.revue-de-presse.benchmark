@@ -44,9 +44,7 @@ async function main(): Promise<number> {
   const profile = await readProfile(token);
   process.stdout.write(`  ok: ${profile.username ?? '(no username)'} (${profile.id})\n\n`);
 
-  // The id the token exchange hands back is not the id that publishes: they
-  // differ, and posting against the wrong one fails as "object does not
-  // exist". /me is authoritative, so it is what the rest of the run uses.
+  // /me is authoritative: the id the code exchange returns is a different one.
   const userId = profile.id;
   if (env.THREADS_USER_ID !== undefined && env.THREADS_USER_ID !== userId) {
     process.stdout.write(`  note: .env.local holds ${env.THREADS_USER_ID}; using ${userId} from /me\n\n`);
@@ -57,9 +55,6 @@ async function main(): Promise<number> {
     ? await createTextContainer({ userId, accessToken: token, text })
     : await createVideoContainer({ userId, accessToken: token, videoUrl, text });
 
-  // A container is not publishable the instant it exists: Meta answers
-  // "the requested resource does not exist" for a few seconds afterwards.
-  // Text containers need this as much as video ones, just for less time.
   await waitForContainer({
     containerId,
     accessToken: token,

@@ -67,11 +67,7 @@ export async function createVideoContainer(params: {
   return ContainerSchema.parse(await readOrThrow(res, 'creating the video container')).id;
 }
 
-/**
- * A text-only post. It needs no hosted media, and it spends the same
- * threads_content_publish permission, which is what Meta counts as a test
- * call before it will accept an App Review submission.
- */
+/** A text-only post: no hosted media, same threads_content_publish permission. */
 export async function createTextContainer(params: {
   userId: string;
   accessToken: string;
@@ -107,13 +103,7 @@ export async function readContainerStatus(params: {
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
-/**
- * Waits for Meta to finish fetching and processing the video.
- *
- * Meta's own guidance is to wait before publishing rather than to publish and
- * hope; a container that is not FINISHED is refused at publish time with a
- * message that does not say which of download or processing failed.
- */
+/** Waits for FINISHED. A container published before then is refused. */
 export async function waitForContainer(params: {
   containerId: string;
   accessToken: string;

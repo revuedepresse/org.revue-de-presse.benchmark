@@ -13,14 +13,9 @@ import { rewriteEnvLine } from '../src/threads/rewriteEnvLine.ts';
 
 const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
 const ENV_PATH = resolve(HERE, '.env.local');
-// Keeps the state across two invocations, so the browser half and the
-// exchange half can be done by different hands without dropping the check
-// that state exists to make.
 const SESSION_PATH = resolve(HERE, '.bootstrap-session.json');
 
 const DEFAULT_REDIRECT_URI = 'https://api.revue-de-presse.org/api/threads/oauth/callback';
-// A permission not asked for here cannot be spent later: the token carries
-// what the authorization granted, and nothing widens it afterwards.
 const SCOPES = (process.env.THREADS_SCOPES ?? 'threads_basic,threads_content_publish,threads_delete').split(',');
 
 const EnvSchema = z.object({

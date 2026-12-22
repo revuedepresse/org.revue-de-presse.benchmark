@@ -18,9 +18,6 @@ import {
 const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
 const ENV_PATH = resolve(HERE, '.env.local');
 
-// The token is not required to check a URL: a dry run is what you reach for
-// before the app has ever been authorized, which is exactly when there is
-// none. Live mode asserts them instead.
 const EnvSchema = z.object({
   THREADS_ACCESS_TOKEN:   z.string().optional(),
   THREADS_USER_ID:        z.string().optional(),
