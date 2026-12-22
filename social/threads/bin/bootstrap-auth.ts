@@ -14,7 +14,9 @@ const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
 const ENV_PATH = resolve(HERE, '.env.local');
 
 const DEFAULT_REDIRECT_URI = 'https://api.revue-de-presse.org/api/threads/oauth/callback';
-const SCOPES = (process.env.THREADS_SCOPES ?? 'threads_basic,threads_content_publish').split(',');
+// A permission not asked for here cannot be spent later: the token carries
+// what the authorization granted, and nothing widens it afterwards.
+const SCOPES = (process.env.THREADS_SCOPES ?? 'threads_basic,threads_content_publish,threads_delete').split(',');
 
 const EnvSchema = z.object({
   THREADS_APP_ID:       z.string().min(1),
