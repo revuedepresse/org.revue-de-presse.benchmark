@@ -37,8 +37,25 @@ function pathOf(url, origin) {
   return cut === -1 ? after : after.slice(0, cut);
 }
 
+async function keep(store, address) {
+  const answer = await fetch(address, { redirect: 'follow' });
+
+  if (!answer.ok) throw new Error(address);
+
+  await store.put(
+    address,
+    new Response(await answer.blob(), {
+      status: 200,
+      statusText: 'OK',
+      headers: answer.headers,
+    }),
+  );
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SHELL).then((store) => store.addAll(KEPT)));
+  event.waitUntil(
+    caches.open(SHELL).then((store) => Promise.all(KEPT.map((address) => keep(store, address)))),
+  );
 });
 
 self.addEventListener('message', (event) => {

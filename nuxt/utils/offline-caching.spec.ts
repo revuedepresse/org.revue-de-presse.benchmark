@@ -40,6 +40,14 @@ describe('what the worker keeps of our own build', () => {
     expect(kept).toContain('FALLBACK');
   });
 
+  // A host that redirects /offline to /offline/ hands back a response marked
+  // redirected, which a browser refuses to show for a navigation. Storing what
+  // arrived made the fallback unusable in production and nowhere else.
+  it('re-makes what it keeps, so a redirect cannot poison the fallback', () => {
+    expect(worker).toMatch(/new Response\(await answer\.blob\(\)/);
+    expect(worker).not.toMatch(/addAll/);
+  });
+
   it('serves what it kept, rather than only keeping it', () => {
     expect(worker).toMatch(/KEPT\.includes\(path\)/);
   });
