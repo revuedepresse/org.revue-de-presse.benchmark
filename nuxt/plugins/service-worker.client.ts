@@ -1,8 +1,19 @@
-export default defineNuxtPlugin(() => {
-  const { offlineMode } = useRuntimeConfig().public;
+import { cachesToDiscard, retireOfflineWorker } from '~/utils/offline-worker';
 
-  if (offlineMode !== true) return;
+export default defineNuxtPlugin(() => {
   if (!('serviceWorker' in navigator)) return;
+
+  const { offlineMode } = useRuntimeConfig().public;
+  const caches = 'caches' in window ? window.caches : undefined;
+
+  if (offlineMode !== true) {
+    void retireOfflineWorker(navigator.serviceWorker, caches).catch(() => {
+      // Nothing to take back, or the browser will not say: either way the
+      // reader keeps the site they already had.
+    });
+
+    return;
+  }
 
   const register = (): void => {
     void navigator.serviceWorker.register('/sw.js').catch(() => {
@@ -14,3 +25,5 @@ export default defineNuxtPlugin(() => {
   if (document.readyState === 'complete') register();
   else window.addEventListener('load', register, { once: true });
 });
+
+export { cachesToDiscard };
