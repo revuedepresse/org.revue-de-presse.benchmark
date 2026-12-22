@@ -153,6 +153,8 @@ describe('the snapshot lists claim only the semantics they implement', () => {
 
     expect(chosen).toBeDefined();
     expect(chosen).not.toMatch(/--color-brand/);
+    // From the palette, not a colour invented for this one panel.
+    expect(chosen).toMatch(/^var\(--color-[\w-]+\)$/);
     // The same tone as the heading, so the panel reads as one disabled thing.
     expect(chosen).toBe(backgroundOf('rdp-snapshots-list__header'));
   });
@@ -167,7 +169,20 @@ describe('the snapshot lists claim only the semantics they implement', () => {
       );
 
     expect(rule).not.toBeNull();
-    expect(rule?.[1]).toMatch(/color:\s*#5a6b69/);
+    expect(rule?.[1]).toMatch(/color:\s*var\(--color-light-grey\)/);
+  });
+
+  // The first attempt reached for a grey-green of its own invention, which
+  // sat badly against a palette whose neutrals are all slate.
+  it('dresses a disabled list from the palette rather than in a colour of its own', () => {
+    const sheet = styleSheet();
+    const block = sheet.slice(
+      sheet.indexOf('.rdp-snapshots-list--disabled'),
+      sheet.indexOf('.rdp-date-grid__link--unavailable'),
+    );
+
+    expect(block).not.toBe('');
+    expect(block.match(/#[0-9a-f]{3,8}\b/gi) ?? []).toEqual([]);
   });
 
   it('still names the group the entries belong to', () => {
