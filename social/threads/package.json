@@ -9,7 +9,8 @@
     "test": "vitest",
     "test:run": "vitest run",
     "publish": "tsx bin/publish-video.ts",
-    "publish:dry": "PUBLISH_MODE=dry tsx bin/publish-video.ts"
+    "publish:dry": "PUBLISH_MODE=dry tsx bin/publish-video.ts",
+    "test-calls": "tsx bin/api-test-calls.ts"
   },
   "dependencies": {
     "@revue-de-presse/social-shared": "workspace:*",
