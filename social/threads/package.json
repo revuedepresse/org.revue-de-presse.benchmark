@@ -1,0 +1,23 @@
+{
+  "name": "@revue-de-presse/social-threads",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bootstrap": "tsx bin/bootstrap-auth.ts",
+    "bootstrap:url": "tsx bin/bootstrap-auth.ts --print-url",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run"
+  },
+  "dependencies": {
+    "@revue-de-presse/social-shared": "workspace:*",
+    "dotenv": "^17.2.4",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "tsx": "^4.21.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

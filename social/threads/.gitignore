@@ -1,0 +1,4 @@
+.env.local
+.bootstrap-session.json
+node_modules/
+out/
