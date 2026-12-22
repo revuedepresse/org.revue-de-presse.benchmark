@@ -35,7 +35,7 @@ describe('LegalNoticePage content', () => {
   });
 
   it('names each kind of Threads data the requested scopes give access to', () => {
-    for (const scope of ['threads_basic', 'threads_content_publish']) {
+    for (const scope of ['threads_basic', 'threads_content_publish', 'threads_delete']) {
       expect(source).toContain(scope);
     }
   });

@@ -3,6 +3,7 @@ packages:
   - bluesky
   - linkedin
   - tiktok
+  - threads
 
 # pnpm >=11 no longer reads the "pnpm" field of package.json, so every setting
 # lives here — keep it the single source of truth or the two majors resolve
