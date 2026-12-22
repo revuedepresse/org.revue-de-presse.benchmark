@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stylesFor } from './_styles';
+import { styleSheet, stylesFor } from './_styles';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
@@ -136,6 +136,38 @@ describe('the snapshot lists claim only the semantics they implement', () => {
 
   it('marks the chosen entry with aria-current', () => {
     expect(read('SnapshotsList')).toMatch(/aria-current=/);
+  });
+
+  // aria-disabled tells a screen reader; the panel still has to look the part.
+  // The chosen row takes the brand colour from a rule of its own, so muting
+  // the list around it leaves the one element that draws the eye unchanged.
+  it('mutes the chosen entry too, so a list that does not apply never reads as live', () => {
+    const sheet = styleSheet();
+    const backgroundOf = (selector: string) =>
+      new RegExp(`\\.rdp-snapshots-list--disabled \\.${selector}\\s*\\{([^}]*)\\}`)
+        .exec(sheet)?.[1]
+        ?.match(/background:\s*([^;]+);/)?.[1]
+        ?.trim();
+
+    const chosen = backgroundOf('rdp-snapshots-list__item--selected');
+
+    expect(chosen).toBeDefined();
+    expect(chosen).not.toMatch(/--color-brand/);
+    // The same tone as the heading, so the panel reads as one disabled thing.
+    expect(chosen).toBe(backgroundOf('rdp-snapshots-list__header'));
+  });
+
+  // The muted colour is set on the container and inherited, which a rule on
+  // the row itself overrides: without saying it on the row, every entry but
+  // the chosen one keeps the colour an available list uses.
+  it('mutes the entries that are not chosen, and spares the one that is', () => {
+    const rule =
+      /\.rdp-snapshots-list--disabled\s+\.rdp-snapshots-list__item:not\(\.rdp-snapshots-list__item--selected\)\s*\{([^}]*)\}/.exec(
+        styleSheet(),
+      );
+
+    expect(rule).not.toBeNull();
+    expect(rule?.[1]).toMatch(/color:\s*#5a6b69/);
   });
 
   it('still names the group the entries belong to', () => {

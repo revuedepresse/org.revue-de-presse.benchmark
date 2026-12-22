@@ -1646,6 +1646,19 @@
         .rdp-snapshots-list--disabled .rdp-snapshots-list__item {
           cursor: not-allowed;
         }
+        /* The muted colour on the container above is inherited, and the row
+           has a colour of its own that beats it. Not the chosen row, whose
+           white has to stay white against the tone below. */
+        .rdp-snapshots-list--disabled
+          .rdp-snapshots-list__item:not(.rdp-snapshots-list__item--selected) {
+          color: #5a6b69;
+        }
+        /* The selected row carries the brand colour from a rule of its own,
+           which the muted colour above cannot reach: without this the one
+           element that draws the eye still reads as live. */
+        .rdp-snapshots-list--disabled .rdp-snapshots-list__item--selected {
+          background: #56706e;
+        }
 
         .rdp-date-grid__link--unavailable {
           color: #5a6b69;
