@@ -46,6 +46,13 @@
   [headers.values]
     Content-Type = "application/json"
 
+# The CDN serves this one straight from the build and has no type for the
+# extension, so without this it goes out as application/octet-stream.
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+
 # These cover only what Netlify's CDN serves without invoking the function;
 # a rendered page gets them from nuxt.config.ts's routeRules instead. The two
 # lists are held to the same values by utils/security-headers.spec.ts.

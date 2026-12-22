@@ -1,9 +1,17 @@
 {
+  "id": "/",
   "name": "Revue de presse - revue-de-presse.org",
-  "short_name": "Revue de presse - revue-de-presse.org",
+  "short_name": "Revue de presse",
+  "description": "Les publications les plus relayées des médias francophones, classées chaque jour.",
   "lang": "fr",
+  "dir": "ltr",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "categories": [
+    "news",
+    "magazines"
+  ],
   "background_color": "#006663",
   "theme_color": "#006663",
   "icons": [
@@ -14,7 +22,13 @@
       "purpose": "any"
     },
     {
-      "src": "/revue-de-presse_512x512_monochrome.png",
+      "src": "/revue-de-presse_192x192_006663.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/revue-de-presse_512x512_006663.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
