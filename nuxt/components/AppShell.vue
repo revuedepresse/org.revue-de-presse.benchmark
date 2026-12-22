@@ -1,5 +1,11 @@
 <script setup lang="ts">
 import App from '@design-system/components/App.vue';
+import {
+  DEFAULT_CADENCE,
+  nextFeedDelay,
+  type FeedCadence,
+  type FeedConditions,
+} from '@design-system/utils/feed-resumption';
 import { LIVE_PATH } from '~/utils/addresses';
 import {
   PUBLISHER_LISTS,
@@ -153,69 +159,109 @@ type ViewTransitionDocument = Document & {
 // is the floor: asking more often than that returns a ranking nothing has
 // moved. A poll on a hidden tab is skipped rather than queued.
 const LIVE_REFRESH_MS = 60_000;
-// How soon the first poll comes after a hidden tab is looked at again, rather
-// than the reader waiting out an interval that was running while it slept.
+// How soon the first fetch comes after an interruption, rather than the
+// reader waiting out an interval that ran while they were away.
 const WAKE_REFRESH_MS = 20_000;
 const liveRefreshMs = (): number => {
   const configured = Number(useRuntimeConfig().public.liveRefreshMs);
 
   return Number.isFinite(configured) && configured > 0 ? configured : LIVE_REFRESH_MS;
 };
-// Never later than an ordinary poll: waking must not slow a quicker cadence.
-const wakeRefreshMs = (): number => Math.min(WAKE_REFRESH_MS, liveRefreshMs());
-let liveTimer: ReturnType<typeof setInterval> | undefined;
-let wakeTimer: ReturnType<typeof setTimeout> | undefined;
+
+const cadence = (): FeedCadence => ({
+  steadyMs: liveRefreshMs(),
+  resumeMs: WAKE_REFRESH_MS,
+  ceilingMs: DEFAULT_CADENCE.ceilingMs,
+});
+
+const conditions = (): FeedConditions => ({
+  online: navigator.onLine,
+  visible: document.visibilityState === 'visible',
+  installed: window.matchMedia('(display-mode: standalone)').matches,
+  saveData: Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData),
+  consecutiveFailures: failures,
+});
+
+let liveTimer: ReturnType<typeof setTimeout> | undefined;
+let failures = 0;
+let interrupted = false;
 
 const stopLive = (): void => {
-  if (liveTimer !== undefined) {
-    clearInterval(liveTimer);
+  if (liveTimer === undefined) return;
+
+  clearTimeout(liveTimer);
+  liveTimer = undefined;
+};
+
+// One fetch is scheduled at a time, and the next is scheduled once it has
+// answered, so a slow answer cannot have a second fetch land on top of it.
+const scheduleLive = (): void => {
+  stopLive();
+  const delay = nextFeedDelay(conditions(), cadence(), interrupted);
+  if (delay === null) return;
+
+  liveTimer = setTimeout(() => {
     liveTimer = undefined;
-  }
-  if (wakeTimer !== undefined) {
-    clearTimeout(wakeTimer);
-    wakeTimer = undefined;
-  }
+    interrupted = false;
+    void refreshRanking().then((fetched) => {
+      failures = fetched ? 0 : failures + 1;
+      scheduleLive();
+    });
+  }, delay);
 };
 
 const startLive = (): void => {
-  stopLive();
-  liveTimer = setInterval(() => {
-    void refreshRanking();
-  }, liveRefreshMs());
+  interrupted = false;
+  failures = 0;
+  scheduleLive();
 };
 
-const wakeLive = (): void => {
-  stopLive();
-  wakeTimer = setTimeout(() => {
-    wakeTimer = undefined;
-    void refreshRanking();
-    startLive();
-  }, wakeRefreshMs());
+const resumeLive = (): void => {
+  interrupted = true;
+  scheduleLive();
 };
 
 const onVisibilityChange = (): void => {
   if (props.live !== true) return;
 
-  if (document.visibilityState === 'visible') wakeLive();
+  if (document.visibilityState === 'visible') resumeLive();
   else stopLive();
 };
+
+const onConnectivityChange = (): void => {
+  if (props.live !== true) return;
+
+  if (navigator.onLine) {
+    // A connection regained says nothing about the fetches that failed
+    // without one: the backoff they earned is not owed on a working network.
+    failures = 0;
+    resumeLive();
+  } else {
+    stopLive();
+  }
+};
+
 // A second transition started while one is running aborts the first, so a
 // poll that lands mid-animation is dropped rather than cutting it short.
 let refreshing = false;
 
-const refreshRanking = async (): Promise<void> => {
-  if (document.visibilityState === 'hidden' || refreshing) return;
+// Answers whether the feed was reached, so a refusal can be backed off from
+// and a skipped turn cannot be mistaken for one.
+const refreshRanking = async (): Promise<boolean> => {
+  if (document.visibilityState === 'hidden' || refreshing) return true;
   refreshing = true;
 
   const doc = document as ViewTransitionDocument;
   if (typeof doc.startViewTransition !== 'function') {
     try {
       await refresh();
+
+      return true;
+    } catch {
+      return false;
     } finally {
       refreshing = false;
     }
-
-    return;
   }
 
   let next: { changed: boolean; apply: () => void };
@@ -224,14 +270,14 @@ const refreshRanking = async (): Promise<void> => {
   } catch {
     refreshing = false;
 
-    return;
+    return false;
   }
 
   if (!next.changed) {
     next.apply();
     refreshing = false;
 
-    return;
+    return true;
   }
 
   const root = document.documentElement;
@@ -249,6 +295,8 @@ const refreshRanking = async (): Promise<void> => {
     root.style.removeProperty('view-transition-name');
     refreshing = false;
   }
+
+  return true;
 };
 
 // The day's leading publications, in their own words. The first feeds the
@@ -382,6 +430,8 @@ onMounted(() => {
   syncLayout();
   window.addEventListener('resize', syncLayout);
   document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('online', onConnectivityChange);
+  window.addEventListener('offline', onConnectivityChange);
   if (props.live === true) startLive();
 });
 
@@ -392,6 +442,10 @@ watch(
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') window.removeEventListener('resize', syncLayout);
   if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibilityChange);
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('online', onConnectivityChange);
+    window.removeEventListener('offline', onConnectivityChange);
+  }
   stopLive();
 });
 

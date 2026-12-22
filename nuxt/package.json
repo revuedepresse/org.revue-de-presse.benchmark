@@ -24,6 +24,7 @@
   "devDependencies": {
     "@nuxtjs/sitemap": "^8.6.1",
     "@types/node": "^26.6.12",
+    "@vite-pwa/nuxt": "^2.0.5",
     "nuxt-module-feed": "^1.1.4",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2",
