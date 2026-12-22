@@ -44,3 +44,49 @@ describe('OfflineNotice', () => {
     expect(html).toContain('aria-hidden="true"');
   });
 });
+
+describe('the notice as it is painted', () => {
+  // Declaring a contrasting pair is not the same as using one: this reads the
+  // rule itself. --color-content-background and --color-content-text hold the
+  // same value, so reaching for both painted the text in its own background
+  // and the strip went out as a dark block with nothing legible on it.
+  it('paints its text on a ground it can be read against', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { fileURLToPath } = await import('node:url');
+    const { join, dirname } = await import('node:path');
+
+    const here = dirname(fileURLToPath(import.meta.url));
+    const read = (p: string) => readFileSync(join(here, '../..', p), 'utf8');
+    const tokens = read('src/tokens/tokens.css');
+    const rule = /\.rdp-offline-notice\s*\{([^}]*)\}/.exec(read('src/styles/components.css'))?.[1];
+
+    const declared = (property: string) =>
+      new RegExp(`(?:^|[;{\\s])${property}:\\s*([^;]+);`).exec(rule ?? '')?.[1]?.trim();
+
+    const resolve = (value: string): string => {
+      const name = /^var\((--[a-z0-9-]+)\)$/i.exec(value)?.[1];
+      if (!name) return value;
+      const declaredValue = new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(tokens)?.[1]?.trim();
+
+      return declaredValue ? resolve(declaredValue) : value;
+    };
+
+    const luminance = (hex: string) => {
+      const short = hex.replace('#', '');
+      const h = short.length === 3 ? short.replace(/./g, (c) => c + c) : short;
+      const parts = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+      const channel = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+
+      return 0.2126 * channel(parts[0]!) + 0.7152 * channel(parts[1]!) + 0.0722 * channel(parts[2]!);
+    };
+
+    const ground = resolve(declared('background') ?? '');
+    const ink = resolve(declared('color') ?? '');
+
+    expect(ground).toMatch(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i);
+    expect(ink).toMatch(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i);
+
+    const [light, dark] = [luminance(ground), luminance(ink)].sort((a, b) => b - a);
+    expect((light! + 0.05) / (dark! + 0.05)).toBeGreaterThanOrEqual(4.5);
+  });
+});

@@ -437,7 +437,6 @@ onMounted(() => {
   window.addEventListener('online', onConnectivityChange);
   window.addEventListener('offline', onConnectivityChange);
   offline.value = !navigator.onLine;
-  lastFetchedAt.value = new Date();
   if (props.live === true) startLive();
 });
 
