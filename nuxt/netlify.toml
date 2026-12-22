@@ -13,6 +13,7 @@
 [build.environment]
   NODE_VERSION = "22"
   NITRO_PRESET = "netlify"
+  NUXT_PWA_ENABLED = "true"
 
 [[redirects]]
   from = "/.well-known/assetlinks.json"
