@@ -70,6 +70,18 @@
       utilisées à des fins publicitaires, ni employées pour entraîner un modèle,
       ni rapprochées des données de la lettre quotidienne.
     </p>
+    <p>
+      Sur Threads, cette autorisation donne accès à deux choses, et à ces deux
+      seules&nbsp;: les informations publiques du profil autorisé — identifiant
+      et nom d'utilisateur (threads_basic)&nbsp;; et la publication d'une
+      vidéo sur ce compte (threads_content_publish).
+      <br />
+      Elles servent, comme sur TikTok, à publier la vidéo du jour et à
+      vérifier qu'elle l'a été. Elles ne sont ni vendues, ni cédées à un
+      tiers, ni utilisées à des fins publicitaires, ni employées pour
+      entraîner un modèle, ni rapprochées des données de la lettre
+      quotidienne.
+    </p>
     <h2>ARTICLE 6 – DURÉE DE CONSERVATION</h2>
     <p>
       Les adresses de la lettre quotidienne sont conservées tant que
@@ -81,7 +93,7 @@
       elles ont été lues. Lorsque l'autorisation est révoquée, les jetons
       correspondants sont supprimés et le Site cesse de publier sur ce compte.
     </p>
-    <h2>ARTICLE 7 – VOS DROITS</h2>
+    <h2 id="suppression-des-donnees">ARTICLE 7 – VOS DROITS</h2>
     <p>
       Conformément au Règlement général sur la protection des données (RGPD),
       vous disposez d'un droit d'accès, de rectification, d'effacement, de
@@ -91,9 +103,16 @@
       une réclamation auprès de la Commission Nationale Informatique et Libertés
       (CNIL).
       <br />
-      L'autorisation donnée à ce Site sur un compte TikTok peut être révoquée à
-      tout moment depuis les réglages du compte, sans passer par le Site, et
-      sans attendre de réponse de l'Éditeur.
+      L'autorisation donnée à ce Site sur un compte TikTok ou Threads peut être
+      révoquée à tout moment depuis les réglages de ce compte — sur Threads,
+      sous Paramètres du compte puis Autorisations de sites web — sans passer
+      par le Site et sans attendre de réponse de l'Éditeur. La révocation
+      supprime les jetons correspondants et arrête la publication sur ce
+      compte.
+      <br />
+      Pour demander la suppression de données déjà transmises, écrivez à
+      {{ email ?? "contact@revue-de-presse.org" }}&nbsp;; la demande est traitée
+      dans un délai d'un mois.
     </p>
     
   </article>
