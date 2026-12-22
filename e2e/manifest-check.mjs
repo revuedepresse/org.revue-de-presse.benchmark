@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 
 const B = process.env.BASE_URL ?? 'http://127.0.0.1:3010';
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ serviceWorkers: 'allow' });
+const ctx = await browser.newContext({ serviceWorkers: 'allow', ignoreHTTPSErrors: true });
 const page = await ctx.newPage();
 await page.goto(`${B}/en-direct`, { waitUntil: 'networkidle', timeout: 60000 });
 

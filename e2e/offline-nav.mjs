@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 
 const B = process.env.BASE_URL ?? process.argv[2] ?? 'http://127.0.0.1:3021';
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow', ignoreHTTPSErrors: true });
 const page = await ctx.newPage();
 
 const land = async (path) => {
