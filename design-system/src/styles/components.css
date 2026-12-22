@@ -285,6 +285,9 @@
           padding: 0 var(--separation-2) 0 0;
           z-index: 20;
           box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+          /* Named so the dock is captured with the posts. A snapshot is drawn
+             over the page, where z-index above does not reach it. */
+          view-transition-name: rdp-mobile-dock;
         }
         .rdp-app--mobile .rdp-calendar-action-bar--bottom {
           width: 100%;
@@ -1525,6 +1528,10 @@
            them stop responding for the length of the animation. */
         ::view-transition {
           pointer-events: none;
+        }
+        /* The dock keeps its place above the posts while they animate past it. */
+        ::view-transition-group(rdp-mobile-dock) {
+          z-index: 1;
         }
         @media (prefers-reduced-motion: reduce) {
           ::view-transition-group(*),

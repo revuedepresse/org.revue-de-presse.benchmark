@@ -153,18 +153,28 @@ type ViewTransitionDocument = Document & {
 // is the floor: asking more often than that returns a ranking nothing has
 // moved. A poll on a hidden tab is skipped rather than queued.
 const LIVE_REFRESH_MS = 60_000;
+// How soon the first poll comes after a hidden tab is looked at again, rather
+// than the reader waiting out an interval that was running while it slept.
+const WAKE_REFRESH_MS = 20_000;
 const liveRefreshMs = (): number => {
   const configured = Number(useRuntimeConfig().public.liveRefreshMs);
 
   return Number.isFinite(configured) && configured > 0 ? configured : LIVE_REFRESH_MS;
 };
+// Never later than an ordinary poll: waking must not slow a quicker cadence.
+const wakeRefreshMs = (): number => Math.min(WAKE_REFRESH_MS, liveRefreshMs());
 let liveTimer: ReturnType<typeof setInterval> | undefined;
+let wakeTimer: ReturnType<typeof setTimeout> | undefined;
 
 const stopLive = (): void => {
-  if (liveTimer === undefined) return;
-
-  clearInterval(liveTimer);
-  liveTimer = undefined;
+  if (liveTimer !== undefined) {
+    clearInterval(liveTimer);
+    liveTimer = undefined;
+  }
+  if (wakeTimer !== undefined) {
+    clearTimeout(wakeTimer);
+    wakeTimer = undefined;
+  }
 };
 
 const startLive = (): void => {
@@ -172,6 +182,22 @@ const startLive = (): void => {
   liveTimer = setInterval(() => {
     void refreshRanking();
   }, liveRefreshMs());
+};
+
+const wakeLive = (): void => {
+  stopLive();
+  wakeTimer = setTimeout(() => {
+    wakeTimer = undefined;
+    void refreshRanking();
+    startLive();
+  }, wakeRefreshMs());
+};
+
+const onVisibilityChange = (): void => {
+  if (props.live !== true) return;
+
+  if (document.visibilityState === 'visible') wakeLive();
+  else stopLive();
 };
 // A second transition started while one is running aborts the first, so a
 // poll that lands mid-animation is dropped rather than cutting it short.
@@ -355,6 +381,7 @@ function syncLayout() {
 onMounted(() => {
   syncLayout();
   window.addEventListener('resize', syncLayout);
+  document.addEventListener('visibilitychange', onVisibilityChange);
   if (props.live === true) startLive();
 });
 
@@ -364,6 +391,7 @@ watch(
 );
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') window.removeEventListener('resize', syncLayout);
+  if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibilityChange);
   stopLive();
 });
 
