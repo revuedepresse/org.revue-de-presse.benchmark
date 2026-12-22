@@ -1510,6 +1510,12 @@
           font-size: 0.875rem;
           line-height: 1.4;
         }
+        .rdp-offline-notice[hidden] {
+          display: none;
+        }
+        :root[data-offline] .rdp-offline-notice {
+          display: flex;
+        }
         .rdp-offline-notice__icon {
           flex: none;
           margin-top: 0.15rem;

@@ -62,7 +62,7 @@
           class="rdp-app__main"
           :aria-busy="loading ? 'true' : undefined"
         >
-          <OfflineNotice v-if="offline" :at="offlineAt" :locale="locale" />
+          <OfflineNotice :hidden="!offline" :at="offlineAt" :locale="locale" />
 
           <template v-if="currentView !== 'main'">
             <button
@@ -200,7 +200,7 @@
         class="rdp-app__mobile-main"
         :aria-busy="loading ? 'true' : undefined"
       >
-        <OfflineNotice v-if="offline" :at="offlineAt" :locale="locale" />
+        <OfflineNotice :hidden="!offline" :at="offlineAt" :locale="locale" />
 
         <template v-if="currentView !== 'main'">
           <button

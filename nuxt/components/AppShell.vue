@@ -182,7 +182,7 @@ const conditions = (): FeedConditions => ({
   consecutiveFailures: failures,
 });
 
-const offline = ref(false);
+const offline = ref(import.meta.client ? !navigator.onLine : false);
 const lastFetchedAt = ref<Date | null>(null);
 let liveTimer: ReturnType<typeof setTimeout> | undefined;
 let failures = 0;
@@ -233,6 +233,7 @@ const onVisibilityChange = (): void => {
 
 const onConnectivityChange = (): void => {
   offline.value = !navigator.onLine;
+  document.documentElement.toggleAttribute('data-offline', offline.value);
   if (props.live !== true) return;
 
   if (navigator.onLine) {

@@ -304,6 +304,13 @@ export default defineNuxtConfig({
     head: {
       title,
       htmlAttrs: { lang: 'fr' },
+      script: [
+        {
+          innerHTML:
+            "try{if(!navigator.onLine)document.documentElement.setAttribute('data-offline','')}catch(e){}",
+          tagPosition: 'head',
+        },
+      ],
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
