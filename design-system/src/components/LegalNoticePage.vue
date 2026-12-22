@@ -71,10 +71,12 @@
       ni rapprochées des données de la lettre quotidienne.
     </p>
     <p>
-      Sur Threads, cette autorisation donne accès à deux choses, et à ces deux
-      seules&nbsp;: les informations publiques du profil autorisé — identifiant
-      et nom d'utilisateur (threads_basic)&nbsp;; et la publication d'une
-      vidéo sur ce compte (threads_content_publish).
+      Sur Threads, cette autorisation donne accès à trois choses, et à ces
+      trois seules&nbsp;: les informations publiques du profil autorisé —
+      identifiant et nom d'utilisateur (threads_basic)&nbsp;; la publication
+      d'une vidéo sur ce compte (threads_content_publish)&nbsp;; et la
+      suppression d'une publication faite par cette application
+      (threads_delete).
       <br />
       Elles servent, comme sur TikTok, à publier la vidéo du jour et à
       vérifier qu'elle l'a été. Elles ne sont ni vendues, ni cédées à un
