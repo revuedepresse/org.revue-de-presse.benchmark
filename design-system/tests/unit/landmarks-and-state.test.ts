@@ -138,9 +138,6 @@ describe('the snapshot lists claim only the semantics they implement', () => {
     expect(read('SnapshotsList')).toMatch(/aria-current=/);
   });
 
-  // aria-disabled tells a screen reader; the panel still has to look the part.
-  // The chosen row takes the brand colour from a rule of its own, so muting
-  // the list around it leaves the one element that draws the eye unchanged.
   it('mutes the chosen entry too, so a list that does not apply never reads as live', () => {
     const sheet = styleSheet();
     const backgroundOf = (selector: string) =>
@@ -153,15 +150,10 @@ describe('the snapshot lists claim only the semantics they implement', () => {
 
     expect(chosen).toBeDefined();
     expect(chosen).not.toMatch(/--color-brand/);
-    // From the palette, not a colour invented for this one panel.
     expect(chosen).toMatch(/^var\(--color-[\w-]+\)$/);
-    // The same tone as the heading, so the panel reads as one disabled thing.
     expect(chosen).toBe(backgroundOf('rdp-snapshots-list__header'));
   });
 
-  // The muted colour is set on the container and inherited, which a rule on
-  // the row itself overrides: without saying it on the row, every entry but
-  // the chosen one keeps the colour an available list uses.
   it('mutes the entries that are not chosen, and spares the one that is', () => {
     const rule =
       /\.rdp-snapshots-list--disabled\s+\.rdp-snapshots-list__item:not\(\.rdp-snapshots-list__item--selected\)\s*\{([^}]*)\}/.exec(
@@ -172,8 +164,6 @@ describe('the snapshot lists claim only the semantics they implement', () => {
     expect(rule?.[1]).toMatch(/color:\s*var\(--color-light-grey\)/);
   });
 
-  // The first attempt reached for a grey-green of its own invention, which
-  // sat badly against a palette whose neutrals are all slate.
   it('dresses a disabled list from the palette rather than in a colour of its own', () => {
     const sheet = styleSheet();
     const block = sheet.slice(

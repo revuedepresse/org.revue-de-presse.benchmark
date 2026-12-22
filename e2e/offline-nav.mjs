@@ -10,8 +10,6 @@ const land = async (path) => {
   await page.waitForTimeout(2500);
 };
 
-// Download two days while connected; the reload is what lets the freshly
-// installed worker take control of the page.
 await land('/en-direct');
 await page.reload({ waitUntil: 'networkidle', timeout: 60000 });
 await page.waitForTimeout(2500);

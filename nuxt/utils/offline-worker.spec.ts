@@ -21,8 +21,6 @@ describe('knowing which stored things are ours', () => {
   });
 
   it('still claims the store the previous implementation left behind', () => {
-    // A reader who has the old worker keeps its caches until something
-    // removes them, and only this does.
     expect(cachesToDiscard(['workbox-precache-v2-https://example.org/'])).toHaveLength(1);
   });
 

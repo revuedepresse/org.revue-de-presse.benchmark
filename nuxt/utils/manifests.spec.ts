@@ -34,8 +34,6 @@ const topLeftPixel = (url: URL) => {
   };
 };
 
-// IHDR is always a PNG's first chunk, so its width and height sit at fixed
-// offsets: enough to tell whether a declared size is the file's real one.
 const pngSize = (url: URL) => {
   const png = readFileSync(fileURLToPath(url));
 
@@ -152,16 +150,12 @@ describe('installing the web app', () => {
     expect(sizes).toContain('512x512');
   });
 
-  // A launcher shows about a dozen characters. The name and the domain
-  // together ran to thirty-seven, so the label read as the domain alone.
   it('names itself for a launcher rather than repeating the address', () => {
     expect(webManifest.short_name).not.toContain('revue-de-presse.org');
     expect(webManifest.short_name.length).toBeLessThanOrEqual(15);
     expect(webManifest.short_name).toBe(twaManifest.name);
   });
 
-  // Without an id a browser keys the installed app by its start_url, so
-  // moving the start address would install a second copy beside the first.
   it('carries the identity and the scope an installed app is keyed by', () => {
     expect(webManifest.id).toBe('/');
     expect(webManifest.scope).toBe('/');
@@ -183,8 +177,6 @@ describe('the icon a launcher masks', () => {
     (icon) => icon.purpose === 'maskable',
   );
 
-  // A mask keeps the middle and discards the rest, so a tile with corners to
-  // spare survives it and a circle on transparency is cut to a smaller circle.
   it('is a single tile that is opaque to its edge', () => {
     expect(maskable).toHaveLength(1);
     expect(topLeftPixel(new URL(`../public${maskable[0]?.src}`, import.meta.url)).opaque).toBe(
@@ -208,8 +200,6 @@ describe('the icon a launcher masks', () => {
 });
 
 describe('the manifest as the content network serves it', () => {
-  // Netlify serves this file from the build without invoking the function and
-  // has no type for the extension, so it needs saying.
   it('is typed as a manifest rather than as bytes', () => {
     const netlify = readFileSync(fileURLToPath(new URL('../netlify.toml', import.meta.url)), 'utf8');
 

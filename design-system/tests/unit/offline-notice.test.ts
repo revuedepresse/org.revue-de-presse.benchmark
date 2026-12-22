@@ -46,10 +46,6 @@ describe('OfflineNotice', () => {
 });
 
 describe('the notice as it is painted', () => {
-  // Declaring a contrasting pair is not the same as using one: this reads the
-  // rule itself. --color-content-background and --color-content-text hold the
-  // same value, so reaching for both painted the text in its own background
-  // and the strip went out as a dark block with nothing legible on it.
   it('paints its text on a ground it can be read against', async () => {
     const { readFileSync } = await import('node:fs');
     const { fileURLToPath } = await import('node:url');

@@ -86,9 +86,6 @@ const PAIRS: Pair[] = [
   { what: 'secondary button label on white', fg: '--button-fg-secondary', bg: '--color-white', min: 4.5 },
   { what: 'secondary button border on white', fg: '--button-border-secondary', bg: '--color-white', min: 3 },
 
-  // The offline notice: a light strip above the feed, not the dark banner.
-  // content-background and content-text are the same value, so reaching for
-  // them as a pair painted the text in its own background.
   { what: 'offline notice text on its strip', fg: '--color-content-text', bg: '--color-white', min: 4.5 },
   { what: 'offline notice icon on its strip', fg: '--color-brand', bg: '--color-white', min: 3 },
 

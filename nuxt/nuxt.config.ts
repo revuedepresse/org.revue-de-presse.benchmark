@@ -136,7 +136,6 @@ export default defineNuxtConfig({
       // Where the newsletter sign-up form POSTs (NUXT_PUBLIC_NEWSLETTER_SUBSCRIBE_URL).
       // Empty → the design-system default, the production API.
       newsletterSubscribeUrl: '',
-      // Whether the page registers the worker that serves it offline.
       offlineMode: process.env.NUXT_PWA_ENABLED === 'true',
     },
   },

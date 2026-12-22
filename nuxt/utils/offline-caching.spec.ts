@@ -24,8 +24,6 @@ describe('what the worker keeps of another origin', () => {
   });
 
   it('stores an answer that origin gives without permission to read it', () => {
-    // No access-control header comes back, so the answer is opaque: status 0.
-    // Refusing it would store nothing at all.
     expect(worker).toMatch(/answer\.type === 'opaque'/);
   });
 });
@@ -42,8 +40,6 @@ describe('what the worker keeps of our own build', () => {
     expect(kept).toContain('FALLBACK');
   });
 
-  // Keeping a thing and serving it are two decisions, and the second was
-  // missing: the manifest sat in a store the plan never consulted.
   it('serves what it kept, rather than only keeping it', () => {
     expect(worker).toMatch(/KEPT\.includes\(path\)/);
   });

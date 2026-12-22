@@ -498,9 +498,7 @@ type AppProps = {
   // The address each selectable day points at, passed down to the date grid so
   // the calendar renders real links rather than click targets alone.
   hrefFor?: (date: Date) => string;
-  /** The network is gone: what is on screen was downloaded earlier. */
   offline?: boolean;
-  /** When that download happened, when it is known. */
   offlineAt?: Date | null;
 };
 

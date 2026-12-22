@@ -23,7 +23,6 @@ for (const icon of m.icons) {
   console.log(`  ${icon.purpose.padEnd(10)} ${icon.sizes.padEnd(8)} ${r.status()} real=${real} ${ok ? 'ok' : 'MISMATCH'}  ${icon.src}`);
 }
 
-// What a browser needs before it will offer to install.
 const installable = Boolean(m.name && m.short_name && m.start_url && m.display
   && m.icons.some((i) => i.sizes === '192x192') && m.icons.some((i) => i.sizes === '512x512'));
 console.log(`installability fields satisfied: ${installable}`);

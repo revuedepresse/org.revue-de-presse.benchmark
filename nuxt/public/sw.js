@@ -1,7 +1,3 @@
-// The offline worker. Everything it decides is decided by the pure functions
-// at the top, which read nothing and perform nothing; everything below them
-// is effect. Version the stores when their shape changes, not per deploy:
-// build assets already carry a hash in their address.
 const BUILD = 'v1';
 
 const PAGES = `rdp-pages-${BUILD}`;
@@ -42,9 +38,6 @@ function pathOf(url, origin) {
 }
 
 self.addEventListener('install', (event) => {
-  // No skipWaiting here: a new worker waits until the page says the reader
-  // is not looking. Where there is no worker yet there is nothing to wait
-  // for, and the browser activates it at once.
   event.waitUntil(caches.open(SHELL).then((store) => store.addAll(KEPT)));
 });
 
@@ -81,8 +74,6 @@ async function fromStore(request, store) {
   if (kept !== undefined) return kept;
 
   const answer = await fetch(request);
-  // That content network sends no access-control header, so its answers are
-  // opaque: status 0, a body no script reads, which an image draws anyway.
   if (answer.ok || answer.type === 'opaque') {
     const open = await caches.open(store);
     await open.put(request, answer.clone());

@@ -159,8 +159,6 @@ type ViewTransitionDocument = Document & {
 // is the floor: asking more often than that returns a ranking nothing has
 // moved. A poll on a hidden tab is skipped rather than queued.
 const LIVE_REFRESH_MS = 60_000;
-// How soon the first fetch comes after an interruption, rather than the
-// reader waiting out an interval that ran while they were away.
 const WAKE_REFRESH_MS = 20_000;
 const liveRefreshMs = (): number => {
   const configured = Number(useRuntimeConfig().public.liveRefreshMs);
@@ -195,8 +193,6 @@ const stopLive = (): void => {
   liveTimer = undefined;
 };
 
-// One fetch is scheduled at a time, and the next is scheduled once it has
-// answered, so a slow answer cannot have a second fetch land on top of it.
 const scheduleLive = (): void => {
   stopLive();
   const delay = nextFeedDelay(conditions(), cadence(), interrupted);
@@ -237,8 +233,6 @@ const onConnectivityChange = (): void => {
   if (props.live !== true) return;
 
   if (navigator.onLine) {
-    // A connection regained says nothing about the fetches that failed
-    // without one: the backoff they earned is not owed on a working network.
     failures = 0;
     resumeLive();
   } else {
@@ -250,8 +244,6 @@ const onConnectivityChange = (): void => {
 // poll that lands mid-animation is dropped rather than cutting it short.
 let refreshing = false;
 
-// Answers whether the feed was reached, so a refusal can be backed off from
-// and a skipped turn cannot be mistaken for one.
 const refreshRanking = async (): Promise<boolean> => {
   if (document.visibilityState === 'hidden' || refreshing) return true;
   refreshing = true;

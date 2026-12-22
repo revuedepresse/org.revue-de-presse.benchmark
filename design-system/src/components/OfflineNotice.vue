@@ -15,7 +15,6 @@ import { t } from "../utils/i18n";
 import type { Locale } from "../utils/i18n";
 
 const props = defineProps<{
-  /** When the ranking on screen was last fetched, if it is known. */
   at?: Date | null;
   locale?: Locale;
 }>();

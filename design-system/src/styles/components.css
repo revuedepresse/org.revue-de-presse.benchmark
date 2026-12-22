@@ -285,8 +285,6 @@
           padding: 0 var(--separation-2) 0 0;
           z-index: 20;
           box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
-          /* Named so the dock is captured with the posts. A snapshot is drawn
-             over the page, where z-index above does not reach it. */
           view-transition-name: rdp-mobile-dock;
         }
         .rdp-app--mobile .rdp-calendar-action-bar--bottom {
@@ -1494,8 +1492,6 @@
           color: var(--color-white);
         }
 
-        /* Says the network is gone and the ranking on screen is a download,
-           without dressing it as an error: the page is still readable. */
         .rdp-offline-notice {
           display: flex;
           gap: var(--separation-1);
@@ -1567,7 +1563,6 @@
         ::view-transition {
           pointer-events: none;
         }
-        /* The dock keeps its place above the posts while they animate past it. */
         ::view-transition-group(rdp-mobile-dock) {
           z-index: 1;
         }
@@ -1652,16 +1647,10 @@
         .rdp-snapshots-list--disabled .rdp-snapshots-list__item {
           cursor: not-allowed;
         }
-        /* The muted colour on the container above is inherited, and the row
-           has a colour of its own that beats it. Not the chosen row, whose
-           white has to stay white against the tone below. */
         .rdp-snapshots-list--disabled
           .rdp-snapshots-list__item:not(.rdp-snapshots-list__item--selected) {
           color: var(--color-light-grey);
         }
-        /* The selected row carries the brand colour from a rule of its own,
-           which the muted colour above cannot reach: without this the one
-           element that draws the eye still reads as live. */
         .rdp-snapshots-list--disabled .rdp-snapshots-list__item--selected {
           background: var(--color-light-grey);
         }

@@ -1,6 +1,5 @@
 import { cachesToDiscard, mayReload, mayTakeOver, retireOfflineWorker } from '~/utils/offline-worker';
 
-/** How often an open page asks whether a newer version has been published. */
 const ASK_EVERY = 30 * 60 * 1000;
 
 export default defineNuxtPlugin(() => {
@@ -11,8 +10,6 @@ export default defineNuxtPlugin(() => {
 
   if (offlineMode !== true) {
     void retireOfflineWorker(navigator.serviceWorker, caches).catch(() => {
-      // Nothing to take back, or the browser will not say: either way the
-      // reader keeps the site they already had.
     });
 
     return;
@@ -25,8 +22,6 @@ export default defineNuxtPlugin(() => {
         watch(registration);
       })
       .catch(() => {
-        // An unregistrable worker costs the reader nothing: the site is
-        // served from the network exactly as it was before.
       });
   };
 
