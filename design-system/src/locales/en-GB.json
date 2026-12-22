@@ -203,7 +203,7 @@
   "newsletter.required-note": "All fields are required.",
   "footer.about.sitemap": "Site map",
   "offline.notice.title": "Offline",
-  "offline.notice.detail": "You are reading what was already downloaded.",
+  "offline.notice.detail": "You are reading what was downloaded before the connection was lost.",
   "offline.notice.detail-at": "Ranking downloaded at {time}.",
   "offline.badge.label": "Offline"
 }
