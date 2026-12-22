@@ -136,6 +136,7 @@ export default defineNuxtConfig({
       // Where the newsletter sign-up form POSTs (NUXT_PUBLIC_NEWSLETTER_SUBSCRIBE_URL).
       // Empty → the design-system default, the production API.
       newsletterSubscribeUrl: '',
+      offlineMode: process.env.NUXT_PWA_ENABLED === 'true',
     },
   },
 
@@ -193,6 +194,7 @@ export default defineNuxtConfig({
 
   modules: ['nuxt-module-feed', '@nuxtjs/sitemap'],
 
+
   // One RSS feed per publisher list, declared once in utils/feeds.ts so the
   // module's routes and the plugin that fills them (server/plugins/feed.ts)
   // cannot name different paths.
@@ -235,6 +237,13 @@ export default defineNuxtConfig({
     head: {
       title,
       htmlAttrs: { lang: 'fr' },
+      script: [
+        {
+          innerHTML:
+            "try{if(!navigator.onLine)document.documentElement.setAttribute('data-offline','')}catch(e){}",
+          tagPosition: 'head',
+        },
+      ],
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },

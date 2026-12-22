@@ -34,6 +34,14 @@ const topLeftPixel = (url: URL) => {
   };
 };
 
+const pngSize = (url: URL) => {
+  const png = readFileSync(fileURLToPath(url));
+
+  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+};
+
+type ManifestIcon = { src: string; sizes: string; type: string; purpose: string };
+
 const read = (path: string) =>
   JSON.parse(readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8'));
 
@@ -128,5 +136,75 @@ describe('splash screen', () => {
   it('keeps the brand colour on the toolbar, which is not the splash', () => {
     expect(webManifest.theme_color).toBe('#006663');
     expect(twaManifest.themeColor.toLowerCase()).toBe(webManifest.theme_color.toLowerCase());
+  });
+});
+
+describe('installing the web app', () => {
+  const withPurpose = (purpose: string) =>
+    (webManifest.icons as ManifestIcon[]).filter((icon) => icon.purpose === purpose);
+
+  it('offers both sizes an installable app is asked for', () => {
+    const sizes = withPurpose('any').map((icon) => icon.sizes);
+
+    expect(sizes).toContain('192x192');
+    expect(sizes).toContain('512x512');
+  });
+
+  it('names itself for a launcher rather than repeating the address', () => {
+    expect(webManifest.short_name).not.toContain('revue-de-presse.org');
+    expect(webManifest.short_name.length).toBeLessThanOrEqual(15);
+    expect(webManifest.short_name).toBe(twaManifest.name);
+  });
+
+  it('carries the identity and the scope an installed app is keyed by', () => {
+    expect(webManifest.id).toBe('/');
+    expect(webManifest.scope).toBe('/');
+    expect(webManifest.start_url.startsWith(webManifest.scope)).toBe(true);
+    expect(twaManifest.fullScopeUrl).toBe(ORIGIN + webManifest.scope);
+  });
+
+  it('declares every icon at the size its file really is', () => {
+    for (const icon of webManifest.icons as ManifestIcon[]) {
+      const { width, height } = pngSize(new URL(`../public${icon.src}`, import.meta.url));
+
+      expect(`${width}x${height}`).toBe(icon.sizes);
+    }
+  });
+});
+
+describe('the icon a launcher masks', () => {
+  const maskable = (webManifest.icons as ManifestIcon[]).filter(
+    (icon) => icon.purpose === 'maskable',
+  );
+
+  it('is a single tile that is opaque to its edge', () => {
+    expect(maskable).toHaveLength(1);
+    expect(topLeftPixel(new URL(`../public${maskable[0]?.src}`, import.meta.url)).opaque).toBe(
+      true,
+    );
+  });
+
+  it('is the one the Android app masks', () => {
+    expect(twaManifest.maskableIconUrl).toBe(ORIGIN + maskable[0]?.src);
+  });
+
+  it('is not the monochrome one, which the Android app keeps for its own slot', () => {
+    const monochrome = (webManifest.icons as ManifestIcon[]).filter(
+      (icon) => icon.purpose === 'monochrome',
+    );
+
+    expect(monochrome).toHaveLength(1);
+    expect(monochrome[0]?.src).not.toBe(maskable[0]?.src);
+    expect(twaManifest.monochromeIconUrl).toBe(ORIGIN + monochrome[0]?.src);
+  });
+});
+
+describe('the manifest as the content network serves it', () => {
+  it('is typed as a manifest rather than as bytes', () => {
+    const netlify = readFileSync(fileURLToPath(new URL('../netlify.toml', import.meta.url)), 'utf8');
+
+    expect(netlify).toMatch(
+      /for = "\/manifest\.webmanifest"[\s\S]{0,160}application\/manifest\+json/,
+    );
   });
 });

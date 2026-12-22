@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stylesFor } from './_styles';
+import { styleSheet, stylesFor } from './_styles';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
@@ -136,6 +136,43 @@ describe('the snapshot lists claim only the semantics they implement', () => {
 
   it('marks the chosen entry with aria-current', () => {
     expect(read('SnapshotsList')).toMatch(/aria-current=/);
+  });
+
+  it('mutes the chosen entry too, so a list that does not apply never reads as live', () => {
+    const sheet = styleSheet();
+    const backgroundOf = (selector: string) =>
+      new RegExp(`\\.rdp-snapshots-list--disabled \\.${selector}\\s*\\{([^}]*)\\}`)
+        .exec(sheet)?.[1]
+        ?.match(/background:\s*([^;]+);/)?.[1]
+        ?.trim();
+
+    const chosen = backgroundOf('rdp-snapshots-list__item--selected');
+
+    expect(chosen).toBeDefined();
+    expect(chosen).not.toMatch(/--color-brand/);
+    expect(chosen).toMatch(/^var\(--color-[\w-]+\)$/);
+    expect(chosen).toBe(backgroundOf('rdp-snapshots-list__header'));
+  });
+
+  it('mutes the entries that are not chosen, and spares the one that is', () => {
+    const rule =
+      /\.rdp-snapshots-list--disabled\s+\.rdp-snapshots-list__item:not\(\.rdp-snapshots-list__item--selected\)\s*\{([^}]*)\}/.exec(
+        styleSheet(),
+      );
+
+    expect(rule).not.toBeNull();
+    expect(rule?.[1]).toMatch(/color:\s*var\(--color-light-grey\)/);
+  });
+
+  it('dresses a disabled list from the palette rather than in a colour of its own', () => {
+    const sheet = styleSheet();
+    const block = sheet.slice(
+      sheet.indexOf('.rdp-snapshots-list--disabled'),
+      sheet.indexOf('.rdp-date-grid__link--unavailable'),
+    );
+
+    expect(block).not.toBe('');
+    expect(block.match(/#[0-9a-f]{3,8}\b/gi) ?? []).toEqual([]);
   });
 
   it('still names the group the entries belong to', () => {

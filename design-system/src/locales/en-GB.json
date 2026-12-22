@@ -201,5 +201,9 @@
   "snapshots-list.dialog.aria-label": "Choose a list",
   "footer.about.accessibility": "Accessibility",
   "newsletter.required-note": "All fields are required.",
-  "footer.about.sitemap": "Site map"
+  "footer.about.sitemap": "Site map",
+  "offline.notice.title": "Offline",
+  "offline.notice.detail": "You are reading what was downloaded before the connection was lost.",
+  "offline.notice.detail-at": "Ranking downloaded at {time}.",
+  "offline.badge.label": "Offline"
 }

@@ -201,5 +201,9 @@
   "snapshots-list.dialog.aria-label": "Choisir une liste",
   "footer.about.accessibility": "Accessibilité",
   "newsletter.required-note": "Tous les champs sont obligatoires.",
-  "footer.about.sitemap": "Plan du site"
+  "footer.about.sitemap": "Plan du site",
+  "offline.notice.title": "Hors connexion",
+  "offline.notice.detail": "Vous lisez ce qui a déjà été téléchargé avant perte de connectivité.",
+  "offline.notice.detail-at": "Classement téléchargé à {time}.",
+  "offline.badge.label": "Hors connexion"
 }

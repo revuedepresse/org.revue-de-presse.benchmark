@@ -1,5 +1,11 @@
 <script setup lang="ts">
 import App from '@design-system/components/App.vue';
+import {
+  DEFAULT_CADENCE,
+  nextFeedDelay,
+  type FeedCadence,
+  type FeedConditions,
+} from '@design-system/utils/feed-resumption';
 import { LIVE_PATH } from '~/utils/addresses';
 import {
   PUBLISHER_LISTS,
@@ -153,43 +159,106 @@ type ViewTransitionDocument = Document & {
 // is the floor: asking more often than that returns a ranking nothing has
 // moved. A poll on a hidden tab is skipped rather than queued.
 const LIVE_REFRESH_MS = 60_000;
+const WAKE_REFRESH_MS = 20_000;
 const liveRefreshMs = (): number => {
   const configured = Number(useRuntimeConfig().public.liveRefreshMs);
 
   return Number.isFinite(configured) && configured > 0 ? configured : LIVE_REFRESH_MS;
 };
-let liveTimer: ReturnType<typeof setInterval> | undefined;
+
+const cadence = (): FeedCadence => ({
+  steadyMs: liveRefreshMs(),
+  resumeMs: WAKE_REFRESH_MS,
+  ceilingMs: DEFAULT_CADENCE.ceilingMs,
+});
+
+const conditions = (): FeedConditions => ({
+  online: navigator.onLine,
+  visible: document.visibilityState === 'visible',
+  installed: window.matchMedia('(display-mode: standalone)').matches,
+  saveData: Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData),
+  consecutiveFailures: failures,
+});
+
+const offline = ref(import.meta.client ? !navigator.onLine : false);
+const lastFetchedAt = ref<Date | null>(null);
+let liveTimer: ReturnType<typeof setTimeout> | undefined;
+let failures = 0;
+let interrupted = false;
 
 const stopLive = (): void => {
   if (liveTimer === undefined) return;
 
-  clearInterval(liveTimer);
+  clearTimeout(liveTimer);
   liveTimer = undefined;
 };
 
-const startLive = (): void => {
+const scheduleLive = (): void => {
   stopLive();
-  liveTimer = setInterval(() => {
-    void refreshRanking();
-  }, liveRefreshMs());
+  const delay = nextFeedDelay(conditions(), cadence(), interrupted);
+  if (delay === null) return;
+
+  liveTimer = setTimeout(() => {
+    liveTimer = undefined;
+    interrupted = false;
+    void refreshRanking().then((fetched) => {
+      failures = fetched ? 0 : failures + 1;
+      if (fetched) lastFetchedAt.value = new Date();
+      scheduleLive();
+    });
+  }, delay);
 };
+
+const startLive = (): void => {
+  interrupted = false;
+  failures = 0;
+  scheduleLive();
+};
+
+const resumeLive = (): void => {
+  interrupted = true;
+  scheduleLive();
+};
+
+const onVisibilityChange = (): void => {
+  if (props.live !== true) return;
+
+  if (document.visibilityState === 'visible') resumeLive();
+  else stopLive();
+};
+
+const onConnectivityChange = (): void => {
+  offline.value = !navigator.onLine;
+  document.documentElement.toggleAttribute('data-offline', offline.value);
+  if (props.live !== true) return;
+
+  if (navigator.onLine) {
+    failures = 0;
+    resumeLive();
+  } else {
+    stopLive();
+  }
+};
+
 // A second transition started while one is running aborts the first, so a
 // poll that lands mid-animation is dropped rather than cutting it short.
 let refreshing = false;
 
-const refreshRanking = async (): Promise<void> => {
-  if (document.visibilityState === 'hidden' || refreshing) return;
+const refreshRanking = async (): Promise<boolean> => {
+  if (document.visibilityState === 'hidden' || refreshing) return true;
   refreshing = true;
 
   const doc = document as ViewTransitionDocument;
   if (typeof doc.startViewTransition !== 'function') {
     try {
       await refresh();
+
+      return true;
+    } catch {
+      return false;
     } finally {
       refreshing = false;
     }
-
-    return;
   }
 
   let next: { changed: boolean; apply: () => void };
@@ -198,14 +267,14 @@ const refreshRanking = async (): Promise<void> => {
   } catch {
     refreshing = false;
 
-    return;
+    return false;
   }
 
   if (!next.changed) {
     next.apply();
     refreshing = false;
 
-    return;
+    return true;
   }
 
   const root = document.documentElement;
@@ -223,6 +292,8 @@ const refreshRanking = async (): Promise<void> => {
     root.style.removeProperty('view-transition-name');
     refreshing = false;
   }
+
+  return true;
 };
 
 // The day's leading publications, in their own words. The first feeds the
@@ -355,6 +426,10 @@ function syncLayout() {
 onMounted(() => {
   syncLayout();
   window.addEventListener('resize', syncLayout);
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('online', onConnectivityChange);
+  window.addEventListener('offline', onConnectivityChange);
+  offline.value = !navigator.onLine;
   if (props.live === true) startLive();
 });
 
@@ -364,6 +439,11 @@ watch(
 );
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') window.removeEventListener('resize', syncLayout);
+  if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibilityChange);
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('online', onConnectivityChange);
+    window.removeEventListener('offline', onConnectivityChange);
+  }
   stopLive();
 });
 
@@ -482,6 +562,8 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
 <template>
   <App
     :layout="layout"
+    :offline="offline"
+    :offline-at="lastFetchedAt"
     :posts="posts"
     :picked-date="pickedDate"
     :lists="lists"

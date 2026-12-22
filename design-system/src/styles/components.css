@@ -285,6 +285,7 @@
           padding: 0 var(--separation-2) 0 0;
           z-index: 20;
           box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+          view-transition-name: rdp-mobile-dock;
         }
         .rdp-app--mobile .rdp-calendar-action-bar--bottom {
           width: 100%;
@@ -1491,6 +1492,42 @@
           color: var(--color-white);
         }
 
+        .rdp-offline-notice {
+          display: flex;
+          gap: var(--separation-1);
+          align-items: flex-start;
+          margin: 0 0 var(--separation-2);
+          padding: var(--separation-1) var(--separation-2);
+          border: 1px solid var(--color-border);
+          border-left: 3px solid var(--color-brand);
+          border-radius: 4px;
+          background: var(--color-white);
+          color: var(--color-content-text);
+          font-size: 0.875rem;
+          line-height: 1.4;
+        }
+        .rdp-offline-notice[hidden] {
+          display: none;
+        }
+        :root[data-offline] .rdp-offline-notice {
+          display: flex;
+        }
+        .rdp-offline-notice__icon {
+          flex: none;
+          margin-top: 0.15rem;
+          color: var(--color-brand);
+        }
+        .rdp-offline-notice__text {
+          display: flex;
+          flex-direction: column;
+        }
+        .rdp-offline-notice__title {
+          font-weight: 700;
+        }
+        .rdp-offline-notice__detail {
+          opacity: 0.85;
+        }
+
         /* A ranking that changes while the reader is looking at it. Each post
            carries its own view-transition-name; this names the shared
            behaviour once rather than per post. */
@@ -1525,6 +1562,9 @@
            them stop responding for the length of the animation. */
         ::view-transition {
           pointer-events: none;
+        }
+        ::view-transition-group(rdp-mobile-dock) {
+          z-index: 1;
         }
         @media (prefers-reduced-motion: reduce) {
           ::view-transition-group(*),
@@ -1599,13 +1639,20 @@
            available here, instead of finding the panel's contents change
            between one view and the next. */
         .rdp-snapshots-list--disabled .rdp-snapshots-list__header {
-          background: #56706e;
+          background: var(--color-light-grey);
         }
         .rdp-snapshots-list--disabled .rdp-snapshots-list__items {
-          color: #5a6b69;
+          color: var(--color-light-grey);
         }
         .rdp-snapshots-list--disabled .rdp-snapshots-list__item {
           cursor: not-allowed;
+        }
+        .rdp-snapshots-list--disabled
+          .rdp-snapshots-list__item:not(.rdp-snapshots-list__item--selected) {
+          color: var(--color-light-grey);
+        }
+        .rdp-snapshots-list--disabled .rdp-snapshots-list__item--selected {
+          background: var(--color-light-grey);
         }
 
         .rdp-date-grid__link--unavailable {

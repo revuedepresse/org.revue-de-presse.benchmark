@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join, dirname } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const read = (path: string): string => readFileSync(join(here, '..', path), 'utf8');
+
+const worker = read('public/sw.js');
+const avatars = [...read('../design-system/src/utils/sources.ts').matchAll(/avatar:\s*'([^']+)'/g)].map(
+  (match) => match[1]!,
+);
+
+describe('what the worker keeps of another origin', () => {
+  it('has avatars to keep in the first place', () => {
+    expect(avatars.length).toBeGreaterThan(5);
+  });
+
+  it('recognises every avatar the sources page names', () => {
+    const prefix = /AVATAR_PREFIX\s*=\s*'([^']+)'/.exec(worker)?.[1];
+
+    expect(prefix, 'the worker names no avatar origin').toBeDefined();
+    expect(avatars.filter((url) => !url.startsWith(prefix!))).toEqual([]);
+  });
+
+  it('stores an answer that origin gives without permission to read it', () => {
+    expect(worker).toMatch(/answer\.type === 'opaque'/);
+  });
+});
+
+describe('what the worker keeps of our own build', () => {
+  it('keeps the manifest it is installed from, and the page for an address never visited', () => {
+    const kept = /KEPT\s*=\s*\[([^\]]*)\]/.exec(worker)?.[1] ?? '';
+    const manifest = readdirSync(join(here, '..', 'public')).find((name) => name.endsWith('.webmanifest'));
+    const fallback = /FALLBACK\s*=\s*'([^']+)'/.exec(worker)?.[1];
+
+    expect(manifest, 'no manifest in public/').toBeDefined();
+    expect(kept).toContain(manifest!);
+    expect(fallback).toBeDefined();
+    expect(kept).toContain('FALLBACK');
+  });
+
+  it('serves what it kept, rather than only keeping it', () => {
+    expect(worker).toMatch(/KEPT\.includes\(path\)/);
+  });
+
+  it('serves that page only where the reader was going somewhere', () => {
+    expect(worker).toMatch(/if \(navigating\)/);
+  });
+
+  it('names every store after the build, and drops the ones that are not this build', () => {
+    const stores = [...worker.matchAll(/^const (?:PAGES|ASSETS|AVATARS|SHELL) = `([^`]+)`;$/gm)].map(
+      (match) => match[1]!,
+    );
+
+    expect(stores).toHaveLength(4);
+    expect(stores.filter((name) => !name.endsWith('-${BUILD}'))).toEqual([]);
+    expect(worker).toMatch(/staleStores/);
+  });
+});
