@@ -182,6 +182,8 @@ const conditions = (): FeedConditions => ({
   consecutiveFailures: failures,
 });
 
+const offline = ref(false);
+const lastFetchedAt = ref<Date | null>(null);
 let liveTimer: ReturnType<typeof setTimeout> | undefined;
 let failures = 0;
 let interrupted = false;
@@ -205,6 +207,7 @@ const scheduleLive = (): void => {
     interrupted = false;
     void refreshRanking().then((fetched) => {
       failures = fetched ? 0 : failures + 1;
+      if (fetched) lastFetchedAt.value = new Date();
       scheduleLive();
     });
   }, delay);
@@ -229,6 +232,7 @@ const onVisibilityChange = (): void => {
 };
 
 const onConnectivityChange = (): void => {
+  offline.value = !navigator.onLine;
   if (props.live !== true) return;
 
   if (navigator.onLine) {
@@ -432,6 +436,8 @@ onMounted(() => {
   document.addEventListener('visibilitychange', onVisibilityChange);
   window.addEventListener('online', onConnectivityChange);
   window.addEventListener('offline', onConnectivityChange);
+  offline.value = !navigator.onLine;
+  lastFetchedAt.value = new Date();
   if (props.live === true) startLive();
 });
 
@@ -564,6 +570,8 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
 <template>
   <App
     :layout="layout"
+    :offline="offline"
+    :offline-at="lastFetchedAt"
     :posts="posts"
     :picked-date="pickedDate"
     :lists="lists"

@@ -62,6 +62,8 @@
           class="rdp-app__main"
           :aria-busy="loading ? 'true' : undefined"
         >
+          <OfflineNotice v-if="offline" :at="offlineAt" :locale="locale" />
+
           <template v-if="currentView !== 'main'">
             <button
               type="button"
@@ -198,6 +200,8 @@
         class="rdp-app__mobile-main"
         :aria-busy="loading ? 'true' : undefined"
       >
+        <OfflineNotice v-if="offline" :at="offlineAt" :locale="locale" />
+
         <template v-if="currentView !== 'main'">
           <button
             type="button"
@@ -400,6 +404,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 
+import OfflineNotice from "./OfflineNotice.vue";
 import RankMoveIcon from "./RankMoveIcon.vue";
 
 import { t } from "../utils/i18n";
@@ -493,6 +498,10 @@ type AppProps = {
   // The address each selectable day points at, passed down to the date grid so
   // the calendar renders real links rather than click targets alone.
   hrefFor?: (date: Date) => string;
+  /** The network is gone: what is on screen was downloaded earlier. */
+  offline?: boolean;
+  /** When that download happened, when it is known. */
+  offlineAt?: Date | null;
 };
 
 const props = defineProps<AppProps>();

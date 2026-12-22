@@ -136,6 +136,8 @@ export default defineNuxtConfig({
       // Where the newsletter sign-up form POSTs (NUXT_PUBLIC_NEWSLETTER_SUBSCRIBE_URL).
       // Empty → the design-system default, the production API.
       newsletterSubscribeUrl: '',
+      // Whether the page registers the worker that serves it offline.
+      offlineMode: process.env.NUXT_PWA_ENABLED === 'true',
     },
   },
 
@@ -200,14 +202,16 @@ export default defineNuxtConfig({
     registerType: 'autoUpdate',
     // The manifest is written by hand in public/ and linked from the head.
     manifest: false,
-    injectRegister: 'auto',
-    client: { installPrompt: false },
+    injectRegister: false,
+    client: { registerPlugin: false, installPrompt: false },
     devOptions: { enabled: false },
     generateSW: {
       // SSR pages are not a shell to fall back to: each is fetched, and the
       // last one fetched is what offline has to offer.
       navigateFallback: undefined,
-      globPatterns: ['**/*.{js,css,svg,png,ico,woff2}'],
+      // index.html is stripped from precached addresses, so the offline page
+      // is precached as /offline -- which is why it is a directory.
+      globPatterns: ['**/*.{js,css,svg,png,ico,woff2}', 'offline/index.html'],
       cleanupOutdatedCaches: true,
       clientsClaim: true,
       skipWaiting: true,
@@ -239,6 +243,9 @@ export default defineNuxtConfig({
             cacheName: 'rdp-pages',
             networkTimeoutSeconds: 5,
             expiration: { maxEntries: 32, maxAgeSeconds: 60 * 60 * 24 },
+            // A page never downloaded has nothing to fall back to but a page
+            // that says so, rather than the browser's own failure.
+            precacheFallback: { fallbackURL: '/offline' },
           },
         },
       ],

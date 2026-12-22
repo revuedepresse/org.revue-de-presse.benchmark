@@ -1494,6 +1494,38 @@
           color: var(--color-white);
         }
 
+        /* Says the network is gone and the ranking on screen is a download,
+           without dressing it as an error: the page is still readable. */
+        .rdp-offline-notice {
+          display: flex;
+          gap: var(--separation-1);
+          align-items: flex-start;
+          margin: 0 0 var(--separation-2);
+          padding: var(--separation-1) var(--separation-2);
+          border: 1px solid var(--color-border);
+          border-left: 3px solid var(--color-brand);
+          border-radius: 4px;
+          background: var(--color-content-background);
+          color: var(--color-content-text);
+          font-size: 0.875rem;
+          line-height: 1.4;
+        }
+        .rdp-offline-notice__icon {
+          flex: none;
+          margin-top: 0.15rem;
+          color: var(--color-brand);
+        }
+        .rdp-offline-notice__text {
+          display: flex;
+          flex-direction: column;
+        }
+        .rdp-offline-notice__title {
+          font-weight: 700;
+        }
+        .rdp-offline-notice__detail {
+          opacity: 0.85;
+        }
+
         /* A ranking that changes while the reader is looking at it. Each post
            carries its own view-transition-name; this names the shared
            behaviour once rather than per post. */

@@ -64,3 +64,9 @@ describe('enforcedCspFor', () => {
     expect(csp()).toContain("'report-sample'");
   });
 });
+
+describe('enforcedCspFor and the service worker', () => {
+  it("states worker-src, which 'strict-dynamic' stops script-src from covering", () => {
+    expect(enforcedCspFor('abc')).toContain("worker-src 'self'");
+  });
+});

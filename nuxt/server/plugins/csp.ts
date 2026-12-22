@@ -37,6 +37,9 @@ export function withNonce(markup: string, nonce: string): string {
 export function enforcedCspFor(nonce: string): string {
   return [
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'report-sample'`,
+    // Must be stated: 'strict-dynamic' makes script-src's 'self' inapplicable
+    // to a worker script, which carries no nonce.
+    "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
     "frame-ancestors 'none'",
