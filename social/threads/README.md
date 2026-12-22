@@ -47,3 +47,51 @@ is written up under `org.revue-de-presse.benchmark` in the private
 documentation repository, as *Threads API access — required info*.
 
 Reference: [Threads API](https://developers.facebook.com/docs/threads).
+
+## The App Review run, in one take
+
+Meta wants two things before it will accept a submission for
+`threads_content_publish`: at least one real API call made with that
+permission, and a screen recording that includes the OAuth authorization.
+One recording can satisfy both, and that is why the order below matters.
+
+Start the capture first — `make record NAME=full` on a terminal with screen
+recording permission, or Cmd-Shift-5 and then `make prepare FROM=<file>`
+afterwards, which transcodes and checks the result without needing that
+permission at all. Keep the app dashboard's secret and client token off
+screen; the capture takes the whole display.
+
+Then, while recording:
+
+    make bootstrap
+
+It prints the authorize URL and opens it. Sign in as `@revue_2_presse`,
+approve `threads_basic` and `threads_content_publish`, and let the redirect
+land on the API's callback page. Copy what that page shows back into the
+prompt. The code is single-use and expires in an hour, so do not pause here.
+`THREADS_ACCESS_TOKEN` and `THREADS_USER_ID` are written to `.env.local`.
+
+Still recording, make the call Meta counts:
+
+    make test-call TEXT="…"
+
+That posts text, not video, and it spends the same permission. It needs no
+hosted media, which is the whole reason it is the first call to make.
+
+Test data can take 24 hours to appear in the dashboard, and each test is
+valid for 30 days.
+
+## Publishing a video
+
+There is no upload endpoint: Meta fetches the file itself from a public
+HTTPS URL. Check the URL is reachable before creating anything —
+
+    make publish-dry VIDEO_URL=https://… TEXT="…"
+
+— because a URL Meta cannot resolve fails only after the container exists,
+as `FAILED_DOWNLOADING_VIDEO`. Then:
+
+    make publish VIDEO_URL=https://… TEXT="…"
+
+`PUBLISH_MODE` defaults to `dry`; the Makefile sets it to `live` for that
+target. There is no draft state, so a live run posts publicly and at once.
