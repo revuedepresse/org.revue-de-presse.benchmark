@@ -22,7 +22,7 @@ const ENV_PATH = resolve(HERE, '.env.local');
 
 const EnvSchema = z.object({
   THREADS_ACCESS_TOKEN: z.string().min(1, 'run `make bootstrap` first'),
-  THREADS_USER_ID:      z.string().min(1, 'run `make bootstrap` first'),
+  THREADS_USER_ID:      z.string().optional(),
 });
 
 function argValue(name: string): string | undefined {
@@ -44,22 +44,30 @@ async function main(): Promise<number> {
   const profile = await readProfile(token);
   process.stdout.write(`  ok: ${profile.username ?? '(no username)'} (${profile.id})\n\n`);
 
-  process.stdout.write(`threads_content_publish — publishing ${videoUrl === undefined ? 'text' : 'a video'}\n`);
-  const containerId = videoUrl === undefined
-    ? await createTextContainer({ userId: env.THREADS_USER_ID, accessToken: token, text })
-    : await createVideoContainer({ userId: env.THREADS_USER_ID, accessToken: token, videoUrl, text });
-
-  if (videoUrl !== undefined) {
-    await waitForContainer({
-      containerId,
-      accessToken: token,
-      onPoll: (s, ms) => process.stdout.write(`  ${Math.round(ms / 1000)}s ${s.status}\n`),
-    });
+  // The id the token exchange hands back is not the id that publishes: they
+  // differ, and posting against the wrong one fails as "object does not
+  // exist". /me is authoritative, so it is what the rest of the run uses.
+  const userId = profile.id;
+  if (env.THREADS_USER_ID !== undefined && env.THREADS_USER_ID !== userId) {
+    process.stdout.write(`  note: .env.local holds ${env.THREADS_USER_ID}; using ${userId} from /me\n\n`);
   }
 
-  const postId = await publishContainer({
-    userId: env.THREADS_USER_ID, accessToken: token, containerId,
+  process.stdout.write(`threads_content_publish — publishing ${videoUrl === undefined ? 'text' : 'a video'}\n`);
+  const containerId = videoUrl === undefined
+    ? await createTextContainer({ userId, accessToken: token, text })
+    : await createVideoContainer({ userId, accessToken: token, videoUrl, text });
+
+  // A container is not publishable the instant it exists: Meta answers
+  // "the requested resource does not exist" for a few seconds afterwards.
+  // Text containers need this as much as video ones, just for less time.
+  await waitForContainer({
+    containerId,
+    accessToken: token,
+    intervalMs: 3_000,
+    onPoll: (st, ms) => process.stdout.write(`  ${Math.round(ms / 1000)}s ${st.status}\n`),
   });
+
+  const postId = await publishContainer({ userId, accessToken: token, containerId });
   process.stdout.write(`  ok: published ${postId}\n\n`);
 
   if (keep) {
