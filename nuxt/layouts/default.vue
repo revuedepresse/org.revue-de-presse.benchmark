@@ -252,6 +252,8 @@ useHead(() => {
   display: flex;
   gap: 0.4rem;
   align-items: center;
+  justify-content: flex-end;
+  min-inline-size: 10.625rem;
 }
 
 .live-switch__link {
