@@ -6,14 +6,24 @@ import { join, dirname } from 'node:path';
 import { cachesToDiscard, retireOfflineWorker } from './offline-worker';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const config = readFileSync(join(here, '..', 'nuxt.config.ts'), 'utf8');
+const worker = readFileSync(join(here, '..', 'public/sw.js'), 'utf8');
 
 describe('knowing which stored things are ours', () => {
-  it('claims every cache the worker is configured to fill', () => {
-    const declared = [...config.matchAll(/cacheName:\s*'([^']+)'/g)].map((match) => match[1]!);
+  it('claims every store the worker fills', () => {
+    const build = /^const BUILD = '([^']+)';$/m.exec(worker)?.[1];
+    const declared = [...worker.matchAll(/^const (?:PAGES|ASSETS|AVATARS|SHELL) = `([^`]+)`;$/gm)].map(
+      (match) => match[1]!.replace('${BUILD}', build ?? ''),
+    );
 
-    expect(declared.length).toBeGreaterThan(0);
+    expect(build).toBeDefined();
+    expect(declared).toHaveLength(4);
     expect(cachesToDiscard(declared).sort()).toEqual([...declared].sort());
+  });
+
+  it('still claims the store the previous implementation left behind', () => {
+    // A reader who has the old worker keeps its caches until something
+    // removes them, and only this does.
+    expect(cachesToDiscard(['workbox-precache-v2-https://example.org/'])).toHaveLength(1);
   });
 
   it('claims the precache, which workbox names after the origin', () => {

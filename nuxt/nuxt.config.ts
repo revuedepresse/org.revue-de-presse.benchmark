@@ -193,74 +193,8 @@ export default defineNuxtConfig({
     },
   },
 
-  modules: ['nuxt-module-feed', '@nuxtjs/sitemap', '@vite-pwa/nuxt'],
+  modules: ['nuxt-module-feed', '@nuxtjs/sitemap'],
 
-  pwa: {
-    // Built always, registered only when asked for. Until then the worker
-    // ships without taking control of anybody's browser.
-    disable: process.env.NUXT_PWA_ENABLED !== 'true',
-    registerType: 'autoUpdate',
-    // The manifest is written by hand in public/ and linked from the head.
-    manifest: false,
-    injectRegister: false,
-    client: { registerPlugin: false, installPrompt: false },
-    devOptions: { enabled: false },
-    generateSW: {
-      // SSR pages are not a shell to fall back to: each is fetched, and the
-      // last one fetched is what offline has to offer.
-      navigateFallback: undefined,
-      // index.html is stripped from precached addresses, so the offline page
-      // is precached as /offline -- which is why it is a directory.
-      globPatterns: ['**/*.{js,css,svg,png,ico,woff2,webmanifest}', 'offline/index.html'],
-      cleanupOutdatedCaches: true,
-      clientsClaim: true,
-      skipWaiting: true,
-      runtimeCaching: [
-        {
-          // Build assets are named by their content, so a hit is never stale.
-          urlPattern: /\/_nuxt\//,
-          handler: 'CacheFirst',
-          options: {
-            cacheName: 'rdp-build-assets',
-            expiration: { maxEntries: 160, maxAgeSeconds: 60 * 60 * 24 * 30 },
-          },
-        },
-        {
-          // The ranking moves all day: ask first, and keep the last answer
-          // only for when there is nothing to ask.
-          urlPattern: /\/api\/highlights/,
-          handler: 'NetworkFirst',
-          options: {
-            cacheName: 'rdp-ranking',
-            networkTimeoutSeconds: 5,
-            expiration: { maxEntries: 32, maxAgeSeconds: 60 * 60 * 24 },
-          },
-        },
-        {
-          urlPattern: /^https:\/\/cdn\.bsky\.app\/img\//,
-          handler: 'CacheFirst',
-          options: {
-            cacheName: 'rdp-avatars',
-            // An opaque cross-origin response reports status 0.
-            cacheableResponse: { statuses: [0, 200] },
-            expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 },
-          },
-        },
-        {
-          urlPattern: ({ request }: { request: Request }) => request.mode === 'navigate',
-          handler: 'NetworkFirst',
-          options: {
-            cacheName: 'rdp-pages',
-            networkTimeoutSeconds: 5,
-            expiration: { maxEntries: 32, maxAgeSeconds: 60 * 60 * 24 },
-            // A page never downloaded has nothing to fall back to but a page
-            // that says so, rather than the browser's own failure.
-            precacheFallback: { fallbackURL: '/offline' },
-          },
-        },
-      ],
-    },
-  },
 
   // One RSS feed per publisher list, declared once in utils/feeds.ts so the
   // module's routes and the plugin that fills them (server/plugins/feed.ts)
