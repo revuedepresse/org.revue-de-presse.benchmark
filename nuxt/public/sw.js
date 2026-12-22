@@ -42,12 +42,14 @@ function pathOf(url, origin) {
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(SHELL)
-      .then((store) => store.addAll(KEPT))
-      .then(() => self.skipWaiting()),
-  );
+  // No skipWaiting here: a new worker waits until the page says the reader
+  // is not looking. Where there is no worker yet there is nothing to wait
+  // for, and the browser activates it at once.
+  event.waitUntil(caches.open(SHELL).then((store) => store.addAll(KEPT)));
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'take-over') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {

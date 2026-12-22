@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 
-import { cachesToDiscard, retireOfflineWorker } from './offline-worker';
+import { cachesToDiscard, mayReload, mayTakeOver, retireOfflineWorker } from './offline-worker';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const worker = readFileSync(join(here, '..', 'public/sw.js'), 'utf8');
@@ -77,5 +77,22 @@ describe('taking back a worker the reader was given', () => {
 
     expect(h.unregistered).toEqual([0, 1]);
     expect(h.deleted).toEqual([]);
+  });
+});
+
+describe('when a newer version may have the page', () => {
+  it('waits until the reader is not looking', () => {
+    expect(mayTakeOver('visible', true)).toBe(false);
+    expect(mayTakeOver('hidden', true)).toBe(true);
+  });
+
+  it('does nothing where no version is ready', () => {
+    expect(mayTakeOver('hidden', false)).toBe(false);
+  });
+
+  it('loads the page again once, and only unseen', () => {
+    expect(mayReload('hidden', false)).toBe(true);
+    expect(mayReload('hidden', true)).toBe(false);
+    expect(mayReload('visible', false)).toBe(false);
   });
 });

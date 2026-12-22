@@ -33,3 +33,17 @@ export async function retireOfflineWorker(workers: WorkerHost, caches?: CacheHos
   const discarded = cachesToDiscard(await caches.keys());
   await Promise.all(discarded.map((name) => caches.delete(name)));
 }
+
+/**
+ * Whether a version that is ready may take the page over now. Only while the
+ * reader is not looking: a page that rewrites itself under someone reading it
+ * is worse than a page that is a version behind.
+ */
+export function mayTakeOver(visibility: string, ready: boolean): boolean {
+  return ready && visibility === 'hidden';
+}
+
+/** Whether to load the page again, having been taken over. Once, and unseen. */
+export function mayReload(visibility: string, alreadyReloading: boolean): boolean {
+  return !alreadyReloading && visibility === 'hidden';
+}
