@@ -237,6 +237,16 @@ export default defineNuxtConfig({
           },
         },
         {
+          urlPattern: /^https:\/\/cdn\.bsky\.app\/img\//,
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'rdp-avatars',
+            // An opaque cross-origin response reports status 0.
+            cacheableResponse: { statuses: [0, 200] },
+            expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 },
+          },
+        },
+        {
           urlPattern: ({ request }: { request: Request }) => request.mode === 'navigate',
           handler: 'NetworkFirst',
           options: {
