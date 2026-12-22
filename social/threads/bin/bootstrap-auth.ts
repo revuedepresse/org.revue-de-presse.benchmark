@@ -1,6 +1,7 @@
 #!/usr/bin/env tsx
 import { config as dotenvConfig } from 'dotenv';
 import { randomBytes } from 'node:crypto';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,10 @@ import { rewriteEnvLine } from '../src/threads/rewriteEnvLine.ts';
 
 const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
 const ENV_PATH = resolve(HERE, '.env.local');
+// Keeps the state across two invocations, so the browser half and the
+// exchange half can be done by different hands without dropping the check
+// that state exists to make.
+const SESSION_PATH = resolve(HERE, '.bootstrap-session.json');
 
 const DEFAULT_REDIRECT_URI = 'https://api.revue-de-presse.org/api/threads/oauth/callback';
 // A permission not asked for here cannot be spent later: the token carries
@@ -39,9 +44,36 @@ function openBrowser(url: string): void {
   }
 }
 
+function argValue(name: string): string | undefined {
+  const at = process.argv.indexOf(name);
+
+  return at >= 0 ? process.argv[at + 1] : undefined;
+}
+
 async function main(): Promise<void> {
   dotenvConfig({ path: ENV_PATH, quiet: true });
   const env = EnvSchema.parse(process.env);
+
+  // Second half: a callback URL pasted back from whoever opened the browser.
+  const pastedBack = argValue('--complete');
+  if (pastedBack !== undefined) {
+    let expected: string | undefined;
+    try {
+      expected = JSON.parse(await readFile(SESSION_PATH, 'utf8')).state;
+    } catch {
+      throw new Error('no pending authorization: run `make bootstrap-url` first');
+    }
+
+    const got = extractCode(pastedBack);
+    if (got.state !== undefined && got.state !== expected) {
+      throw new Error(`state mismatch - expected ${expected}, got ${got.state}`);
+    }
+
+    await finish(env, got.code);
+    await rm(SESSION_PATH, { force: true });
+
+    return;
+  }
 
   const state = randomBytes(16).toString('base64url');
   const url = authorizeUrl({
@@ -62,6 +94,9 @@ async function main(): Promise<void> {
   );
 
   if (process.argv.includes('--print-url')) {
+    await writeFile(SESSION_PATH, JSON.stringify({ state, at: new Date().toISOString() }), { mode: 0o600 });
+    process.stdout.write('Then: make bootstrap-complete CALLBACK="<the url you land on>"\n');
+
     return;
   }
 
@@ -80,6 +115,10 @@ async function main(): Promise<void> {
     rl.close();
   }
 
+  await finish(env, code);
+}
+
+async function finish(env: z.infer<typeof EnvSchema>, code: string): Promise<void> {
   const shortLived = await exchangeCode({
     appId:       env.THREADS_APP_ID,
     appSecret:   env.THREADS_APP_SECRET,
