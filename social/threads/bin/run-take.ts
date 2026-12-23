@@ -6,12 +6,16 @@
  *
  *   bin/run-take.ts --video-url https://…/media/<token>
  *   bin/run-take.ts --video-url … --seed 42     repeat an earlier take's rhythm
+ *   bin/run-take.ts --video-url … --no-record  start and stop the recorder yourself
  *
  * It also times each stage from the moment recording starts, and prints the
  * ranges `make cut` needs, so nobody has to watch a clock while presenting.
  */
 import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, statSync, unlinkSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
 
 import { beatMs, between, keystrokes, seeded, type Random } from '../src/studio/pacing.ts';
 
@@ -58,6 +62,63 @@ function run(command: string): Promise<{ code: number; output: string }> {
   });
 }
 
+const HERE = resolve(fileURLToPath(import.meta.url), '..', '..');
+const OUT_DIR = resolve(HERE, 'out', 'review');
+const RAW = resolve(OUT_DIR, 'full.mov');
+const SETTLE_MS = 1200;
+/** Measured: frames start about a quarter second after the process does. */
+const FIRST_FRAME_LAG_MS = 250;
+
+/**
+ * Starts the capture and reports when its first frame landed.
+ *
+ * screencapture holds its output until it is stopped, so the file stays empty
+ * for the whole take and its size says nothing about whether frames are
+ * landing. A refused permission does make the process exit at once, so the
+ * test that works is that it is still alive after a moment to settle.
+ */
+let stopRecorder: (() => Promise<void>) | undefined;
+
+/** Every way out of a take runs through here: a stray recorder keeps filming. */
+async function stopRecording(): Promise<void> {
+  const stop = stopRecorder;
+  stopRecorder = undefined;
+
+  if (stop !== undefined) {
+    await stop().catch(() => undefined);
+  }
+}
+
+async function startRecorder(): Promise<{ firstFrameAt: number; stop: () => Promise<void> }> {
+  mkdirSync(OUT_DIR, { recursive: true });
+
+  if (existsSync(RAW)) {
+    unlinkSync(RAW);
+  }
+
+  const spawnedAt = Date.now();
+  const child = spawn('screencapture', ['-C', '-v', RAW], { stdio: ['ignore', 'ignore', 'inherit'] });
+
+  await sleep(SETTLE_MS);
+
+  if (child.exitCode !== null) {
+    throw new Error('screencapture stopped before recording. Grant screen recording to this terminal.');
+  }
+
+  return {
+    firstFrameAt: spawnedAt + FIRST_FRAME_LAG_MS,
+    stop: async () => {
+      child.kill('SIGINT');
+      await new Promise((done) => child.on('close', done));
+      await sleep(600);
+
+      if (!existsSync(RAW) || statSync(RAW).size === 0) {
+        throw new Error(`the capture at ${RAW} is empty — the take was not recorded.`);
+      }
+    },
+  };
+}
+
 async function typeAndRun(random: Random, command: string): Promise<string> {
   await typeOut(random, command);
   await sleep(beatMs(random));
@@ -92,8 +153,19 @@ async function main(): Promise<number> {
   const seedArg = argValue('--seed');
   const random = seeded(seedArg === undefined ? Date.now() % 100000 : Number(seedArg));
 
-  await rl.question('Start the screen recording, then press return.\n> ').catch(() => '');
-  const startedAt = Date.now();
+  const driveRecorder = !process.argv.includes('--no-record');
+  let startedAt = Date.now();
+
+  if (driveRecorder) {
+    process.stdout.write('Starting the recording…\n');
+    const recorder = await startRecorder();
+    stopRecorder = recorder.stop;
+    startedAt = recorder.firstFrameAt;
+    process.stdout.write('Recording. The take begins now.\n\n');
+  } else {
+    await rl.question('Start the screen recording, then press return.\n> ').catch(() => '');
+    startedAt = Date.now();
+  }
   const since = (): number => (Date.now() - startedAt) / 1000;
   const marks: Record<string, [number, number]> = {};
 
@@ -141,7 +213,17 @@ async function main(): Promise<number> {
   marks.threads_delete = [deleteFrom, since()];
 
   const [authStart, authEnd] = marks.authorization;
-  process.stdout.write('\nTake finished. Stop the recording.\n\n');
+
+  if (!driveRecorder) {
+    process.stdout.write('\nTake finished. Stop the recording.\n\n');
+  } else {
+    process.stdout.write('\nTake finished. Stopping the recording…\n');
+    await stopRecording();
+    process.stdout.write('Transcoding…\n');
+    await run(`${JSON.stringify(resolve(HERE, 'bin', 'record-clip.sh'))} full --from ${JSON.stringify(RAW)}`);
+    process.stdout.write('\n');
+  }
+
   process.stdout.write('Cut the three clips with:\n\n');
 
   for (const name of ['threads_basic', 'threads_content_publish', 'threads_delete']) {
@@ -152,18 +234,34 @@ async function main(): Promise<number> {
     );
   }
 
-  process.stdout.write('\nThe ranges start from the return you pressed, so trim or pad by a\n');
-  process.stdout.write('second or two once you have watched the capture back.\n');
+  process.stdout.write(
+    !driveRecorder
+      ? '\nThe ranges start from the return you pressed, so trim or pad by a\nsecond or two once you have watched the capture back.\n'
+      : '\nThe ranges are measured from the first recorded frame. Watch the\ncapture back before cutting, and nudge them if a stage reads tight.\n',
+  );
 
   return 0;
 }
 
+// ctrl-c is the likeliest way a take ends early, and the one most apt to
+// leave a recorder filming an unattended screen.
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    void stopRecording().finally(() => {
+      rl.close();
+      process.exit(130);
+    });
+  });
+}
+
 main().then(
-  (code) => {
+  async (code) => {
+    await stopRecording();
     rl.close();
     process.exit(code);
   },
-  (error: unknown) => {
+  async (error: unknown) => {
+    await stopRecording();
     rl.close();
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
     process.exit(1);
