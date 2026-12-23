@@ -157,3 +157,14 @@ export function cleanPastedAnswer(answer: string): string {
     .replace(/#_?$/, '');
 }
 
+
+/**
+ * MM:SS. Rounds once, to the whole second, and derives both halves from that:
+ * rounding the seconds while flooring the minutes separately turns 119.6 into
+ * "1:00", a range that then reads as ending before it starts.
+ */
+export function formatStamp(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds));
+
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}

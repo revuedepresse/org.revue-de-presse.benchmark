@@ -23,6 +23,7 @@ import {
   fragments,
   keystrokes,
   cleanPastedAnswer,
+  formatStamp,
   reachForClipboardMs,
   seeded,
   type Random,
@@ -39,7 +40,7 @@ function argValue(name: string): string | undefined {
 }
 
 function stamp(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, '0')}`;
+  return formatStamp(seconds);
 }
 
 async function typeOut(random: Random, command: string): Promise<void> {

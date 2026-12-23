@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cleanPastedAnswer } from './pacing.ts';
+import { cleanPastedAnswer, formatStamp } from './pacing.ts';
 
 const URL_ = 'https://api.example.org/api/threads/oauth/callback?code=AQIUGjw123&state=xyz';
 
@@ -33,5 +33,31 @@ describe('cleanPastedAnswer', () => {
 
   it('reports an empty paste as empty', () => {
     expect(cleanPastedAnswer('\u001b[200~\u001b[201~')).toBe('');
+  });
+});
+
+describe('formatStamp', () => {
+  it('rounds once, so a value just under a minute does not lose it', () => {
+    expect(formatStamp(119.6)).toBe('2:00');
+    expect(formatStamp(59.7)).toBe('1:00');
+    expect(formatStamp(179.9)).toBe('3:00');
+  });
+
+  it('formats the ordinary cases', () => {
+    expect(formatStamp(0)).toBe('0:00');
+    expect(formatStamp(9)).toBe('0:09');
+    expect(formatStamp(61)).toBe('1:01');
+    expect(formatStamp(125.2)).toBe('2:05');
+  });
+
+  it('never prints a negative stamp', () => {
+    expect(formatStamp(-3)).toBe('0:00');
+  });
+
+  it('keeps a range in order across a minute boundary', () => {
+    const [from, to] = [103.4, 119.6];
+
+    expect(formatStamp(from) < formatStamp(to)).toBe(true);
+    expect(formatStamp(to)).toBe('2:00');
   });
 });
