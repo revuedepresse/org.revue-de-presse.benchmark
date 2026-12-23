@@ -22,6 +22,7 @@ import {
   between,
   fragments,
   keystrokes,
+  cleanPastedAnswer,
   reachForClipboardMs,
   seeded,
   type Random,
@@ -153,7 +154,7 @@ async function handOver(prompt: string): Promise<string> {
   const answer = await rl.question(`  >> your turn — ${prompt}\n  >> `).catch(() => '');
   process.stdout.write('\n');
 
-  return answer.trim();
+  return cleanPastedAnswer(answer);
 }
 
 async function main(): Promise<number> {
@@ -195,6 +196,15 @@ async function main(): Promise<number> {
 
   if (callback === '') {
     process.stderr.write('nothing pasted — the take cannot continue without the callback.\n');
+
+    return 65;
+  }
+
+  if (!/[?&]code=/.test(callback) || !/[?&]state=/.test(callback)) {
+    process.stderr.write(
+      `that does not look like the callback URL — it carries no code and state:\n  ${callback.slice(0, 120)}\n` +
+        'Press "Copy the callback link" on the page you landed on, then paste that.\n',
+    );
 
     return 65;
   }

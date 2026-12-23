@@ -141,3 +141,19 @@ export function fragments(command: string): Fragment[] {
 export function reachForClipboardMs(random: Random): number {
   return between(random, 520, 1300);
 }
+
+/**
+ * A terminal in bracketed-paste mode wraps what is pasted in escape markers,
+ * and readline hands them back as part of the answer. Stripping control bytes
+ * also covers the stray characters a long URL can pick up on its way through
+ * a clipboard.
+ */
+export function cleanPastedAnswer(answer: string): string {
+  return answer
+    .replace(/\u001b\[20[01]~/g, '')
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .replace(/#_?$/, '');
+}
+
