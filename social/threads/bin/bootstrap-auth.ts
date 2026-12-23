@@ -82,9 +82,9 @@ async function main(): Promise<void> {
     `\nAuthorizing Threads app ${env.THREADS_APP_ID}.\n` +
     `\nSign in as @revue_2_presse and approve: ${SCOPES.join(', ')}\n\n` +
     `The redirect lands on:\n  ${env.THREADS_REDIRECT_URI}\n\n` +
-    `That page renders the code and state. Threads appends "#_" to the URL;\n` +
-    `it is harmless and stripped here. The code is single-use and expires in\n` +
-    `an hour, so finish this prompt rather than coming back to it.\n\n` +
+    `That page offers a copy button: press it, then paste the result here.\n` +
+    `The code is single-use and expires in an hour, so finish this prompt\n` +
+    `rather than coming back to it.\n\n` +
     `Authorize URL:\n${url}\n\n`,
   );
 
