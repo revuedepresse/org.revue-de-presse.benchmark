@@ -9,6 +9,10 @@
 #
 #   bin/cut-clip.sh threads_delete out/review/full.mp4 0:04-0:48 2:10-2:35
 #
+# CROP trims the frame to w:h:x:y, for keeping a desktop out of a clip:
+#
+#   CROP=3024:1752:0:136 bin/cut-clip.sh threads_basic …
+#
 # MAX_MB overrides the size ceiling (default 50).
 
 set -euo pipefail
@@ -18,6 +22,7 @@ master="${2:-}"
 auth_range="${3:-}"
 use_range="${4:-}"
 max_mb="${MAX_MB:-50}"
+crop="${CROP:-}"
 
 if [[ -z "$name" || -z "$master" || -z "$auth_range" || -z "$use_range" ]]; then
   echo "usage: $(basename "$0") <name> <master> <auth-range> <use-range>" >&2
@@ -94,18 +99,28 @@ done
 (( auth_end > auth_start )) || { echo "the authorization range falls past the capture." >&2; exit 64; }
 (( use_end > use_start )) || { echo "the use range falls past the capture." >&2; exit 64; }
 
+if [[ -n "$crop" && ! "$crop" =~ ^[0-9]+:[0-9]+:[0-9]+:[0-9]+$ ]]; then
+  echo "CROP must read w:h:x:y in whole pixels: got '$crop'" >&2
+  exit 64
+fi
+
+crop_filter=""
+if [[ -n "$crop" ]]; then
+  crop_filter=",crop=$crop"
+fi
+
 out_dir="$(cd "$(dirname "$0")/.." && pwd)/out/review"
 mkdir -p "$out_dir"
 final="$out_dir/$name.mp4"
 rm -f "$final"
 
-echo "Cutting $name: authorization ${auth_range}, use ${use_range}…"
+echo "Cutting $name: authorization ${auth_range}, use ${use_range}${crop:+, cropped to $crop}…"
 
 # Re-encoding, not stream-copying: a copy would start the clip at the nearest
 # keyframe before the range and show seconds the range excluded.
 ffmpeg -nostdin -loglevel error -y -i "$master" -filter_complex "
-  [0:v]trim=start=${auth_start}:end=${auth_end},setpts=PTS-STARTPTS[a];
-  [0:v]trim=start=${use_start}:end=${use_end},setpts=PTS-STARTPTS[b];
+  [0:v]trim=start=${auth_start}:end=${auth_end},setpts=PTS-STARTPTS${crop_filter}[a];
+  [0:v]trim=start=${use_start}:end=${use_end},setpts=PTS-STARTPTS${crop_filter}[b];
   [a][b]concat=n=2:v=1:a=0[v]" \
   -map "[v]" -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p \
   -movflags +faststart "$final"

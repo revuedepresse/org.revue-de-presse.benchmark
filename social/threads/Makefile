@@ -45,7 +45,7 @@ prepare: ## Transcode a capture made elsewhere: make prepare FROM=~/Desktop/clip
 
 # make cut NAME=threads_delete FROM=out/review/full.mp4 AUTH=0:04-0:48 USE=2:10-2:35
 cut: ## Cut one permission's clip from the master take (NAME FROM AUTH USE)
-	@bin/cut-clip.sh "$(NAME)" "$(FROM)" "$(AUTH)" "$(USE)"
+	@CROP="$(CROP)" bin/cut-clip.sh "$(NAME)" "$(FROM)" "$(AUTH)" "$(USE)"
 
 check: ## Typecheck and run the tests
 	@pnpm --silent typecheck && pnpm --silent test:run
