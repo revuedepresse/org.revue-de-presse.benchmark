@@ -5,6 +5,7 @@
  *   bin/demo-type.ts 'make test-calls VIDEO_URL=…'
  *   DEMO_CMD='echo "quoted"' bin/demo-type.ts
  *   bin/demo-type.ts --dry 'make publish'        type it, run nothing
+ *   bin/demo-type.ts --typos 'make publish'      mistype and correct, now and then
  *   bin/demo-type.ts --seed 7 'make bootstrap'   repeat an earlier take's rhythm
  *
  * A pasted command appears in one frame and reads as a machine driving the
@@ -14,7 +15,15 @@
  */
 import { spawn } from 'node:child_process';
 
-import { beatMs, between, keystrokes, seeded, type Random } from '../src/studio/pacing.ts';
+import {
+  beatMs,
+  between,
+  fragments,
+  keystrokes,
+  reachForClipboardMs,
+  seeded,
+  type Random,
+} from '../src/studio/pacing.ts';
 
 /** Keys that sit next to each other are the ones a hand confuses. */
 const NEIGHBOURS: Record<string, string> = {
@@ -31,20 +40,28 @@ function argValue(name: string): string | undefined {
 }
 
 async function typeOut(random: Random, command: string, typoRate: number): Promise<void> {
-  for (const stroke of keystrokes(random, command)) {
-    await sleep(stroke.delay);
-
-    const slip = NEIGHBOURS[stroke.char.toLowerCase()];
-
-    if (slip !== undefined && random() < typoRate) {
-      process.stdout.write(slip);
-      await sleep(between(random, 160, 480));
-      // \b overwrites rather than deletes: the space is what clears the glyph.
-      process.stdout.write('\b \b');
-      await sleep(between(random, 90, 260));
+  for (const fragment of fragments(command)) {
+    if (fragment.pasted) {
+      await sleep(reachForClipboardMs(random));
+      process.stdout.write(fragment.text);
+      continue;
     }
 
-    process.stdout.write(stroke.char);
+    for (const stroke of keystrokes(random, fragment.text)) {
+      await sleep(stroke.delay);
+
+      const slip = NEIGHBOURS[stroke.char.toLowerCase()];
+
+      if (slip !== undefined && random() < typoRate) {
+        process.stdout.write(slip);
+        await sleep(between(random, 160, 480));
+        // \b overwrites rather than deletes: the space is what clears the glyph.
+        process.stdout.write('\b \b');
+        await sleep(between(random, 90, 260));
+      }
+
+      process.stdout.write(stroke.char);
+    }
   }
 }
 
@@ -71,7 +88,10 @@ async function main(): Promise<number> {
   }
 
   const random = seeded(seedArg === undefined ? Date.now() % 100000 : Number(seedArg));
-  const typoRate = process.argv.includes('--no-typos') ? 0 : 0.015;
+  // Off by default: the erase relies on the terminal interpreting \b, which
+  // a recording through anything else renders as a stray character that stays
+  // on screen for the rest of the take.
+  const typoRate = process.argv.includes('--typos') ? 0.015 : 0;
 
   process.stdout.write(`${process.env.DEMO_PROMPT ?? '$ '}`);
   await typeOut(random, command, typoRate);

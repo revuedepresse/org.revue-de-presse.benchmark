@@ -17,7 +17,15 @@ import { resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 
-import { beatMs, between, keystrokes, seeded, type Random } from '../src/studio/pacing.ts';
+import {
+  beatMs,
+  between,
+  fragments,
+  keystrokes,
+  reachForClipboardMs,
+  seeded,
+  type Random,
+} from '../src/studio/pacing.ts';
 
 const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 
@@ -36,9 +44,18 @@ function stamp(seconds: number): string {
 async function typeOut(random: Random, command: string): Promise<void> {
   process.stdout.write('$ ');
 
-  for (const stroke of keystrokes(random, command)) {
-    await sleep(stroke.delay);
-    process.stdout.write(stroke.char);
+  for (const fragment of fragments(command)) {
+    if (fragment.pasted) {
+      // A pasted value lands whole, after the pause it takes to fetch it.
+      await sleep(reachForClipboardMs(random));
+      process.stdout.write(fragment.text);
+      continue;
+    }
+
+    for (const stroke of keystrokes(random, fragment.text)) {
+      await sleep(stroke.delay);
+      process.stdout.write(stroke.char);
+    }
   }
 
   await sleep(between(random, 320, 900));

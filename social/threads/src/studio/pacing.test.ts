@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { approach, beatMs, dwellMs, glideMs, keystrokes, seeded } from './pacing.ts';
+import { approach, beatMs, dwellMs, fragments, glideMs, keystrokes, seeded } from './pacing.ts';
 
 describe('pacing', () => {
   it('repeats a take exactly when the seed is repeated', () => {
@@ -60,5 +60,36 @@ describe('pacing', () => {
     expect(dwellMs(random)).toBeLessThanOrEqual(430);
     expect(beatMs(random)).toBeGreaterThanOrEqual(650);
     expect(beatMs(random)).toBeLessThanOrEqual(1400);
+  });
+});
+
+describe('fragments', () => {
+  it('pastes a media URL rather than typing it', () => {
+    const parts = fragments('make test-calls VIDEO_URL=https://api.example.org/api/threads/media/exampleMediaToken0123456789abcdef KEEP=1');
+
+    expect(parts.filter((p) => p.pasted).map((p) => p.text)).toEqual([
+      'https://api.example.org/api/threads/media/exampleMediaToken0123456789abcdef',
+    ]);
+  });
+
+  it('pastes a long numeric id', () => {
+    expect(fragments('make delete-post POST_ID=12345678901234567')).toEqual([
+      { text: 'make delete-post POST_ID=', pasted: false },
+      { text: '12345678901234567', pasted: true },
+    ]);
+  });
+
+  it('types a command that holds nothing opaque', () => {
+    expect(fragments('make bootstrap-url')).toEqual([{ text: 'make bootstrap-url', pasted: false }]);
+  });
+
+  it('types short words and numbers, which a hand would', () => {
+    expect(fragments('make take SEED=42').every((p) => !p.pasted)).toBe(true);
+  });
+
+  it('loses nothing: the fragments rebuild the command', () => {
+    const command = 'make test-calls VIDEO_URL=https://x.example/abcdefghijklmnopqrstuvwxyz TEXT="a b" KEEP=1';
+
+    expect(fragments(command).map((p) => p.text).join('')).toBe(command);
   });
 });

@@ -104,3 +104,40 @@ export function keystrokes(
 export function beatMs(random: Random): number {
   return between(random, 650, 1400);
 }
+
+export type Fragment = { text: string; pasted: boolean };
+
+/**
+ * Nobody types a 32-character opaque token by hand, and nobody who did would
+ * get it right first time. Splitting a command into what a person types and
+ * what they paste is what makes a demonstration believable: the prose is
+ * typed, the URL and the long id arrive whole.
+ */
+const PASTED = /(https?:\/\/\S+|\b[0-9]{9,}\b|\b[A-Za-z0-9_-]{24,}\b)/g;
+
+export function fragments(command: string): Fragment[] {
+  const parts: Fragment[] = [];
+  let at = 0;
+
+  for (const match of command.matchAll(PASTED)) {
+    const start = match.index;
+
+    if (start > at) {
+      parts.push({ text: command.slice(at, start), pasted: false });
+    }
+
+    parts.push({ text: match[0], pasted: true });
+    at = start + match[0].length;
+  }
+
+  if (at < command.length) {
+    parts.push({ text: command.slice(at), pasted: false });
+  }
+
+  return parts.length > 0 ? parts : [{ text: command, pasted: false }];
+}
+
+/** Finding the value, switching window and pressing paste: not instant. */
+export function reachForClipboardMs(random: Random): number {
+  return between(random, 520, 1300);
+}
