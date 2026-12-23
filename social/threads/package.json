@@ -12,7 +12,8 @@
     "publish:dry": "PUBLISH_MODE=dry tsx bin/publish-video.ts",
     "test-calls": "tsx bin/api-test-calls.ts",
     "delete-post": "tsx bin/delete-post.ts",
-    "demo": "tsx bin/demo-type.ts"
+    "demo": "tsx bin/demo-type.ts",
+    "take": "tsx bin/run-take.ts"
   },
   "dependencies": {
     "@revue-de-presse/social-shared": "workspace:*",

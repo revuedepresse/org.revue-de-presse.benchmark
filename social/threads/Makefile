@@ -30,6 +30,9 @@ publish: ## Publish a video. This posts publicly.
 delete-post: ## Take down one post: make delete-post POST_ID=<id>
 	@pnpm --silent delete-post -- "$(POST_ID)"
 
+take: ## Run the App Review take, pausing for you to click: make take VIDEO_URL=<url>
+	@pnpm --silent take -- --video-url "$(VIDEO_URL)" $(if $(SEED),--seed $(SEED))
+
 demo: export DEMO_CMD = $(CMD)
 demo: ## Type a command on camera the way a hand would, then run it: make demo CMD='make bootstrap'
 	@pnpm --silent demo -- $(if $(SEED),--seed $(SEED))
@@ -47,4 +50,4 @@ cut: ## Cut one permission's clip from the master take (NAME FROM AUTH USE)
 check: ## Typecheck and run the tests
 	@pnpm --silent typecheck && pnpm --silent test:run
 
-.PHONY: help install bootstrap bootstrap-url bootstrap-complete test-calls test-call publish-dry publish record prepare cut delete-post demo check
+.PHONY: help install bootstrap bootstrap-url bootstrap-complete test-calls test-call publish-dry publish record prepare cut delete-post demo take check
