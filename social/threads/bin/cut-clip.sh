@@ -60,12 +60,39 @@ use_start="$RANGE_START"
 use_end="$RANGE_END"
 
 duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$master" | cut -d. -f1)
+
+# A capture runs a little shorter than the wall clock that timed it, so a
+# range built from stage timings can end a second or two past the last frame.
+# That is a rounding difference, not a mistaken range: clamp it and say so.
+readonly OVERRUN_TOLERANCE=3
+
+clamp_end() {
+  local value="$1" label="$2"
+
+  if (( value <= duration )); then
+    echo "$value"
+    return
+  fi
+
+  if (( value - duration <= OVERRUN_TOLERANCE )); then
+    echo "the $label range ends ${value}s into a ${duration}s capture; using its last frame." >&2
+    echo "$duration"
+    return
+  fi
+
+  echo "the capture is ${duration}s long; ${value}s is well past its end." >&2
+  exit 64
+}
+
+auth_end="$(clamp_end "$auth_end" authorization)"
+use_end="$(clamp_end "$use_end" use)"
+
 for boundary in "$auth_end" "$use_end"; do
-  (( boundary <= duration )) || {
-    echo "the capture is ${duration}s long; ${boundary}s is past its end." >&2
-    exit 64
-  }
+  (( boundary <= duration )) || exit 64
 done
+
+(( auth_end > auth_start )) || { echo "the authorization range falls past the capture." >&2; exit 64; }
+(( use_end > use_start )) || { echo "the use range falls past the capture." >&2; exit 64; }
 
 out_dir="$(cd "$(dirname "$0")/.." && pwd)/out/review"
 mkdir -p "$out_dir"
