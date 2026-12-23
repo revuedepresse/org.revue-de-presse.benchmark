@@ -179,7 +179,11 @@ async function main(): Promise<number> {
     const recorder = await startRecorder();
     stopRecorder = recorder.stop;
     startedAt = recorder.firstFrameAt;
-    process.stdout.write('Recording. The take begins now.\n\n');
+
+    // Whatever preceded the take is not part of it, and a previous attempt's
+    // scrollback carries its own callback URL. 3J drops the scrollback, not
+    // just the screen, so scrolling up during the take reveals nothing.
+    process.stdout.write('\u001b[3J\u001b[2J\u001b[H');
   } else {
     await rl.question('Start the screen recording, then press return.\n> ').catch(() => '');
     startedAt = Date.now();
