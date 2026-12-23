@@ -27,7 +27,7 @@
     "@zxcvbn-ts/language-fr": "^4.1.3",
     "histoire": "^0.17.17",
     "playwright": "^1.64.0",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.0.3",
     "vue": "^3.5.44"
   }
