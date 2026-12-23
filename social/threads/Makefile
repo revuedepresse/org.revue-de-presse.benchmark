@@ -27,13 +27,27 @@ publish-dry: ## Check a video URL is reachable, create nothing
 publish: ## Publish a video. This posts publicly.
 	@PUBLISH_MODE=live pnpm --silent publish -- --video-url "$(VIDEO_URL)" --text "$(TEXT)"
 
+delete-post: ## Take down one post: make delete-post POST_ID=<id>
+	@pnpm --silent delete-post -- "$(POST_ID)"
+
+take: ## Run the App Review take, pausing for you to click: make take VIDEO_URL=<url>
+	@pnpm --silent take -- --video-url "$(VIDEO_URL)" $(if $(SEED),--seed $(SEED))
+
+demo: export DEMO_CMD = $(CMD)
+demo: ## Type a command on camera the way a hand would, then run it: make demo CMD='make bootstrap'
+	@pnpm --silent demo -- $(if $(SEED),--seed $(SEED))
+
 record: ## Capture the App Review screencast (name=authorization|publish|full)
 	@bin/record-clip.sh $(or $(NAME),full) $(or $(SECONDS),240)
 
 prepare: ## Transcode a capture made elsewhere: make prepare FROM=~/Desktop/clip.mov
 	@bin/record-clip.sh $(or $(NAME),full) --from "$(FROM)"
 
+# make cut NAME=threads_delete FROM=out/review/full.mp4 AUTH=0:04-0:48 USE=2:10-2:35
+cut: ## Cut one permission's clip from the master take (NAME FROM AUTH USE)
+	@CROP="$(CROP)" bin/cut-clip.sh "$(NAME)" "$(FROM)" "$(AUTH)" "$(USE)"
+
 check: ## Typecheck and run the tests
 	@pnpm --silent typecheck && pnpm --silent test:run
 
-.PHONY: help install bootstrap bootstrap-url bootstrap-complete test-calls test-call publish-dry publish record prepare check
+.PHONY: help install bootstrap bootstrap-url bootstrap-complete test-calls test-call publish-dry publish record prepare cut delete-post demo take check

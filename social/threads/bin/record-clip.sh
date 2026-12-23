@@ -64,8 +64,10 @@ else
   echo "Recording '$name' — ctrl-c to stop, or it stops after ${limit_seconds}s."
   echo "Start the flow now."
 
+  # -C keeps the pointer in the footage: without it a reviewer watches
+  # buttons depress with nothing on screen to depress them.
   # screencapture exits non-zero when interrupted; that is the normal stop.
-  screencapture -v -V "$limit_seconds" "$raw" || true
+  screencapture -C -v -V "$limit_seconds" "$raw" || true
 
   [[ -s "$raw" ]] || {
     echo "no footage captured. Grant screen recording to this terminal, or" >&2
