@@ -52,8 +52,6 @@ const siteToday = computed(() => {
 // The day in progress, as opposed to the settled day `/` shows.
 const isLive = computed(() => parseLivePath(route.path) !== undefined);
 
-// The live link carries the list the reader is on, so following it does not
-// silently put them back on the French media.
 const liveHref = computed(() => livePath(sourcesList.value ?? publisherListFromQuery(route.query.liste)));
 
 const liveListLabel = computed(() => {
@@ -137,8 +135,6 @@ const headTextFor = (title: string, description: string, canonical: string) => (
 
 useHead(() => {
   if (isLive.value) {
-    // Each roster of the day in progress is its own address, so each names
-    // itself rather than the French media's.
     const canonical = liveUrlFor(parseLivePath(route.path)?.list ?? 'fr');
 
     return {

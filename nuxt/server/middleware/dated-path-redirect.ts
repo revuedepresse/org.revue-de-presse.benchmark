@@ -52,9 +52,8 @@ export const redirectTargetFor = (
     `${variantPath({ day: parsed.day, list, ranking })}` +
     `${parsed.markdown ? MARKDOWN_SUFFIX : ''}`;
 
-  // The path, not the query, decides whether to redirect. A target that drops
-  // a retired parameter without moving the path has it put back by the layer
-  // in front of this one, and the request arrives again unchanged.
+  // Only a change of path is a redirect: a target that merely drops a retired
+  // parameter has it put back by the layer in front of this one.
   return target === path ? undefined : `${target}${rest}`;
 };
 
