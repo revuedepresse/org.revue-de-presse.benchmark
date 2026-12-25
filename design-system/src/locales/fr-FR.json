@@ -205,5 +205,6 @@
   "offline.notice.title": "Hors connexion",
   "offline.notice.detail": "Vous lisez ce qui a déjà été téléchargé avant perte de connectivité.",
   "offline.notice.detail-at": "Classement téléchargé à {time}.",
-  "offline.badge.label": "Hors connexion"
+  "offline.badge.label": "Hors connexion",
+  "alert.empty.could-not-read": "Les publications de cette journée n'ont pas pu être chargées. Réessayez dans un instant."
 }
