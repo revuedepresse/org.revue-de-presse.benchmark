@@ -2,15 +2,15 @@
 // HTML page, rendered for an agent rather than a browser.
 //
 //   /2026-12-11/actualites-du-jeudi-11-decembre-2026.md
-//   /2026-12-11/actualites-du-jeudi-11-decembre-2026.md?liste=coop-medias
-//   /2026-12-11/actualites-du-jeudi-11-decembre-2026.md?classement=premiere-mesure
+//   /2026-12-11/actualites-du-jeudi-11-decembre-2026/coop-medias.md
+//   /2026-12-11/actualites-du-jeudi-11-decembre-2026/premiere-mesure.md
 //
 // Middleware, not a server route, and that is load-bearing: a Nitro route at
 // this path would take precedence over the Nuxt page and the HTML version
 // would stop rendering. Middleware returns undefined for everything that is
 // not a `.md` address, leaving those requests to Nuxt untouched.
 
-import { defineEventHandler, getQuery, setResponseHeader, setResponseStatus } from 'h3';
+import { defineEventHandler, setResponseHeader, setResponseStatus } from 'h3';
 import {
   MARKDOWN_CONTENT_TYPE,
   canonicalForMarkdown,
@@ -18,8 +18,6 @@ import {
   parseDatedPath,
   type DayVariant,
 } from '../../utils/addresses';
-import { publisherListFromQuery } from '../../utils/publisher-lists';
-import { selectedRankingChoice } from '../../utils/rankings';
 import { renderMarkdownDigest } from '../../utils/markdown-digest';
 import { fetchDigestPosts } from '../utils/highlights';
 import { logger } from '../utils/logger';
@@ -32,6 +30,16 @@ const log = logger.child({ middleware: 'markdown-variant' });
 // an upstream correction to a closed day has to be able to reach readers.
 const CLOSED_DAY_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 const OPEN_DAY_MAX_AGE = 60 * 15; // 15 minutes
+
+// The reading a Markdown address names, or undefined when the address is not
+// one. The reading comes from the path: the query spelling it used to come
+// from is retired and redirected before this middleware runs, so reading the
+// query here would serve the default digest under every list's address.
+export const variantForMarkdownPath = (pathname: string): DayVariant | undefined => {
+  const parsed = parseDatedPath(pathname);
+  if (!parsed || !parsed.markdown) return undefined;
+  return { day: parsed.day, list: parsed.list, ranking: parsed.ranking };
+};
 
 export const dayIsClosed = (day: string, nowMs: number = Date.now()): boolean => {
   const end = new Date(`${day}T00:00:00.000Z`);
@@ -57,16 +65,12 @@ export default defineEventHandler(async (event) => {
     return `No digest at ${pathname}\n`;
   }
 
-  const query = getQuery(event);
   const config = useRuntimeConfig();
   const defaultRanking = (config.public?.defaultRanking as string) ?? undefined;
 
-  const list = publisherListFromQuery(query.liste);
-  const variant: DayVariant = {
-    day: parsed.day,
-    list,
-    ranking: selectedRankingChoice(query.classement, defaultRanking),
-  };
+  const variant = variantForMarkdownPath(pathname);
+  if (!variant) return;
+  const list = variant.list;
 
   const apiBaseUrl = config.apiBaseUrl as string | undefined;
   if (!apiBaseUrl) {
@@ -81,7 +85,7 @@ export default defineEventHandler(async (event) => {
     apiBaseUrl,
     day: parsed.day,
     list,
-    rankingQuery: typeof query.classement === 'string' ? query.classement : undefined,
+    rankingQuery: variant.ranking,
     defaultRanking,
   });
 
