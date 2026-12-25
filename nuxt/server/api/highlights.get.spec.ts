@@ -115,7 +115,6 @@ describe('GET /api/highlights (Nitro proxy)', () => {
     expect(observedUrls[1]).not.toContain('list=');
     expect(observedUrls[2]).toContain(`list=${uidForList('coop-medias')}`);
     expect(observedUrls[3]).toContain(`list=${uidForList('fr-coop-medias')}`);
-    // The reader's word for a list never reaches the API.
     expect(observedUrls[2]).not.toContain('list=coop-medias');
     expect(observedUrls[3]).not.toContain('list=fr-coop-medias');
   });

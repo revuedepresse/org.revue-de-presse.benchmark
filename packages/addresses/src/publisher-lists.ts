@@ -10,9 +10,8 @@ export type PublisherList = {
   // The segment this list takes in an address, empty for the default. This is
   // what a reader sees.
   slug: string;
-  // How the API is asked for this list: opaque and stable, so a change of
-  // label, membership or underlying Bluesky lists does not move it. Minted by
-  // the API, restated here because it is the contract between the two.
+  // How the API is asked for this list. Minted there and restated here: the
+  // two copies are the contract between them.
   uid: string;
   firstDay: [year: number, month: number, day: number];
 };
@@ -54,9 +53,7 @@ export function isPublisherListId(value: unknown): value is PublisherListId {
   return typeof value === 'string' && (PUBLISHER_LIST_IDS as string[]).includes(value);
 }
 
-// How the API is asked for a list. Not the slug, which is a reader's word for
-// it, and not the id, which the API still accepts but which names a scheme
-// rather than a reading.
+// How the API is asked for a list: neither the slug nor the id.
 export function uidForList(id: PublisherListId): string {
   const list = PUBLISHER_LISTS.find((candidate) => candidate.id === id);
   if (!list) throw new Error(`No publisher list is declared for "${id}".`);
