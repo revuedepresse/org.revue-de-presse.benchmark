@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { uidForList } from '../../utils/publisher-lists';
 
 declare const globalThis: any;
 
@@ -112,8 +113,10 @@ describe('GET /api/highlights (Nitro proxy)', () => {
 
     expect(observedUrls[0]).not.toContain('list=');
     expect(observedUrls[1]).not.toContain('list=');
-    expect(observedUrls[2]).toContain('list=coop-medias');
-    expect(observedUrls[3]).toContain('list=fr-coop-medias');
+    expect(observedUrls[2]).toContain(`list=${uidForList('coop-medias')}`);
+    expect(observedUrls[3]).toContain(`list=${uidForList('fr-coop-medias')}`);
+    expect(observedUrls[2]).not.toContain('list=coop-medias');
+    expect(observedUrls[3]).not.toContain('list=fr-coop-medias');
   });
 
 

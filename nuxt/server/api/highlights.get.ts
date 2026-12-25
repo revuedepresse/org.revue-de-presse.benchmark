@@ -1,4 +1,4 @@
-import { PUBLISHER_LIST_IDS, isPublisherListId } from '../../utils/publisher-lists';
+import { PUBLISHER_LIST_IDS, isPublisherListId, uidForList } from '../../utils/publisher-lists';
 import { RANKINGS, isRanking } from '../../utils/rankings';
 import { getApiToken, refreshApiToken } from '../utils/apiToken';
 import { logger } from '../utils/logger';
@@ -82,9 +82,9 @@ export default defineEventHandler(async (event) => {
   url.searchParams.set('endDate', endDate);
   url.searchParams.set('itemsPerPage', '10');
   // The French media are what the API ranks without being asked, so only the
-  // other lists are named.
+  // other lists are named — by uid, which is how the API is asked for a list.
   if (list !== undefined && list !== 'fr') {
-    url.searchParams.set('list', list);
+    url.searchParams.set('list', uidForList(list));
   }
   if (ranking !== undefined) {
     url.searchParams.set('ranking', ranking);
