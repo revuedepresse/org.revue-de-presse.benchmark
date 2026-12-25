@@ -66,7 +66,7 @@ test.describe('/lettre-quotidienne', () => {
 test('/lettre-quotidienne-coop-medias opens on the Coop-médias letter', async ({ page }) => {
   await page.goto('/lettre-quotidienne-coop-medias');
   await expect(appShell(page)).toBeVisible();
-  await expect(radio(page, 'medias-societaires-coop-medias')).toBeChecked();
+  await expect(radio(page, 'coop-medias')).toBeChecked();
   const body = await submitAndCapture(page);
   expect(body.getAll('edition')).toEqual(['coop-medias']);
 });

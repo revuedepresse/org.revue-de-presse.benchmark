@@ -27,7 +27,7 @@ test('offers both lists together and asks the API for the combined list', async 
   }
 
   const highlights = page.waitForRequest(
-    (r) => r.url().includes('/api/highlights') && r.url().includes('list=medias-francais-et-coop-medias'),
+    (r) => r.url().includes('/api/highlights') && r.url().includes('list=presse-francaise-et-medias-societaires-coop-medias'),
   );
   await listOption(page, 'Médias français + Coop-médias').click();
   await highlights;
@@ -44,7 +44,7 @@ test('offers both lists together and asks the API for the combined list', async 
 
 test('the server renders the list the path names, on the very first visit', async ({ request }) => {
   const html = await (await request.get(`${DAY}/medias-societaires-coop-medias`)).text();
-  expect(html).toContain('[liste coop-medias]');
+  expect(html).toContain('[liste medias-societaires-coop-medias]');
   expect(html).toContain('Coop-médias');
 });
 
@@ -85,7 +85,7 @@ test('a retired query that names what the path already says is answered, not red
 test('the highlights proxy forwards a list other than the French media', async ({ request }) => {
   const body = await (await request.get('/api/highlights?startDate=2026-05-01&endDate=2026-05-01&list=coop-medias')).json();
   expect(body.statuses.length).toBeGreaterThan(0);
-  for (const status of body.statuses) expect(status.text).toContain('[liste coop-medias]');
+  for (const status of body.statuses) expect(status.text).toContain('[liste medias-societaires-coop-medias]');
 });
 
 test('the French media need no list: the proxy names none', async ({ request }) => {
@@ -97,7 +97,7 @@ test('the French media need no list: the proxy names none', async ({ request }) 
 test('the posts and their sources follow the selected list', async ({ page, isMobile }) => {
   await page.goto(`${DAY}/medias-societaires-coop-medias`);
   await expect(appShell(page)).toBeVisible();
-  await expect(postCards(page).first()).toContainText('[liste coop-medias]');
+  await expect(postCards(page).first()).toContainText('[liste medias-societaires-coop-medias]');
   if (isMobile) await page.locator('.rdp-calendar-action-bar__filters').click();
   await expect(listOption(page, 'Coop-médias')).toHaveAttribute('aria-current', 'true');
 });
