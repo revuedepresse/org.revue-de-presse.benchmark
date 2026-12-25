@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { redirectTargetFor } from './dated-path-redirect';
+import { redirectTargetFor, requestTargetFor } from './dated-path-redirect';
 import { localizeDate } from '../../utils/addresses';
 
 const DAY = '2026-12-11';
@@ -96,14 +96,12 @@ describe('redirectTargetFor', () => {
     );
   });
 
-  // The gate and the page must read the same string. On the node preset the
-  // runtime decodes before middleware runs, so this never fires there and the
-  // encoded spelling answers 200 with the plain canonical; an adapter that
-  // hands over the raw target gets the redirect instead of a silent second
-  // address. Asserted on the raw form because that is the input in question.
+  // Asserted on the raw form because that is the input in question: the gate
+  // has to read the target as it arrived, not as the runtime rewrote it.
   it('recognises a percent-encoded segment and names its plain spelling', () => {
     expect(redirectTargetFor(`${DATED}/coop%2Dmedias`, {})).toBe(`${DATED}/coop-medias`);
     expect(redirectTargetFor(`${DATED}/co%6Fp-medias`, {})).toBe(`${DATED}/coop-medias`);
+    expect(redirectTargetFor(`/${DAY}/actualites-du-${SUFFIX.replace(/-/g, '%2D')}`, {})).toBe(DATED);
   });
 
   // Finding 5: a day that does not exist has no correct target to invent.
@@ -111,5 +109,26 @@ describe('redirectTargetFor', () => {
     expect(redirectTargetFor('/9999-99-99', {})).toBeUndefined();
     expect(redirectTargetFor('/2026-02-31', {})).toBeUndefined();
     expect(redirectTargetFor('/2026-02-31/actualites-du-mardi-3-mars-2026', {})).toBeUndefined();
+  });
+});
+
+// Which string the gate reads. h3 decodes the path before any middleware runs
+// and keeps the target it arrived as on the request, so `event.path` cannot
+// tell `/coop-medias` from `/coop%2Dmedias`: both read as the first, the gate
+// finds nothing to correct, and the encoded spelling answers 200 under an
+// address of its own.
+describe('requestTargetFor', () => {
+  it('reads the target as it arrived, not as the runtime decoded it', () => {
+    expect(
+      requestTargetFor({
+        path: `${DATED}/coop-medias`,
+        node: { req: { originalUrl: `${DATED}/coop%2Dmedias`, url: `${DATED}/coop%2Dmedias` } },
+      }),
+    ).toBe(`${DATED}/coop%2Dmedias`);
+  });
+
+  it('falls back to the decoded path where no request is exposed', () => {
+    expect(requestTargetFor({ path: `${DATED}/coop-medias` })).toBe(`${DATED}/coop-medias`);
+    expect(requestTargetFor({})).toBe('');
   });
 });

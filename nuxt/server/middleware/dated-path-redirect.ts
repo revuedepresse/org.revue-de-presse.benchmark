@@ -52,10 +52,11 @@ const survivingQuery = (query: Record<string, unknown>): string => {
   return spelled === '' ? '' : `?${spelled}`;
 };
 
-// The path as the page will see it. Nitro hands middleware the raw request
-// target while vue-router hands the page a decoded one, so reading the raw
-// form here let a percent-encoded segment slip past this gate and be accepted
-// downstream: two spellings, one answering 200 and neither redirecting.
+// The path as the page will read it: decoded, so a segment spelled with an
+// escape is recognised as the slug it spells. The gate is handed the raw
+// target, and the comparison at the end of redirectTargetFor is against that
+// raw form, so an escaped spelling of a correct address still redirects to
+// the plain one rather than standing as a second address for it.
 const decodePath = (path: string): string => {
   try {
     return decodeURIComponent(path);
@@ -106,8 +107,24 @@ export const redirectTargetFor = (
   return target === path && !carriesRetiredParam(query) ? undefined : `${target}${rest}`;
 };
 
+// The request target as it arrived, before h3 decoded it.
+//
+// h3 decodes the path once, up front, and hands every middleware the decoded
+// form as `event.path` — keeping the original on the request. Reading
+// `event.path` here therefore could not tell `/coop-medias` from
+// `/coop%2Dmedias`: both arrived at this gate as the first, it found nothing
+// to correct, and the encoded spelling answered 200 as an address of its own.
+// Falls back to the decoded path for a runtime that exposes no request.
+export const requestTargetFor = (event: {
+  path?: string;
+  node?: { req?: { originalUrl?: string; url?: string } };
+}): string => {
+  const req = event.node?.req;
+  return req?.originalUrl ?? req?.url ?? event.path ?? '';
+};
+
 export default defineEventHandler((event) => {
-  const [pathname = ''] = (event.path ?? '').split('?');
+  const [pathname = ''] = requestTargetFor(event).split('?');
   const target = redirectTargetFor(pathname, getQuery(event) as Record<string, unknown>);
   if (target === undefined) return;
   return sendRedirect(event, target, 301);
