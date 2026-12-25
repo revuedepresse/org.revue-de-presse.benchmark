@@ -1,9 +1,12 @@
-export type Highlight = {
-  screenName: string;
-  publicationId: string;
-  url: string;
-  text: string;
-  date: string;
-};
+import type {
+  LegacyPublisherListId,
+  PublisherListId,
+} from '@revue-de-presse/addresses/publisher-lists';
 
-export type PublisherList = 'fr' | 'coop-medias';
+export type { Highlight } from '@revue-de-presse/social-shared/revueDePresseClient';
+
+// The lists this publisher posts to, narrowed from the site's own vocabulary.
+export type PublisherList = Extract<
+  PublisherListId | LegacyPublisherListId,
+  'fr' | 'coop-medias'
+>;

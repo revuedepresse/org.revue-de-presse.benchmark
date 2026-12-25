@@ -1,15 +1,18 @@
+import type {
+  LegacyPublisherListId,
+  PublisherListId,
+} from '@revue-de-presse/addresses/publisher-lists';
+
 // The publisher lists the API ranks a top 3 for (`?list=`), one thread each.
-export type PublisherList = 'fr' | 'coop-medias';
+// The lists this publisher posts to, narrowed from the site's own vocabulary.
+export type PublisherList = Extract<
+  PublisherListId | LegacyPublisherListId,
+  'fr' | 'coop-medias'
+>;
 
 export const PUBLISHER_LISTS: readonly PublisherList[] = ['fr', 'coop-medias'];
 
-export type Highlight = {
-  screenName: string;
-  publicationId: string;
-  url: string;
-  text: string;
-  date: string;
-};
+export type { Highlight } from '@revue-de-presse/social-shared/revueDePresseClient';
 
 export type MentionRange = { handle: string; byteStart: number; byteEnd: number };
 

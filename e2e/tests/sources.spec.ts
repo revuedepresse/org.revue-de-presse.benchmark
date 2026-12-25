@@ -126,18 +126,79 @@ test.describe('/sources', () => {
     await expect(anchor).toHaveAttribute('href', '#rdp-sources-page-footnote');
     await expect(anchor).toHaveText('triées par popularité');
   });
+
+  test('names itself as its own canonical, with no query', async ({ page }) => {
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(canonical).toMatch(/\/sources$/);
+  });
 });
 
-// The sources page follows ?liste=, so each list can be read on its own. The
-// counts are asserted by the design system's own unit tests; here it is which
-// roster answers, so that a change of membership does not break this suite.
-test.describe('/sources?liste=', () => {
+test.describe('the addresses /sources used to answer', () => {
+  const cases: [string, string][] = [
+    ['/sources?liste=coop-medias', '/sources/medias-societaires-coop-medias'],
+    ['/sources?liste=fr-coop-medias', '/sources/presse-francaise-et-medias-societaires-coop-medias'],
+    ['/sources/', '/sources'],
+    ['/sources/medias-societaires-coop-medias/', '/sources/medias-societaires-coop-medias'],
+  ];
+
+  for (const [from, to] of cases) {
+    test(`${from} answers a single 301 to ${to}`, async ({ request }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status()).toBe(301);
+      expect(response.headers()['location']).toBe(to);
+    });
+  }
+
+  for (const [from] of cases) {
+    test(`${from} lands on a page, not on another redirect`, async ({ request }) => {
+      const response = await request.get(from);
+      expect(response.status()).toBe(200);
+      expect(new URL(response.url()).search).not.toMatch(/\b(liste|classement)=/);
+    });
+  }
+
+  test('carries what a referrer added through the redirect', async ({ request }) => {
+    const response = await request.get('/sources?liste=coop-medias&utm_source=lettre', {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(301);
+    expect(response.headers()['location']).toBe('/sources/medias-societaires-coop-medias?utm_source=lettre');
+  });
+
+  for (const [query, expected] of [
+    ['/sources?liste=fr', '/sources'],
+    ['/sources?classement=premiere-mesure', '/sources'],
+    ['/sources/medias-societaires-coop-medias?liste=fr', '/sources/medias-societaires-coop-medias'],
+    ['/sources/medias-societaires-coop-medias?liste=coop-medias', '/sources/medias-societaires-coop-medias'],
+  ] as [string, string][]) {
+    test(`${query} is answered by the page, under the canonical ${expected}`, async ({ page }) => {
+      const response = await page.goto(query);
+      expect(response?.status()).toBe(200);
+      expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toMatch(
+        new RegExp(`${expected}$`),
+      );
+    });
+  }
+
+  for (const path of [
+    '/sources/inconnu',
+    '/sources/fr',
+    '/sources/fr-coop-medias',
+    '/sources/medias-societaires-coop-medias/premiere-mesure',
+  ]) {
+    test(`${path} answers 404`, async ({ request }) => {
+      expect((await request.get(path)).status()).toBe(404);
+    });
+  }
+});
+
+test.describe('/sources/{liste}', () => {
   const rows = (page: import('@playwright/test').Page) => page.locator('.rdp-sources-page__row');
   const handles = async (page: import('@playwright/test').Page) =>
     (await rows(page).locator('.rdp-sources-page__handle').allTextContents()).map((h) => h.trim().replace(/^@/, ''));
 
   test('coop-medias answers with the Coop-médias roster, naming coop-medias.org as its origin', async ({ page }) => {
-    await page.goto('/sources?liste=coop-medias');
+    await page.goto('/sources/medias-societaires-coop-medias');
     await expect(appShell(page)).toBeVisible();
     await rows(page).first().waitFor();
     const listed = await handles(page);
@@ -146,8 +207,8 @@ test.describe('/sources?liste=', () => {
     await expect(page.locator('.rdp-sources-page a[href="https://www.coop-medias.org/"]').first()).toBeVisible();
   });
 
-  test('fr-coop-medias answers with both rosters at once', async ({ page }) => {
-    await page.goto('/sources?liste=fr-coop-medias');
+  test('both rosters at once answer at the combined address', async ({ page }) => {
+    await page.goto('/sources/presse-francaise-et-medias-societaires-coop-medias');
     await expect(appShell(page)).toBeVisible();
     await rows(page).first().waitFor();
     const listed = await handles(page);

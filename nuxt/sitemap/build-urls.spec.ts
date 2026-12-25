@@ -6,12 +6,13 @@ import {
   buildLegacySitemapUrls,
   HIGHLIGHTS_PATH_PREFIX,
   DAY_VARIANTS,
-  DAY_VARIANT_QUERIES,
-  LIST_QUERIES,
+  DAY_VARIANT_SEGMENTS,
+  LIST_SEGMENTS,
+  SOURCES_PATHS,
   SITEMAP_MIN_DATE,
 } from './build-urls';
 import { titleFor } from '../utils/page-meta-text';
-import { SITE_ORIGIN, canonicalForHtml } from '../utils/addresses';
+import { SITE_ORIGIN, canonicalForHtml, parseSourcesPath } from '../utils/addresses';
 
 
 // A Markdown variant's loc: `.md` sits on the path, before any query.
@@ -154,19 +155,24 @@ describe('buildLegacySitemapUrls', () => {
     );
     // Once per list and ranking, and no more: days() still filters yesterday
     // out of the archive.
-    expect(matchingYesterday.length).toBe(DAY_VARIANT_QUERIES.length);
-    expect(new Set(matchingYesterday.map((u) => u.loc)).size).toBe(DAY_VARIANT_QUERIES.length);
+    expect(matchingYesterday.length).toBe(DAY_VARIANT_SEGMENTS.length);
+    expect(new Set(matchingYesterday.map((u) => u.loc)).size).toBe(DAY_VARIANT_SEGMENTS.length);
   });
 
   it('offers yesterday and the sources through each list', async () => {
     const urls = await buildLegacySitemapUrls();
     const locs = urls.map((u) => u.loc);
 
-    expect(LIST_QUERIES).toEqual(['', '?liste=coop-medias', '?liste=fr-coop-medias']);
-    for (const query of LIST_QUERIES) {
-      expect(locs).toContain(`/sources${query}`);
-      expect(locs.some((loc) => loc.includes('/actualites-du-') && loc.endsWith(query))).toBe(true);
+    expect(LIST_SEGMENTS).toEqual(['', '/medias-societaires-coop-medias', '/presse-francaise-et-medias-societaires-coop-medias']);
+    for (const segment of LIST_SEGMENTS) {
+      expect(locs.some((loc) => loc.includes('/actualites-du-') && loc.endsWith(segment))).toBe(true);
     }
+    expect(SOURCES_PATHS).toEqual([
+      '/sources',
+      '/sources/medias-societaires-coop-medias',
+      '/sources/presse-francaise-et-medias-societaires-coop-medias',
+    ]);
+    for (const path of SOURCES_PATHS) expect(locs).toContain(path);
   });
 
   // The file lists what is asked to be indexed, so nothing in it may name a
@@ -176,7 +182,7 @@ describe('buildLegacySitemapUrls', () => {
   it('lists no address that names another as its canonical', async () => {
     const urls = await buildLegacySitemapUrls();
     expect(urls.map((u) => u.loc)).not.toContain('/');
-    for (const query of LIST_QUERIES) expect(urls.map((u) => u.loc)).not.toContain(`/${query}`);
+    for (const query of LIST_SEGMENTS) expect(urls.map((u) => u.loc)).not.toContain(`/${query}`);
 
     // Each dated address in the file is exactly the address that page names
     // for itself, so listing it asks for the page it actually is.
@@ -191,8 +197,10 @@ describe('buildLegacySitemapUrls', () => {
     const dated = urls.filter((u) => u.loc.includes('/actualites-du-'));
     const firstDay = dated.filter((u) => u.loc.startsWith('/2025-03-04/'));
 
-    expect(firstDay.map((u) => u.loc.replace(/^[^?]+/, ''))).toEqual(DAY_VARIANT_QUERIES);
-    expect(dated.length % DAY_VARIANT_QUERIES.length).toBe(0);
+    expect(
+      firstDay.map((u) => u.loc.replace(/^\/2025-03-04\/actualites-du-[^/]+/, '')),
+    ).toEqual(DAY_VARIANT_SEGMENTS);
+    expect(dated.length % DAY_VARIANT_SEGMENTS.length).toBe(0);
     // A day carries the same lastmod whichever list and ranking read it.
     expect(new Set(firstDay.map((u) => u.lastmod)).size).toBe(1);
   });
@@ -207,16 +215,16 @@ describe('buildLegacySitemapUrls', () => {
     const locs = urls.map((u) => u.loc);
     const day = '/2025-03-04/actualites-du-mardi-4-mars-2025';
 
-    expect(DAY_VARIANT_QUERIES).toEqual([
+    expect(DAY_VARIANT_SEGMENTS).toEqual([
       '',
-      '?classement=premiere-mesure',
-      '?liste=coop-medias',
-      '?liste=coop-medias&classement=premiere-mesure',
-      '?liste=fr-coop-medias',
-      '?liste=fr-coop-medias&classement=premiere-mesure',
+      '/premiere-mesure',
+      '/medias-societaires-coop-medias',
+      '/medias-societaires-coop-medias/premiere-mesure',
+      '/presse-francaise-et-medias-societaires-coop-medias',
+      '/presse-francaise-et-medias-societaires-coop-medias/premiere-mesure',
     ]);
-    for (const query of DAY_VARIANT_QUERIES) expect(locs).toContain(`${day}${query}`);
-    expect(locs.filter((loc) => loc.includes('classement=fin-de-journee'))).toEqual([]);
+    for (const segment of DAY_VARIANT_SEGMENTS) expect(locs).toContain(`${day}${segment}`);
+    expect(locs.filter((loc) => loc.includes('fin-de-journee'))).toEqual([]);
   });
 
   // Six addresses for a day are only worth advertising if a reader can tell
@@ -268,5 +276,17 @@ describe('buildLegacySitemapUrls', () => {
     })();
     const matchingToday = urls.filter((u) => u.loc.startsWith(`/${todayIso}/`));
     expect(matchingToday.length).toBe(0);
+  });
+
+  it('lists no address carrying a query', async () => {
+    const urls = await buildLegacySitemapUrls();
+    expect(urls.filter((u) => u.loc.includes('?'))).toEqual([]);
+  });
+
+  it('advertises only sources addresses a route can answer', async () => {
+    const urls = await buildLegacySitemapUrls();
+    const sources = urls.filter((u) => u.loc === '/sources' || u.loc.startsWith('/sources/'));
+    expect(sources.map((u) => u.loc).sort()).toEqual([...SOURCES_PATHS].sort());
+    for (const url of sources) expect(parseSourcesPath(url.loc)).toBeDefined();
   });
 });

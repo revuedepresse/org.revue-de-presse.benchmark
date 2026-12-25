@@ -16,6 +16,7 @@
 // feed still renders with channel metadata and zero items rather than 5xx.
 
 import { defineNitroPlugin } from 'nitropack/runtime/plugin';
+import { isDefaultList } from '../../utils/publisher-lists';
 import type { NitroCtx } from 'nuxt-module-feed';
 import { find } from 'linkifyjs';
 import { cleanForFeed } from '../../utils/clean-text';
@@ -151,7 +152,7 @@ export const buildUpstreamUrl = (
   url.searchParams.set('excludeMedia', '0');
   url.searchParams.set('startDate', day);
   url.searchParams.set('endDate', day);
-  if (list !== 'fr') {
+  if (!isDefaultList(list)) {
     url.searchParams.set('list', list);
   }
   return url;

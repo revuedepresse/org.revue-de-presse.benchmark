@@ -12,7 +12,10 @@
 import { defineEventHandler, setResponseHeader } from 'h3';
 import { SITE_ORIGIN, markdownPathFor } from '../../utils/addresses';
 import { PUBLISHER_LISTS } from '../../utils/publisher-lists';
-import { RANKING_CHOICES } from '../../utils/rankings';
+import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from '../../utils/rankings';
+
+// The ranking an address omits, from the configured default, never restated.
+const DEFAULT_SLUG = defaultRankingSlug(DEFAULT_RANKING);
 import { formatYmd, yesterday } from '../../utils/dates';
 import { FEED_SOURCES } from '../../utils/feeds';
 
@@ -47,12 +50,15 @@ export const renderLlmsTxt = (day: string): string => {
     '## Archives',
     '',
     '- [Plan du site](/sitemap.xml): toutes les journées, HTML et Markdown, depuis mars 2025.',
-    '- Motif des adresses : `/{AAAA-MM-JJ}/actualites-du-{date-en-francais}.md`',
-    `- Paramètres : \`?liste=${PUBLISHER_LISTS.map((l) => l.id).join('|')}\` et \`?classement=${RANKING_CHOICES.map((c) => c.id).join('|')}\``,
+    '- Motif des adresses : `/{AAAA-MM-JJ}/actualites-du-{date-en-francais}[/{liste}][/{classement}][.md]`',
+    `- Listes : \`${PUBLISHER_LISTS.filter((l) => l.slug !== '').map((l) => l.slug).join('|')}\`, omise pour ${PUBLISHER_LISTS[0].label}`,
+    `- Classements : \`${RANKING_CHOICES.filter((c) => c.id !== DEFAULT_SLUG).map((c) => c.id).join('|')}\`, omis pour ${(RANKING_CHOICES.find((c) => c.id === DEFAULT_SLUG) ?? RANKING_CHOICES[0]).label.toLowerCase()}`,
+    '- Un segment inconnu répond 404 ; les anciennes adresses `?liste=`/`?classement=` redirigent en 301.',
     '',
     '## À propos',
     '',
     '- [Sources des brèves](/sources): les comptes Bluesky suivis pour chaque liste.',
+    '- Motif des adresses : `/sources[/{liste}]`, mêmes segments de liste que les journées, sans classement.',
     '- [Politique de confidentialité](/mentions-legales): les données collectées, celles reçues des plateformes tierces, et comment en demander la suppression.',
     "- [Conditions d'utilisation](/conditions-utilisation): le texte des publications appartient aux médias qui les ont publiées.",
     '',

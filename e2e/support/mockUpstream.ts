@@ -4,6 +4,7 @@
 // catches SSR fetches that page.route() cannot.
 
 import { createServer, type Server } from 'node:http';
+import { listFromUid } from '@revue-de-presse/addresses/publisher-lists';
 import { getFixture } from '../fixtures/highlights';
 
 export const UPSTREAM_PORT = 4000;
@@ -32,8 +33,10 @@ export function startMockUpstream(): Promise<Server> {
         const fixture = getFixture(startDate);
         // Tag the posts of a list other than the French media with that list,
         // so tests can tell which list the API was asked for, even when the
-        // request was made by the server while rendering the page.
-        const list = url.searchParams.get('list');
+        // request was made by the server while rendering the page. A uid is
+        // resolved here, as the API resolves it, so a test reads the name.
+        const asked = url.searchParams.get('list');
+        const list = asked === null ? null : (listFromUid(asked) ?? asked);
         const hydraBody = {
           '@context': '/api/contexts/Highlight',
           '@id': '/api/highlights',

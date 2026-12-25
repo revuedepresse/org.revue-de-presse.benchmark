@@ -3,7 +3,10 @@ import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { basename, dirname } from 'node:path';
 import { loadConfig, ConfigError } from '../src/config.ts';
-import { createRevueDePresseClient, UpstreamError } from '../src/revueDePresseClient.ts';
+import {
+  createRevueDePresseClient,
+  UpstreamError,
+} from '@revue-de-presse/social-shared/revueDePresseClient';
 import { createBlueskyProfiles } from '../src/blueskyProfiles.ts';
 import { createLinkedinClient, LinkedinApiError } from '../src/linkedinClient.ts';
 import { readTokenFile, writeTokenFile, TokenFileError } from '../src/tokenStore.ts';
@@ -13,6 +16,9 @@ import { renderPost } from '../src/renderPost.ts';
 import { escapeLittleText } from '../src/littleText.ts';
 import { logger } from '@revue-de-presse/social-shared/logger';
 import { PUBLISHER_LISTS, type Highlight, type PublisherList } from '../src/types.ts';
+
+// How many publications a post carries.
+const ITEMS_PER_POST = 10;
 
 const EXIT = {
   OK: 0,
@@ -93,9 +99,9 @@ async function main(): Promise<number> {
   for (const list of pending) {
     let highlights: Highlight[];
     try {
-      highlights = await upstream.fetchTopTen(targetDate, list);
+      highlights = await upstream.fetchTop(targetDate, { list, limit: ITEMS_PER_POST });
     } catch (err) {
-      logger.error({ err, list }, 'upstream fetchTopTen failed');
+      logger.error({ err, list }, 'upstream fetchTop failed');
       exitCode = Math.max(exitCode, EXIT.UPSTREAM);
       continue;
     }

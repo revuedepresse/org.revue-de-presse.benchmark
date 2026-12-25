@@ -4,7 +4,10 @@ import { parseArgs } from 'node:util';
 import { Agent } from '@atproto/api';
 import { NodeOAuthClient, type NodeSavedSession, type NodeSavedState } from '@atproto/oauth-client-node';
 import { loadConfig, ConfigError } from '../src/config.ts';
-import { createRevueDePresseClient, UpstreamError } from '../src/revueDePresseClient.ts';
+import {
+  createRevueDePresseClient,
+  UpstreamError,
+} from '@revue-de-presse/social-shared/revueDePresseClient';
 import { renderThread, graphemeLength, truncateGraphemes } from '../src/renderThread.ts';
 import { createMentionResolver } from '../src/mentionResolver.ts';
 import { createEmbedBuilder } from '../src/embedBuilder.ts';
@@ -28,6 +31,9 @@ import { hasAuthoredTodayInTz } from '../src/dailyGuard.ts';
 import { logger } from '@revue-de-presse/social-shared/logger';
 import { EXIT, worstExit } from '../src/exitCodes.ts';
 import { PUBLISHER_LISTS, type PublisherList } from '../src/types.ts';
+
+// How many publications a thread carries. The run refuses to post fewer.
+const ITEMS_PER_THREAD = 3;
 
 
 function previousDateInTz(tz: string): string {
@@ -187,13 +193,13 @@ async function main(): Promise<number> {
   const publish = async (list: PublisherList): Promise<number> => {
       let highlights;
     try {
-      highlights = await upstream.fetchTopThree(targetDate, list);
+      highlights = await upstream.fetchTop(targetDate, { list, limit: ITEMS_PER_THREAD });
     } catch (err) {
-      logger.error({ err, list }, 'upstream fetchTopThree failed');
+      logger.error({ err, list }, 'upstream fetchTop failed');
       return EXIT.UPSTREAM;
     }
-    if (highlights.length !== 3) {
-      logger.error({ targetDate, list, count: highlights.length }, 'upstream did not return 3 highlights — refusing to post incomplete digest');
+    if (highlights.length !== ITEMS_PER_THREAD) {
+      logger.error({ targetDate, list, count: highlights.length, expected: ITEMS_PER_THREAD }, 'upstream did not return a full thread of highlights — refusing to post incomplete digest');
       return EXIT.UPSTREAM;
     }
 

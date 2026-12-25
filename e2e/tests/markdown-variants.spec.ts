@@ -97,9 +97,12 @@ test.describe('Markdown variants', () => {
     expect(bodies.size).toBe(variants.length);
   });
 
-  test('a Markdown address whose date suffix names another day is a 404', async ({ request }) => {
-    const response = await request.get(`/${DAY}/actualites-du-lundi-1-janvier-2024.md`);
-    expect(response.status()).toBe(404);
+  test('a Markdown address whose date suffix names another day is corrected', async ({ request }) => {
+    const response = await request.get(`/${DAY}/actualites-du-lundi-1-janvier-2024.md`, {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(301);
+    expect(response.headers()['location']).toBe(`${datedPath}.md`);
   });
 
   test('the HTML page still renders at its own address', async ({ request }) => {
@@ -198,11 +201,11 @@ test.describe('the home page', () => {
 
     expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toMatch(
       new RegExp(
-        `^${escapeForRegExp(SITE_ORIGIN)}/\\d{4}-\\d{2}-\\d{2}/actualites-du-[^/?]+\\?liste=coop-medias$`,
+        `^${escapeForRegExp(SITE_ORIGIN)}/\\d{4}-\\d{2}-\\d{2}/actualites-du-[^/?]+/medias-societaires-coop-medias$`,
       ),
     );
     expect(
       await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute('href'),
-    ).toContain('?liste=coop-medias');
+    ).toMatch(/\/medias-societaires-coop-medias\.md$/);
   });
 });

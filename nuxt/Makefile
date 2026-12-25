@@ -34,8 +34,15 @@ dev-tls: certs ## Start the Nuxt dev server on https://local.revue-de-presse.org
 PUBLISH_DIR := dist
 
 build: ## Build the Nuxt app for production (and copy /.well-known assets)
+	@$(MAKE) discover-publisher-lists
 	@NITRO_PRESET=netlify pnpm build
 	@$(MAKE) publish-asset-links publish-atproto-did
+
+# --strict exactly when a secret is present: a build that was given credentials
+# must not fall back to the committed copy without saying so.
+discover-publisher-lists: ## Refresh the list uids from the API when credentials are present
+	@pnpm --silent exec tsx ../packages/addresses/scripts/generate-publisher-lists.ts \
+		$(if $(NUXT_API_CLIENT_SECRET),--strict,)
 
 publish-asset-links: ## Copy assetlinks.json into the build output (TWA digital asset links)
 	@mkdir -p $(PUBLISH_DIR)/well-known

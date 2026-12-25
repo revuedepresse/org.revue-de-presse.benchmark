@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { uidForList } from '@revue-de-presse/addresses/publisher-lists';
 import { createRevueDePresseClient, UpstreamError } from '../src/revueDePresseClient.ts';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -120,7 +121,8 @@ describe('createRevueDePresseClient — which list, how many', () => {
     await client().fetchTop('2026-12-15', { list: 'coop-medias', limit: 3 });
 
     const url = new URL(fetchMock.mock.calls[1][0] as string);
-    expect(url.searchParams.get('list')).toBe('coop-medias');
+    expect(url.searchParams.get('list')).toBe(uidForList('coop-medias'));
+    expect(url.searchParams.get('list')).not.toBe('coop-medias');
   });
 
   it('leaves the list out for the French media, which the API ranks by default', async () => {
@@ -195,5 +197,38 @@ describe('the ranking a video can show', () => {
       clientSecret: 'apisec',
     });
     expect(await client.fetchTop('2026-12-18', { limit: 10 })).toHaveLength(2);
+  });
+});
+
+describe('the counts a day is ranked on', () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  function stub() {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 't', expires_in: 3600, token_type: 'Bearer' }))
+      .mockResolvedValueOnce(jsonResponse({ 'hydra:member': [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  }
+
+  const client = () =>
+    createRevueDePresseClient({ baseUrl: 'https://api.revue-de-presse.org', clientSecret: 's' });
+
+  it('names the ranking when one is asked for', async () => {
+    const fetchMock = stub();
+
+    await client().fetchTop('2026-12-15', { limit: 10, ranking: 'end-of-day' });
+
+    const url = new URL(fetchMock.mock.calls[1][0] as string);
+    expect(url.searchParams.get('ranking')).toBe('end-of-day');
+  });
+
+  it('names the default when none is asked for, rather than leaving it to the API', async () => {
+    const fetchMock = stub();
+
+    await client().fetchTop('2026-12-15', { limit: 3 });
+
+    const url = new URL(fetchMock.mock.calls[1][0] as string);
+    expect(url.searchParams.get('ranking')).toBe('end-of-day');
   });
 });

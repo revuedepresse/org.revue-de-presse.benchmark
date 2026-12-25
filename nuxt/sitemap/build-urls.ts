@@ -6,14 +6,15 @@
 // (UTC) the human-readable suffix renders in UTC, matching legacy build-time
 // behaviour. Pin it in utils/dates.ts if drift is observed in production.
 
-import { PUBLISHER_LISTS, PUBLISHER_LIST_IDS } from '../utils/publisher-lists';
+import { PUBLISHER_LISTS, PUBLISHER_LIST_IDS, isDefaultList } from '../utils/publisher-lists';
 import { formatYmd, now, setTimezone, yesterday } from '../utils/dates';
 import { RANKING_CHOICES, type RankingChoice } from '../utils/rankings';
 import {
   HIGHLIGHTS_PATH_PREFIX,
   htmlPathFor,
   localizeDate,
-  variantQuery,
+  sourcesPath,
+  variantPath,
 } from '../utils/addresses';
 
 // Re-exported so that this module's callers keep addressing day arithmetic and
@@ -21,25 +22,25 @@ import {
 export { formatYmd, now, setTimezone, yesterday };
 export { HIGHLIGHTS_PATH_PREFIX, localizeDate };
 
-// Every page can be read through another publisher list, with ?liste=<id>: the
-// day is the same, the top 10 is not, so each is an address of its own. The
-// French media carry no parameter — they are what the site shows without one —
-// so the queries below are the other lists', and '' stands for the French media
-// wherever the three are walked together.
-export const LIST_QUERIES: string[] = [
+// The list segment on the end of a dated address. The French media carry
+// none, so '' stands for them wherever the three are walked together.
+export const LIST_SEGMENTS: string[] = [
   '',
-  ...PUBLISHER_LISTS.filter((list) => list.id !== 'fr').map((list) => `?liste=${list.id}`),
+  ...PUBLISHER_LISTS.filter((list) => !isDefaultList(list.id)).map((list) => `/${list.slug}`),
 ];
 
+// The sources page, once per roster, built by the address module.
+export const SOURCES_PATHS: string[] = PUBLISHER_LIST_IDS.map((id) => sourcesPath(id));
+
 // Every reading of a day that is an address of its own: each list at each
-// ranking. Both dimensions spell their default by absence, so the six queries
+// ranking. Both dimensions spell their default by absence, so the six readings
 // start with the empty one — the French media at the ranking the API applies
 // unasked — and no address writes out a default it already means.
 export const DAY_VARIANTS: { list: (typeof PUBLISHER_LIST_IDS)[number]; ranking: RankingChoice['id'] }[] =
   PUBLISHER_LIST_IDS.flatMap((list) => RANKING_CHOICES.map((choice) => ({ list, ranking: choice.id })));
 
-export const DAY_VARIANT_QUERIES: string[] = DAY_VARIANTS.map((variant) =>
-  variantQuery({ day: '1970-01-01', ...variant }),
+export const DAY_VARIANT_SEGMENTS: string[] = DAY_VARIANTS.map((variant) =>
+  variantPath({ day: '1970-01-01', ...variant }),
 );
 
 export const SITEMAP_MIN_DATE = '04 Mar 2025 00:00:00 GMT';
@@ -81,10 +82,7 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   // The sources, once per list: they read no ranking. The home page is not
   // here — it names the dated page it is showing as its canonical, and this
   // file lists only addresses that stand for themselves.
-  const perList: SitemapUrl[] = LIST_QUERIES.map((query) => ({
-    loc: `/sources${query}`,
-    lastmod: sourcesLastmod,
-  }));
+  const perList: SitemapUrl[] = SOURCES_PATHS.map((loc) => ({ loc, lastmod: sourcesLastmod }));
 
   // Yesterday's top 10, once per list and ranking, as the archive days are.
   const yesterdayPages: SitemapUrl[] = DAY_VARIANTS.map((variant) => ({

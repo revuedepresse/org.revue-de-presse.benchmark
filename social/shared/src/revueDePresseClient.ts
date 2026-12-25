@@ -1,4 +1,13 @@
-import type { Highlight, PublisherList } from './types.ts';
+// The API client the publishers share: mint a token, ask for a day's top N,
+// adapt the Hydra collection into plain records.
+
+import {
+  isDefaultList,
+  uidForList,
+  type LegacyPublisherListId,
+  type PublisherListId,
+} from '@revue-de-presse/addresses/publisher-lists';
+import { DEFAULT_RANKING, type Ranking } from '@revue-de-presse/addresses/rankings';
 
 export class UpstreamError extends Error {
   constructor(public readonly statusCode: number, message: string) {
@@ -6,6 +15,29 @@ export class UpstreamError extends Error {
     this.name = 'UpstreamError';
   }
 }
+
+// The fields every publisher reads. The API answers with more.
+export type Highlight = {
+  screenName: string;
+  publicationId: string;
+  url: string;
+  text: string;
+  date: string;
+};
+
+export type TopQuery = {
+  // Named by uid on the wire. Omitted for the French media, ranked unasked.
+  list?: PublisherListId | LegacyPublisherListId;
+  limit?: number;
+  // The counts the day is ranked on. Omitted asks for the configured default.
+  ranking?: Ranking;
+};
+
+export const DEFAULT_LIMIT = 3;
+
+export type RevueDePresseClient = {
+  fetchTop: (isoDate: string, query?: TopQuery) => Promise<Highlight[]>;
+};
 
 type CachedToken = { value: string; expiresAt: number };
 
@@ -24,10 +56,6 @@ type HydraCollection = {
   member?: HydraHighlight[];
 };
 
-export type RevueDePresseClient = {
-  fetchTopTen: (isoDate: string, list?: PublisherList) => Promise<Highlight[]>;
-};
-
 export function createRevueDePresseClient(opts: {
   baseUrl: string;
   clientSecret: string;
@@ -44,7 +72,11 @@ export function createRevueDePresseClient(opts: {
     if (!res.ok) {
       throw new UpstreamError(res.status, `Token mint failed: ${res.status}`);
     }
-    const body = (await res.json()) as { access_token: string; expires_in: number; token_type: string };
+    const body = (await res.json()) as {
+      access_token: string;
+      expires_in: number;
+      token_type: string;
+    };
     if (body.token_type !== 'Bearer' || !body.access_token) {
       throw new UpstreamError(500, 'Malformed token response');
     }
@@ -61,25 +93,30 @@ export function createRevueDePresseClient(opts: {
     return mintToken();
   }
 
-  async function callHighlights(token: string, isoDate: string, list: PublisherList): Promise<Response> {
+  async function callHighlights(
+    token: string,
+    isoDate: string,
+    query: TopQuery,
+  ): Promise<Response> {
     const url = new URL('/api/highlights', opts.baseUrl);
-    url.searchParams.set('list', list);
-    // Counts as they stood at the end of the day, not when each post was
-    // first fetched. Yesterday's end-of-day snapshot is written at ~22:15.
-    url.searchParams.set('ranking', 'end-of-day');
     url.searchParams.set('distinctSources', '1');
     url.searchParams.set('includeRetweets', '0');
     url.searchParams.set('excludeMedia', '1');
     url.searchParams.set('startDate', isoDate);
     url.searchParams.set('endDate', isoDate);
-    url.searchParams.set('itemsPerPage', '10');
+    url.searchParams.set('itemsPerPage', String(query.limit ?? DEFAULT_LIMIT));
+    if (query.list !== undefined && !isDefaultList(query.list)) {
+      url.searchParams.set('list', uidForList(query.list));
+    }
+    url.searchParams.set('ranking', query.ranking ?? DEFAULT_RANKING);
     return fetch(url.toString(), {
       headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
     });
   }
 
-  function adapt(body: HydraCollection): Highlight[] {
-    const members = body['hydra:member'] ?? body.member ?? [];
+  // itemsPerPage is a request, not a promise: the answer can come back longer.
+  function adapt(body: HydraCollection, limit: number): Highlight[] {
+    const members = (body['hydra:member'] ?? body.member ?? []).slice(0, limit);
     return members.map((h) => ({
       screenName: h.screenName,
       publicationId: h.publicationId,
@@ -90,15 +127,15 @@ export function createRevueDePresseClient(opts: {
   }
 
   return {
-    async fetchTopTen(isoDate: string, list: PublisherList = 'fr'): Promise<Highlight[]> {
-      let res = await callHighlights(await getToken(), isoDate, list);
+    async fetchTop(isoDate: string, query: TopQuery = {}): Promise<Highlight[]> {
+      let res = await callHighlights(await getToken(), isoDate, query);
       if (res.status === 401) {
-        res = await callHighlights(await getToken(true), isoDate, list);
+        res = await callHighlights(await getToken(true), isoDate, query);
       }
       if (!res.ok) {
         throw new UpstreamError(res.status, `Highlights fetch failed: ${res.status}`);
       }
-      return adapt((await res.json()) as HydraCollection);
+      return adapt((await res.json()) as HydraCollection, query.limit ?? DEFAULT_LIMIT);
     },
   };
 }

@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { dayIsReal } from '~/utils/addresses';
+
 definePageMeta({
   view: 'main',
-  validate: (r) => /^\d{4}-\d{2}-\d{2}$/.test(String(r.params.day)),
+  // The shape is not enough: "2026-02-31" matches it and rolls forward.
+  validate: (r) => dayIsReal(String(r.params.day)),
 });
 </script>
 

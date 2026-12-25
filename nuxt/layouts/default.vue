@@ -6,9 +6,12 @@ import {
   canonicalForHtml,
   markdownUrlFor,
   parseDatedPath,
+  parseSourcesPath,
   type DayVariant,
   LIVE_PATH,
-  liveUrl,
+  livePath,
+  liveUrlFor,
+  parseLivePath,
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
 import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
@@ -18,7 +21,7 @@ import { selectedRankingChoice } from '~/utils/rankings';
 // One AppShell for every page. Pages only declare which view they show
 // (definePageMeta({ view })), so navigating between them swaps the main
 // panel instead of unmounting and rebuilding the header, calendar and sidebar.
-const route = useRoute();
+const route = useCurrentRoute();
 const config = useRuntimeConfig();
 
 const view = computed<ViewKey>(() => route.meta.view ?? 'main');
@@ -47,10 +50,12 @@ const siteToday = computed(() => {
 });
 
 // The day in progress, as opposed to the settled day `/` shows.
-const isLive = computed(() => route.path === LIVE_PATH);
+const isLive = computed(() => parseLivePath(route.path) !== undefined);
+
+const liveHref = computed(() => livePath(sourcesList.value ?? publisherListFromQuery(route.query.liste)));
 
 const liveListLabel = computed(() => {
-  const id = publisherListFromQuery(route.query.liste);
+  const id = parseLivePath(route.path)?.list ?? publisherListFromQuery(route.query.liste);
 
   return PUBLISHER_LISTS.find((list) => list.id === id)?.label ?? PUBLISHER_LISTS[0].label;
 });
@@ -67,8 +72,8 @@ const initialDate = computed(() => {
 });
 
 // Which of the six readings of a dated page this is, or undefined when the
-// route is not a dated page. The address names a dimension only when it is not
-// the default, so the variant is read back from the query rather than assumed.
+// route is not a dated page. Read from the path's own segments, which name a
+// dimension only when it is not the default.
 //
 // This lives in the layout rather than in the dated page component because
 // pages/[day].vue is the parent route and renders no <NuxtPage />: the child
@@ -77,14 +82,7 @@ const initialDate = computed(() => {
 const datedVariant = computed<DayVariant | undefined>(() => {
   const parsed = parseDatedPath(route.path);
   if (!parsed || parsed.markdown) return undefined;
-  return {
-    day: parsed.day,
-    list: publisherListFromQuery(route.query.liste),
-    ranking: selectedRankingChoice(
-      route.query.classement,
-      config.public.defaultRanking as string,
-    ),
-  };
+  return { day: parsed.day, list: parsed.list, ranking: parsed.ranking };
 });
 
 // Offered on every view of a ranking — the home page, a dated day and the
@@ -115,6 +113,9 @@ const homeVariant = computed<DayVariant | undefined>(() => {
   };
 });
 
+// Which roster this is decides its title and its description as well as its address.
+const sourcesList = computed(() => parseSourcesPath(route.path)?.list);
+
 // Title, description and the social-card tags that mirror them, for whichever
 // of the three kinds of page this is. nuxt.config.ts supplies the same four
 // strings as a site-wide default, and Unhead replaces a meta tag of the same
@@ -134,7 +135,7 @@ const headTextFor = (title: string, description: string, canonical: string) => (
 
 useHead(() => {
   if (isLive.value) {
-    const canonical = liveUrl();
+    const canonical = liveUrlFor(parseLivePath(route.path)?.list ?? 'presse-francaise');
 
     return {
       ...headTextFor(
@@ -156,9 +157,14 @@ useHead(() => {
     if (!home) {
       // Neither a day nor the home page: the legal pages, the sources, the
       // newsletter. Fixed text, keyed by the view the page declares.
-      const fixed = staticPageMeta(view.value);
+      const fixed = staticPageMeta(view.value, sourcesList.value);
       if (!fixed) return {};
-      return headTextFor(fixed.title, fixed.description, `${SITE_ORIGIN}${route.path}`);
+      // The path is the whole canonical: no static view borrows a query.
+      const staticCanonical = `${SITE_ORIGIN}${route.path}`;
+      return {
+        ...headTextFor(fixed.title, fixed.description, staticCanonical),
+        link: [{ rel: 'canonical', href: staticCanonical }],
+      };
     }
     const canonical = canonicalForHome(home);
     return {
@@ -227,7 +233,7 @@ useHead(() => {
         </template>
         <NuxtLink
           v-else-if="liveReady"
-          :to="LIVE_PATH"
+          :to="liveHref"
           class="live-switch__link live-switch__link--cta"
         >
           En direct<span class="live-switch__arrow" aria-hidden="true">→</span>

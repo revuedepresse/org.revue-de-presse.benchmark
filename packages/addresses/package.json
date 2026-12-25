@@ -1,0 +1,23 @@
+{
+  "name": "@revue-de-presse/addresses",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.20.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./addresses": "./src/addresses.ts",
+    "./dates": "./src/dates.ts",
+    "./publisher-lists": "./src/publisher-lists.ts",
+    "./rankings": "./src/rankings.ts"
+  },
+  "scripts": {
+    "test": "vitest",
+    "test:run": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "@types/node": "^26.6.12"
+  }
+}

@@ -3,7 +3,7 @@ import SnapshotsList from '@design-system/components/SnapshotsList.vue';
 const items = [
   { id: 'agile', label: 'Agile' },
   { id: 'lean-startup', label: 'Lean startup' },
-  { id: 'medias-francais', label: 'Médias français' },
+  { id: 'presse-francaise', label: 'Médias français' },
   { id: 'machine-learning', label: 'Machine learning' },
   { id: 'php', label: 'PHP' },
 ];

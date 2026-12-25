@@ -1,4 +1,8 @@
-import { PUBLISHER_LIST_IDS, isPublisherListId } from '../../utils/publisher-lists';
+import {
+  PUBLISHER_LIST_IDS,
+  isKnownPublisherListId,
+  publisherListFromKnownId,
+  uidForList, isDefaultList } from '../../utils/publisher-lists';
 import { RANKINGS, isRanking } from '../../utils/rankings';
 import { getApiToken, refreshApiToken } from '../utils/apiToken';
 import { logger } from '../utils/logger';
@@ -58,7 +62,7 @@ export default defineEventHandler(async (event) => {
       statusMessage: `ranking must be one of ${RANKINGS.join(', ')}`,
     });
   }
-  if (list !== undefined && !isPublisherListId(list)) {
+  if (list !== undefined && !isKnownPublisherListId(list)) {
     throw createError({
       statusCode: 400,
       statusMessage: `list must be one of ${PUBLISHER_LIST_IDS.join(', ')}`,
@@ -82,9 +86,10 @@ export default defineEventHandler(async (event) => {
   url.searchParams.set('endDate', endDate);
   url.searchParams.set('itemsPerPage', '10');
   // The French media are what the API ranks without being asked, so only the
-  // other lists are named.
-  if (list !== undefined && list !== 'fr') {
-    url.searchParams.set('list', list);
+  // other lists are named — by uid, which is how the API is asked for a list.
+  const asked = list === undefined ? undefined : publisherListFromKnownId(list);
+  if (asked !== undefined && !isDefaultList(asked)) {
+    url.searchParams.set('list', uidForList(asked));
   }
   if (ranking !== undefined) {
     url.searchParams.set('ranking', ranking);

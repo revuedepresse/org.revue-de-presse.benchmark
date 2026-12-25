@@ -303,7 +303,7 @@ describe('buildUpstreamUrl', () => {
   const API = 'https://api.example.org';
 
   it('asks for the day, and names no list for the French media', () => {
-    const url = buildUpstreamUrl(API, '2026-11-14', 'fr');
+    const url = buildUpstreamUrl(API, '2026-11-14', 'presse-francaise');
 
     expect(url.pathname).toBe('/api/highlights');
     expect(url.searchParams.get('startDate')).toBe('2026-11-14');
@@ -316,11 +316,11 @@ describe('buildUpstreamUrl', () => {
   });
 
   it('names the list for the other feeds', () => {
-    expect(buildUpstreamUrl(API, '2026-11-14', 'coop-medias').searchParams.get('list')).toBe(
-      'coop-medias',
+    expect(buildUpstreamUrl(API, '2026-11-14', 'medias-societaires-coop-medias').searchParams.get('list')).toBe(
+      'medias-societaires-coop-medias',
     );
-    expect(buildUpstreamUrl(API, '2026-11-14', 'fr-coop-medias').searchParams.get('list')).toBe(
-      'fr-coop-medias',
+    expect(buildUpstreamUrl(API, '2026-11-14', 'presse-francaise-et-medias-societaires-coop-medias').searchParams.get('list')).toBe(
+      'presse-francaise-et-medias-societaires-coop-medias',
     );
   });
 });

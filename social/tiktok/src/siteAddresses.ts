@@ -1,31 +1,19 @@
+import {
+  HIGHLIGHTS_PATH_PREFIX,
+  PRODUCTION_ORIGIN,
+  datedPath,
+  htmlUrlFor as sharedHtmlUrlFor,
+  localizeDate,
+} from '@revue-de-presse/addresses/addresses';
+import { publisherListFromKnownId } from '@revue-de-presse/addresses/publisher-lists';
 import type { PublisherList } from './types.ts';
 
-export const SITE_ORIGIN = 'https://revue-de-presse.org';
-export const HIGHLIGHTS_PATH_PREFIX = '/actualites-du-';
+// Re-exported so callers keep one import for a day's addresses.
+export { HIGHLIGHTS_PATH_PREFIX, datedPath, localizeDate };
 
-const setTimezone = (date: Date, timezone = Intl.DateTimeFormat().resolvedOptions().timeZone) =>
-  new Date(date.toLocaleString('en-US', { timeZone: timezone }));
+export const SITE_ORIGIN = PRODUCTION_ORIGIN;
 
-export const localizeDate = (date: string): string => {
-  const event = setTimezone(new Date(date));
-  const diacritics = /[̀-ͯ]/g;
-
-  return event
-    .toLocaleDateString('fr-FR', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    })
-    .normalize('NFD')
-    .replace(diacritics, '')
-    .replace(/\s/g, '-');
-};
-
-export const datedPath = (day: string): string =>
-  `/${day}${HIGHLIGHTS_PATH_PREFIX}${localizeDate(day)}`;
-
-const variantQuery = (list: PublisherList): string => (list === 'fr' ? '' : `?liste=${list}`);
-
+// A publisher names a list the way its own state file does; an address names
+// it the way the site does.
 export const htmlUrlFor = (variant: { day: string; list: PublisherList }): string =>
-  `${SITE_ORIGIN}${datedPath(variant.day)}${variantQuery(variant.list)}`;
+  sharedHtmlUrlFor({ day: variant.day, list: publisherListFromKnownId(variant.list) });

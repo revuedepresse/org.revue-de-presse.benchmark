@@ -10,7 +10,7 @@
 // is whether the upstream call forwards it, since the API ranks the French
 // media without being asked (see server/api/highlights.get.ts).
 
-import type { PublisherListId } from './publisher-lists';
+import { slugForList, type PublisherListId, isDefaultList } from './publisher-lists';
 
 export type FeedSource = {
   path: string;
@@ -24,21 +24,21 @@ export const FEED_ORIGIN = 'https://revue-de-presse.org';
 export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
   {
     path: '/feed.xml',
-    list: 'fr',
+    list: 'presse-francaise',
     title: 'Revue de presse',
     description:
       'Retrouver chaque jour 10 publications médias ayant été parmi les plus relayées la veille.',
   },
   {
     path: '/feed-coop-medias.xml',
-    list: 'coop-medias',
+    list: 'medias-societaires-coop-medias',
     title: 'Revue de presse — Coop-médias',
     description:
       'Retrouver chaque jour 10 publications de Coop-médias ayant été parmi les plus relayées la veille.',
   },
   {
     path: '/feed-fr-coop-medias.xml',
-    list: 'fr-coop-medias',
+    list: 'presse-francaise-et-medias-societaires-coop-medias',
     title: 'Revue de presse — Médias français + Coop-médias',
     description:
       'Retrouver chaque jour 10 publications des médias français et de Coop-médias ayant été parmi les plus relayées la veille, chacune comptée une fois.',
@@ -46,9 +46,9 @@ export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
 ];
 
 // The page a feed's channel points at: the home page for the French media, the
-// same page carrying ?liste= for the others — the address the site itself uses.
+// same page carrying ?liste= for the others, which names the list by slug.
 export const feedLink = (source: FeedSource): string =>
-  source.list === 'fr' ? FEED_ORIGIN : `${FEED_ORIGIN}/?liste=${source.list}`;
+  isDefaultList(source.list) ? FEED_ORIGIN : `${FEED_ORIGIN}/?liste=${slugForList(source.list)}`;
 
 export const feedSourceByPath = (path: string | undefined): FeedSource | undefined =>
   FEED_SOURCES.find((source) => source.path === path);

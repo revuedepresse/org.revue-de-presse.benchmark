@@ -24,3 +24,27 @@ test('an unknown address answers 404 inside the site layout', async ({ page, req
   await expect(page.locator('body')).not.toContainText('Page Not Found');
   await expect(page).toHaveTitle(/Contenu introuvable/);
 });
+
+test.describe('an escaped spelling of an address the site has', () => {
+  const DAY = '2026-05-01';
+  const DATED = `/${DAY}/actualites-du-vendredi-1-mai-2026`;
+
+  const cases: [string, string][] = [
+    [`${DATED}/coop%2Dmedias`, `${DATED}/medias-societaires-coop-medias`],
+    [`${DATED}/co%6Fp-medias`, `${DATED}/medias-societaires-coop-medias`],
+    [`/${DAY}/actualites%2Ddu%2Dvendredi%2D1%2Dmai%2D2026`, DATED],
+    ['/sources/coop%2Dmedias', '/sources/medias-societaires-coop-medias'],
+  ];
+
+  for (const [from, to] of cases) {
+    test(`${from} answers a single 301 to ${to}`, async ({ request }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status()).toBe(301);
+      expect(response.headers()['location']).toBe(to);
+    });
+  }
+
+  test('an escaped slash answers 404 rather than resolving to a reading', async ({ request }) => {
+    expect((await request.get(`${DATED}/coop%2Fmedias`)).status()).toBe(404);
+  });
+});
