@@ -1,4 +1,0 @@
-# tsx runs the catalogue generator; esbuild is how it loads TypeScript, and its
-# install script links the platform binary.
-allowBuilds:
-  esbuild: true

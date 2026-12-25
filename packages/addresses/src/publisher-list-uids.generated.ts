@@ -1,6 +1,6 @@
 // Generated from GET /api/publisher-lists. Do not edit by hand: run
-// `pnpm generate:publisher-lists` in packages/addresses, or let a build do it.
-// Committed so a build never depends on the API being reachable.
+// `make discover-publisher-lists` in nuxt/, or let a build do it. Committed so
+// a build never depends on the API being reachable.
 import type { PublisherListId } from './publisher-lists';
 
 export const PUBLISHER_LIST_UIDS: Record<PublisherListId, string> = {

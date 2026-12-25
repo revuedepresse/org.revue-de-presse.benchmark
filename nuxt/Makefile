@@ -38,11 +38,11 @@ build: ## Build the Nuxt app for production (and copy /.well-known assets)
 	@NITRO_PRESET=netlify pnpm build
 	@$(MAKE) publish-asset-links publish-atproto-did
 
-discover-publisher-lists: ## Refresh the list uids from the API; keeps the committed copy when it cannot be reached
-	@cd ../packages/addresses \
-		&& { pnpm --silent exec tsx --version >/dev/null 2>&1 || pnpm --silent install --prefer-offline >/dev/null 2>&1; } \
-		&& pnpm --silent generate:publisher-lists \
-		|| printf 'publisher-lists: step skipped; building on the committed copy.\n'
+# --strict exactly when a secret is present: a build that was given credentials
+# must not fall back to the committed copy without saying so.
+discover-publisher-lists: ## Refresh the list uids from the API when credentials are present
+	@pnpm --silent exec tsx ../packages/addresses/scripts/generate-publisher-lists.ts \
+		$(if $(NUXT_API_CLIENT_SECRET),--strict,)
 
 publish-asset-links: ## Copy assetlinks.json into the build output (TWA digital asset links)
 	@mkdir -p $(PUBLISH_DIR)/well-known

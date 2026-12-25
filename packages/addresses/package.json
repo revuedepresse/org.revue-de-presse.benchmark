@@ -13,13 +13,11 @@
   "scripts": {
     "test": "vitest",
     "test:run": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "generate:publisher-lists": "tsx scripts/generate-publisher-lists.ts"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
-    "@types/node": "^26.6.12",
-    "tsx": "^4.19.2"
+    "@types/node": "^26.6.12"
   }
 }

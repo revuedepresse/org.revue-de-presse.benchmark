@@ -7,6 +7,7 @@ import {
   slugForList,
   withinList,
   uidForList,
+  listFromUid,
   PUBLISHER_LIST_IDS,
 } from './publisher-lists';
 import { PUBLISHER_LIST_UIDS } from './publisher-list-uids.generated';
@@ -99,6 +100,18 @@ describe('uidForList', () => {
 
   it('has a uid for every list this site declares', () => {
     expect(Object.keys(PUBLISHER_LIST_UIDS).sort()).toEqual([...PUBLISHER_LIST_IDS].sort());
+  });
+
+  it('reads a uid back to the list it names, as the API does', () => {
+    for (const id of PUBLISHER_LIST_IDS) {
+      expect(listFromUid(uidForList(id))).toBe(id);
+    }
+  });
+
+  it('reads back nothing for a uid no list has', () => {
+    expect(listFromUid('00000000-0000-4000-8000-000000000000')).toBeUndefined();
+    expect(listFromUid('')).toBeUndefined();
+    expect(listFromUid('coop-medias')).toBeUndefined();
   });
 
   it('is not the slug a reader sees, nor the id an address used to carry', () => {

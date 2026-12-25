@@ -57,6 +57,14 @@ export function uidForList(id: PublisherListId): string {
   return uid;
 }
 
+// The list a uid names, or undefined when no list has it. The inverse of
+// uidForList, for a caller holding a wire value: the API's tryFromUid.
+export function listFromUid(uid: string): PublisherListId | undefined {
+  const found = PUBLISHER_LIST_IDS.find((id) => PUBLISHER_LIST_UIDS[id] === uid);
+
+  return uid === '' ? undefined : found;
+}
+
 export function slugForList(id: PublisherListId): string {
   return PUBLISHER_LISTS.find((list) => list.id === id)?.slug ?? '';
 }
