@@ -30,10 +30,10 @@ test.describe('an escaped spelling of an address the site has', () => {
   const DATED = `/${DAY}/actualites-du-vendredi-1-mai-2026`;
 
   const cases: [string, string][] = [
-    [`${DATED}/coop%2Dmedias`, `${DATED}/coop-medias`],
-    [`${DATED}/co%6Fp-medias`, `${DATED}/coop-medias`],
+    [`${DATED}/coop%2Dmedias`, `${DATED}/medias-societaires-coop-medias`],
+    [`${DATED}/co%6Fp-medias`, `${DATED}/medias-societaires-coop-medias`],
     [`/${DAY}/actualites%2Ddu%2Dvendredi%2D1%2Dmai%2D2026`, DATED],
-    ['/sources/coop%2Dmedias', '/sources/coop-medias'],
+    ['/sources/coop%2Dmedias', '/sources/medias-societaires-coop-medias'],
   ];
 
   for (const [from, to] of cases) {

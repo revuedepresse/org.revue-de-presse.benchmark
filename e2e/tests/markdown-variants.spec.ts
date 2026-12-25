@@ -201,11 +201,11 @@ test.describe('the home page', () => {
 
     expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toMatch(
       new RegExp(
-        `^${escapeForRegExp(SITE_ORIGIN)}/\\d{4}-\\d{2}-\\d{2}/actualites-du-[^/?]+/coop-medias$`,
+        `^${escapeForRegExp(SITE_ORIGIN)}/\\d{4}-\\d{2}-\\d{2}/actualites-du-[^/?]+/medias-societaires-coop-medias$`,
       ),
     );
     expect(
       await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute('href'),
-    ).toMatch(/\/coop-medias\.md$/);
+    ).toMatch(/\/medias-societaires-coop-medias\.md$/);
   });
 });

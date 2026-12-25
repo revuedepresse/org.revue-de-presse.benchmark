@@ -1,7 +1,12 @@
 // The API client the publishers share: mint a token, ask for a day's top N,
 // adapt the Hydra collection into plain records.
 
-import { uidForList, type PublisherListId } from '@revue-de-presse/addresses/publisher-lists';
+import {
+  publisherListFromKnownId,
+  uidForList,
+  type LegacyPublisherListId,
+  type PublisherListId,
+} from '@revue-de-presse/addresses/publisher-lists';
 import { DEFAULT_RANKING, type Ranking } from '@revue-de-presse/addresses/rankings';
 
 export class UpstreamError extends Error {
@@ -21,8 +26,8 @@ export type Highlight = {
 };
 
 export type TopQuery = {
-  // Named by uid on the wire. Omitted for 'fr', which the API ranks unasked.
-  list?: PublisherListId;
+  // Named by uid on the wire. Omitted for the French media, ranked unasked.
+  list?: PublisherListId | LegacyPublisherListId;
   limit?: number;
   // The counts the day is ranked on. Omitted asks for the configured default.
   ranking?: Ranking;
@@ -100,8 +105,9 @@ export function createRevueDePresseClient(opts: {
     url.searchParams.set('startDate', isoDate);
     url.searchParams.set('endDate', isoDate);
     url.searchParams.set('itemsPerPage', String(query.limit ?? DEFAULT_LIMIT));
-    if (query.list !== undefined && query.list !== 'fr') {
-      url.searchParams.set('list', uidForList(query.list));
+    const list = query.list === undefined ? undefined : publisherListFromKnownId(query.list);
+    if (list !== undefined && list !== 'presse-francaise') {
+      url.searchParams.set('list', uidForList(list));
     }
     url.searchParams.set('ranking', query.ranking ?? DEFAULT_RANKING);
     return fetch(url.toString(), {

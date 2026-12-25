@@ -1,6 +1,12 @@
-import type { PublisherListId } from '@revue-de-presse/addresses/publisher-lists';
+import type {
+  LegacyPublisherListId,
+  PublisherListId,
+} from '@revue-de-presse/addresses/publisher-lists';
 
 export type { Highlight } from '@revue-de-presse/social-shared/revueDePresseClient';
 
 // The lists this publisher posts to, narrowed from the site's own vocabulary.
-export type PublisherList = Extract<PublisherListId, 'fr' | 'coop-medias'>;
+export type PublisherList = Extract<
+  PublisherListId | LegacyPublisherListId,
+  'fr' | 'coop-medias'
+>;

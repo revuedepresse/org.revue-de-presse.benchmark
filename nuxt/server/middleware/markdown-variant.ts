@@ -2,7 +2,7 @@
 // HTML page, rendered for an agent rather than a browser.
 //
 //   /2026-12-11/actualites-du-jeudi-11-decembre-2026.md
-//   /2026-12-11/actualites-du-jeudi-11-decembre-2026/coop-medias.md
+//   /2026-12-11/actualites-du-jeudi-11-decembre-2026/medias-societaires-coop-medias.md
 //   /2026-12-11/actualites-du-jeudi-11-decembre-2026/premiere-mesure.md
 //
 // Middleware, not a server route, and that is load-bearing: a Nitro route at

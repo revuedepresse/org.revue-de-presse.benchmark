@@ -5,8 +5,8 @@ const LIVE = '/en-direct';
 test.describe('the day in progress', () => {
   const rosters: [string, string][] = [
     [LIVE, 'Médias français'],
-    [`${LIVE}/coop-medias`, 'Coop-médias'],
-    [`${LIVE}/medias-francais-et-coop-medias`, 'Médias français + Coop-médias'],
+    [`${LIVE}/medias-societaires-coop-medias`, 'Coop-médias'],
+    [`${LIVE}/presse-francaise-et-medias-societaires-coop-medias`, 'Médias français + Coop-médias'],
   ];
 
   for (const [path, label] of rosters) {
@@ -33,11 +33,11 @@ test.describe('the day in progress', () => {
 
 test.describe('the addresses the day in progress used to answer', () => {
   const cases: [string, string][] = [
-    [`${LIVE}?liste=coop-medias`, `${LIVE}/coop-medias`],
-    [`${LIVE}?liste=fr-coop-medias`, `${LIVE}/medias-francais-et-coop-medias`],
+    [`${LIVE}?liste=coop-medias`, `${LIVE}/medias-societaires-coop-medias`],
+    [`${LIVE}?liste=fr-coop-medias`, `${LIVE}/presse-francaise-et-medias-societaires-coop-medias`],
     [`${LIVE}/`, LIVE],
-    [`${LIVE}/coop-medias/`, `${LIVE}/coop-medias`],
-    [`${LIVE}/coop%2Dmedias`, `${LIVE}/coop-medias`],
+    [`${LIVE}/medias-societaires-coop-medias/`, `${LIVE}/medias-societaires-coop-medias`],
+    [`${LIVE}/coop%2Dmedias`, `${LIVE}/medias-societaires-coop-medias`],
   ];
 
   for (const [from, to] of cases) {
@@ -56,10 +56,10 @@ test.describe('the addresses the day in progress used to answer', () => {
       maxRedirects: 0,
     });
     expect(response.status()).toBe(301);
-    expect(response.headers()['location']).toBe(`${LIVE}/coop-medias?utm_source=lettre`);
+    expect(response.headers()['location']).toBe(`${LIVE}/medias-societaires-coop-medias?utm_source=lettre`);
   });
 
-  for (const path of [`${LIVE}/inconnu`, `${LIVE}/fr`, `${LIVE}/coop-medias/premiere-mesure`]) {
+  for (const path of [`${LIVE}/inconnu`, `${LIVE}/fr`, `${LIVE}/medias-societaires-coop-medias/premiere-mesure`]) {
     test(`${path} answers 404`, async ({ request }) => {
       expect((await request.get(path)).status()).toBe(404);
     });

@@ -163,14 +163,14 @@ describe('buildLegacySitemapUrls', () => {
     const urls = await buildLegacySitemapUrls();
     const locs = urls.map((u) => u.loc);
 
-    expect(LIST_SEGMENTS).toEqual(['', '/coop-medias', '/medias-francais-et-coop-medias']);
+    expect(LIST_SEGMENTS).toEqual(['', '/medias-societaires-coop-medias', '/presse-francaise-et-medias-societaires-coop-medias']);
     for (const segment of LIST_SEGMENTS) {
       expect(locs.some((loc) => loc.includes('/actualites-du-') && loc.endsWith(segment))).toBe(true);
     }
     expect(SOURCES_PATHS).toEqual([
       '/sources',
-      '/sources/coop-medias',
-      '/sources/medias-francais-et-coop-medias',
+      '/sources/medias-societaires-coop-medias',
+      '/sources/presse-francaise-et-medias-societaires-coop-medias',
     ]);
     for (const path of SOURCES_PATHS) expect(locs).toContain(path);
   });
@@ -218,10 +218,10 @@ describe('buildLegacySitemapUrls', () => {
     expect(DAY_VARIANT_SEGMENTS).toEqual([
       '',
       '/premiere-mesure',
-      '/coop-medias',
-      '/coop-medias/premiere-mesure',
-      '/medias-francais-et-coop-medias',
-      '/medias-francais-et-coop-medias/premiere-mesure',
+      '/medias-societaires-coop-medias',
+      '/medias-societaires-coop-medias/premiere-mesure',
+      '/presse-francaise-et-medias-societaires-coop-medias',
+      '/presse-francaise-et-medias-societaires-coop-medias/premiere-mesure',
     ]);
     for (const segment of DAY_VARIANT_SEGMENTS) expect(locs).toContain(`${day}${segment}`);
     expect(locs.filter((loc) => loc.includes('fin-de-journee'))).toEqual([]);

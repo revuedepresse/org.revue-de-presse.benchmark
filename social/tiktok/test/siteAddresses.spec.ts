@@ -26,7 +26,7 @@ describe('the addresses this app publishes', () => {
 
   it('names a non-default list by path segment, not by query', () => {
     for (const day of DAYS) {
-      expect(htmlUrlFor({ day, list: 'coop-medias' })).toMatch(/\/coop-medias$/);
+      expect(htmlUrlFor({ day, list: 'coop-medias' })).toMatch(/\/medias-societaires-coop-medias$/);
     }
   });
 

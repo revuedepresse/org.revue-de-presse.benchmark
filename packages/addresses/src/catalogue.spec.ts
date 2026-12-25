@@ -16,7 +16,11 @@ describe('parseCatalogue', () => {
       ]),
     );
 
-    expect(entries).toEqual({ fr: 'uid-fr', 'coop-medias': 'uid-coop', 'fr-coop-medias': 'uid-both' });
+    expect(entries).toEqual({
+      'presse-francaise': 'uid-fr',
+      'medias-societaires-coop-medias': 'uid-coop',
+      'presse-francaise-et-medias-societaires-coop-medias': 'uid-both',
+    });
   });
 
   it('reads a hydra collection as well as a plain one', () => {
@@ -28,12 +32,12 @@ describe('parseCatalogue', () => {
       ],
     });
 
-    expect(entries.fr).toBe('uid-fr');
+    expect(entries['presse-francaise']).toBe('uid-fr');
   });
 
   it('refuses a catalogue that leaves one of the lists this site has out', () => {
     expect(() => parseCatalogue(payload([{ id: 'fr', uid: 'uid-fr', default: true }]))).toThrow(
-      /coop-medias/,
+      /medias-societaires-coop-medias/,
     );
   });
 
@@ -41,7 +45,7 @@ describe('parseCatalogue', () => {
     expect(() =>
       parseCatalogue(
         payload([
-          ...PUBLISHER_LISTS.map((list) => ({ id: list.id, uid: `uid-${list.id}`, default: false })),
+          ...PUBLISHER_LISTS.map((list) => ({ id: list.apiId, uid: `uid-${list.id}`, default: false })),
           { id: 'medias-belges', uid: 'uid-be', default: false },
         ]),
       ),
@@ -51,7 +55,7 @@ describe('parseCatalogue', () => {
   it('refuses an entry with no uid, which would send an empty list on the wire', () => {
     expect(() =>
       parseCatalogue(
-        payload(PUBLISHER_LISTS.map((list) => ({ id: list.id, uid: '', default: false }))),
+        payload(PUBLISHER_LISTS.map((list) => ({ id: list.apiId, uid: '', default: false }))),
       ),
     ).toThrow(/uid/);
   });

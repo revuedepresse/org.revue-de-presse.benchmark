@@ -135,10 +135,10 @@ test.describe('/sources', () => {
 
 test.describe('the addresses /sources used to answer', () => {
   const cases: [string, string][] = [
-    ['/sources?liste=coop-medias', '/sources/coop-medias'],
-    ['/sources?liste=fr-coop-medias', '/sources/medias-francais-et-coop-medias'],
+    ['/sources?liste=coop-medias', '/sources/medias-societaires-coop-medias'],
+    ['/sources?liste=fr-coop-medias', '/sources/presse-francaise-et-medias-societaires-coop-medias'],
     ['/sources/', '/sources'],
-    ['/sources/coop-medias/', '/sources/coop-medias'],
+    ['/sources/medias-societaires-coop-medias/', '/sources/medias-societaires-coop-medias'],
   ];
 
   for (const [from, to] of cases) {
@@ -162,14 +162,14 @@ test.describe('the addresses /sources used to answer', () => {
       maxRedirects: 0,
     });
     expect(response.status()).toBe(301);
-    expect(response.headers()['location']).toBe('/sources/coop-medias?utm_source=lettre');
+    expect(response.headers()['location']).toBe('/sources/medias-societaires-coop-medias?utm_source=lettre');
   });
 
   for (const [query, expected] of [
     ['/sources?liste=fr', '/sources'],
     ['/sources?classement=premiere-mesure', '/sources'],
-    ['/sources/coop-medias?liste=fr', '/sources/coop-medias'],
-    ['/sources/coop-medias?liste=coop-medias', '/sources/coop-medias'],
+    ['/sources/medias-societaires-coop-medias?liste=fr', '/sources/medias-societaires-coop-medias'],
+    ['/sources/medias-societaires-coop-medias?liste=coop-medias', '/sources/medias-societaires-coop-medias'],
   ] as [string, string][]) {
     test(`${query} is answered by the page, under the canonical ${expected}`, async ({ page }) => {
       const response = await page.goto(query);
@@ -184,7 +184,7 @@ test.describe('the addresses /sources used to answer', () => {
     '/sources/inconnu',
     '/sources/fr',
     '/sources/fr-coop-medias',
-    '/sources/coop-medias/premiere-mesure',
+    '/sources/medias-societaires-coop-medias/premiere-mesure',
   ]) {
     test(`${path} answers 404`, async ({ request }) => {
       expect((await request.get(path)).status()).toBe(404);
@@ -198,7 +198,7 @@ test.describe('/sources/{liste}', () => {
     (await rows(page).locator('.rdp-sources-page__handle').allTextContents()).map((h) => h.trim().replace(/^@/, ''));
 
   test('coop-medias answers with the Coop-médias roster, naming coop-medias.org as its origin', async ({ page }) => {
-    await page.goto('/sources/coop-medias');
+    await page.goto('/sources/medias-societaires-coop-medias');
     await expect(appShell(page)).toBeVisible();
     await rows(page).first().waitFor();
     const listed = await handles(page);
@@ -208,7 +208,7 @@ test.describe('/sources/{liste}', () => {
   });
 
   test('both rosters at once answer at the combined address', async ({ page }) => {
-    await page.goto('/sources/medias-francais-et-coop-medias');
+    await page.goto('/sources/presse-francaise-et-medias-societaires-coop-medias');
     await expect(appShell(page)).toBeVisible();
     await rows(page).first().waitFor();
     const listed = await handles(page);

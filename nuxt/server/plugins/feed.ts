@@ -151,7 +151,7 @@ export const buildUpstreamUrl = (
   url.searchParams.set('excludeMedia', '0');
   url.searchParams.set('startDate', day);
   url.searchParams.set('endDate', day);
-  if (list !== 'fr') {
+  if (list !== 'presse-francaise') {
     url.searchParams.set('list', list);
   }
   return url;

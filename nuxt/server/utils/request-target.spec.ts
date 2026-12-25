@@ -7,7 +7,7 @@ describe('requestTargetFor', () => {
   it('reads the target as it arrived, not as the runtime decoded it', () => {
     expect(
       requestTargetFor({
-        path: `${DATED}/coop-medias`,
+        path: `${DATED}/medias-societaires-coop-medias`,
         node: { req: { originalUrl: `${DATED}/coop%2Dmedias`, url: `${DATED}/coop%2Dmedias` } },
       }),
     ).toBe(`${DATED}/coop%2Dmedias`);
@@ -15,7 +15,7 @@ describe('requestTargetFor', () => {
 
   it('falls back to the request url, then to the decoded path', () => {
     expect(requestTargetFor({ path: '/decoded', node: { req: { url: '/raw' } } })).toBe('/raw');
-    expect(requestTargetFor({ path: `${DATED}/coop-medias` })).toBe(`${DATED}/coop-medias`);
+    expect(requestTargetFor({ path: `${DATED}/medias-societaires-coop-medias` })).toBe(`${DATED}/medias-societaires-coop-medias`);
     expect(requestTargetFor({})).toBe('');
   });
 });

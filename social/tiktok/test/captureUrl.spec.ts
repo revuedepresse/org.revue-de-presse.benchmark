@@ -13,7 +13,7 @@ describe('captureUrlFor', () => {
 
   it('names another list by path segment, as the site now addresses it', () => {
     expect(captureUrlFor('https://revue-de-presse.org', DAY, 'coop-medias')).toBe(
-      `https://revue-de-presse.org/${DATED}/coop-medias`,
+      `https://revue-de-presse.org/${DATED}/medias-societaires-coop-medias`,
     );
   });
 

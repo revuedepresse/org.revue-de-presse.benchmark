@@ -3,74 +3,74 @@ import { sourcesRedirectTargetFor } from './sources-path-redirect';
 
 describe('sourcesRedirectTargetFor', () => {
   it('turns the retired query into the path segment that replaces it', () => {
-    expect(sourcesRedirectTargetFor('/sources', { liste: 'coop-medias' })).toBe(
-      '/sources/coop-medias',
+    expect(sourcesRedirectTargetFor('/sources', { liste: 'medias-societaires-coop-medias' })).toBe(
+      '/sources/medias-societaires-coop-medias',
     );
-    expect(sourcesRedirectTargetFor('/sources', { liste: 'medias-francais-et-coop-medias' })).toBe(
-      '/sources/medias-francais-et-coop-medias',
+    expect(sourcesRedirectTargetFor('/sources', { liste: 'presse-francaise-et-medias-societaires-coop-medias' })).toBe(
+      '/sources/presse-francaise-et-medias-societaires-coop-medias',
     );
   });
 
   it('accepts a list named by its id as well as by its slug', () => {
-    expect(sourcesRedirectTargetFor('/sources', { liste: 'fr-coop-medias' })).toBe(
-      '/sources/medias-francais-et-coop-medias',
+    expect(sourcesRedirectTargetFor('/sources', { liste: 'presse-francaise-et-medias-societaires-coop-medias' })).toBe(
+      '/sources/presse-francaise-et-medias-societaires-coop-medias',
     );
   });
 
   it('drops a query that spells the default, rather than keeping two addresses', () => {
-    expect(sourcesRedirectTargetFor('/sources', { liste: 'fr' })).toBeUndefined();
+    expect(sourcesRedirectTargetFor('/sources', { liste: 'presse-francaise' })).toBeUndefined();
   });
 
   it('drops a ranking, which names no difference on this page', () => {
     expect(sourcesRedirectTargetFor('/sources', { classement: 'premiere-mesure' })).toBeUndefined();
     expect(
-      sourcesRedirectTargetFor('/sources', { liste: 'coop-medias', classement: 'premiere-mesure' }),
-    ).toBe('/sources/coop-medias');
+      sourcesRedirectTargetFor('/sources', { liste: 'medias-societaires-coop-medias', classement: 'premiere-mesure' }),
+    ).toBe('/sources/medias-societaires-coop-medias');
   });
 
   it('strips a trailing slash from an address that is otherwise canonical', () => {
     expect(sourcesRedirectTargetFor('/sources/', {})).toBe('/sources');
-    expect(sourcesRedirectTargetFor('/sources/coop-medias/', {})).toBe('/sources/coop-medias');
+    expect(sourcesRedirectTargetFor('/sources/medias-societaires-coop-medias/', {})).toBe('/sources/medias-societaires-coop-medias');
   });
 
   it('sends an escaped spelling to the plain one', () => {
-    expect(sourcesRedirectTargetFor('/sources/coop%2Dmedias', {})).toBe('/sources/coop-medias');
+    expect(sourcesRedirectTargetFor('/sources/coop%2Dmedias', {})).toBe('/sources/medias-societaires-coop-medias');
   });
 
   it('carries what a referrer added through the redirect', () => {
-    expect(sourcesRedirectTargetFor('/sources', { liste: 'coop-medias', utm_source: 'lettre' })).toBe(
-      '/sources/coop-medias?utm_source=lettre',
+    expect(sourcesRedirectTargetFor('/sources', { liste: 'medias-societaires-coop-medias', utm_source: 'lettre' })).toBe(
+      '/sources/medias-societaires-coop-medias?utm_source=lettre',
     );
   });
 
   it('leaves an address that is already the one the site emits', () => {
     expect(sourcesRedirectTargetFor('/sources', {})).toBeUndefined();
-    expect(sourcesRedirectTargetFor('/sources/coop-medias', {})).toBeUndefined();
-    expect(sourcesRedirectTargetFor('/sources/coop-medias', { utm_source: 'x' })).toBeUndefined();
+    expect(sourcesRedirectTargetFor('/sources/medias-societaires-coop-medias', {})).toBeUndefined();
+    expect(sourcesRedirectTargetFor('/sources/medias-societaires-coop-medias', { utm_source: 'x' })).toBeUndefined();
   });
 
   it('lets the path win over a query that disagrees with it', () => {
-    expect(sourcesRedirectTargetFor('/sources/coop-medias', { liste: 'fr' })).toBeUndefined();
+    expect(sourcesRedirectTargetFor('/sources/medias-societaires-coop-medias', { liste: 'presse-francaise' })).toBeUndefined();
   });
 
   it('declines a segment naming no roster', () => {
     expect(sourcesRedirectTargetFor('/sources/inconnu', {})).toBeUndefined();
-    expect(sourcesRedirectTargetFor('/sources/coop-medias/premiere-mesure', {})).toBeUndefined();
+    expect(sourcesRedirectTargetFor('/sources/medias-societaires-coop-medias/premiere-mesure', {})).toBeUndefined();
   });
 
   it('declines an address that is not the sources page', () => {
-    expect(sourcesRedirectTargetFor('/source/123/someone', { liste: 'coop-medias' })).toBeUndefined();
-    expect(sourcesRedirectTargetFor('/2026-12-11', { liste: 'coop-medias' })).toBeUndefined();
-    expect(sourcesRedirectTargetFor('/', { liste: 'coop-medias' })).toBeUndefined();
+    expect(sourcesRedirectTargetFor('/source/123/someone', { liste: 'medias-societaires-coop-medias' })).toBeUndefined();
+    expect(sourcesRedirectTargetFor('/2026-12-11', { liste: 'medias-societaires-coop-medias' })).toBeUndefined();
+    expect(sourcesRedirectTargetFor('/', { liste: 'medias-societaires-coop-medias' })).toBeUndefined();
   });
 
   it('never returns a target that would itself redirect', () => {
     const sources: [string, Record<string, unknown>][] = [
-      ['/sources', { liste: 'coop-medias' }],
-      ['/sources', { liste: 'coop-medias', classement: 'premiere-mesure' }],
-      ['/sources', { liste: 'coop-medias', utm_source: 'lettre' }],
+      ['/sources', { liste: 'medias-societaires-coop-medias' }],
+      ['/sources', { liste: 'medias-societaires-coop-medias', classement: 'premiere-mesure' }],
+      ['/sources', { liste: 'medias-societaires-coop-medias', utm_source: 'lettre' }],
       ['/sources/', {}],
-      ['/sources/coop-medias/', {}],
+      ['/sources/medias-societaires-coop-medias/', {}],
       ['/sources/coop%2Dmedias', {}],
     ];
 

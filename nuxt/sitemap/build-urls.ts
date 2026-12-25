@@ -26,7 +26,7 @@ export { HIGHLIGHTS_PATH_PREFIX, localizeDate };
 // none, so '' stands for them wherever the three are walked together.
 export const LIST_SEGMENTS: string[] = [
   '',
-  ...PUBLISHER_LISTS.filter((list) => list.id !== 'fr').map((list) => `/${list.slug}`),
+  ...PUBLISHER_LISTS.filter((list) => list.id !== 'presse-francaise').map((list) => `/${list.slug}`),
 ];
 
 // The sources page, once per roster, built by the address module.

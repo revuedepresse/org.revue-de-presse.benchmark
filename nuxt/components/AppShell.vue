@@ -79,7 +79,7 @@ const selectedRankingId = computed(() => selectedRankingChoice(rankingSpelling.v
 // The query spelling the home page and the live view keep. By slug, as a path
 // names it, so the site has one public vocabulary.
 const listQuery = computed(() => ({
-  ...(selectedListId.value === 'fr' ? {} : { liste: slugForList(selectedListId.value) }),
+  ...(selectedListId.value === 'presse-francaise' ? {} : { liste: slugForList(selectedListId.value) }),
   ...rankingQuery.value,
 }));
 const newsletterSubscribeUrl = useRuntimeConfig().public.newsletterSubscribeUrl || undefined;

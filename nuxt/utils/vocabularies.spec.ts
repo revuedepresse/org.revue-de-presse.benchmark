@@ -25,7 +25,7 @@ describe('publisher list vocabulary', () => {
     expect(isPublisherListId('not-a-list')).toBe(false);
     expect(isPublisherListId(undefined)).toBe(false);
     // An array carrying a valid id is still not an id (repeated ?list=).
-    expect(isPublisherListId(['fr'])).toBe(false);
+    expect(isPublisherListId(['presse-francaise'])).toBe(false);
   });
 
   it('gives every declared list a feed', () => {
@@ -37,7 +37,7 @@ describe('publisher list vocabulary', () => {
   it('gives every list but the French media a path segment in the sitemap', () => {
     expect(LIST_SEGMENTS).toEqual([
       '',
-      ...PUBLISHER_LIST_IDS.filter((id) => id !== 'fr').map((id) => `/${slugForList(id)}`),
+      ...PUBLISHER_LIST_IDS.filter((id) => id !== 'presse-francaise').map((id) => `/${slugForList(id)}`),
     ]);
   });
 });

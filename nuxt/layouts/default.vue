@@ -135,7 +135,7 @@ const headTextFor = (title: string, description: string, canonical: string) => (
 
 useHead(() => {
   if (isLive.value) {
-    const canonical = liveUrlFor(parseLivePath(route.path)?.list ?? 'fr');
+    const canonical = liveUrlFor(parseLivePath(route.path)?.list ?? 'presse-francaise');
 
     return {
       ...headTextFor(
