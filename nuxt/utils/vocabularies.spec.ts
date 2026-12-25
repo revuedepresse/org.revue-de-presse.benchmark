@@ -8,12 +8,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   PUBLISHER_LISTS,
-  PUBLISHER_LIST_IDS,
+  PUBLISHER_LIST_IDS, slugForList,
   isPublisherListId,
 } from './publisher-lists';
 import { RANKINGS, isRanking } from './rankings';
 import { FEED_SOURCES } from './feeds';
-import { LIST_QUERIES } from '../sitemap/build-urls';
+import { LIST_SEGMENTS } from '../sitemap/build-urls';
 
 describe('publisher list vocabulary', () => {
   it('derives the ids from the declaration, in its order', () => {
@@ -34,10 +34,10 @@ describe('publisher list vocabulary', () => {
     );
   });
 
-  it('gives every list but the French media a ?liste= query in the sitemap', () => {
-    expect(LIST_QUERIES).toEqual([
+  it('gives every list but the French media a path segment in the sitemap', () => {
+    expect(LIST_SEGMENTS).toEqual([
       '',
-      ...PUBLISHER_LIST_IDS.filter((id) => id !== 'fr').map((id) => `?liste=${id}`),
+      ...PUBLISHER_LIST_IDS.filter((id) => id !== 'fr').map((id) => `/${slugForList(id)}`),
     ]);
   });
 });

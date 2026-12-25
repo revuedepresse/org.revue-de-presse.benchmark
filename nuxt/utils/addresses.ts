@@ -10,8 +10,13 @@
 // sitemap/build-urls.ts.
 
 import { formatYmd, setTimezone } from './dates';
-import type { PublisherListId } from './publisher-lists';
-import { DEFAULT_RANKING, type RankingChoice } from './rankings';
+import {
+  listFromSlug,
+  publisherListFromQuery,
+  slugForList,
+  type PublisherListId,
+} from './publisher-lists';
+import { DEFAULT_RANKING, rankingFromSlug, type RankingChoice } from './rankings';
 
 // The origin the site publishes under. Absolute addresses are built from it,
 // so a local or preview build that keeps the production origin links visitors
@@ -71,16 +76,37 @@ export const localizeDate = (date: string): string => {
     .replace(/\s/g, '-');
 };
 
-// The query that names a variant. Both dimensions are spelled only when they
-// are not the default: the French media need no ?liste= because the API ranks
-// them without being asked, and the default ranking needs no ?classement=.
-export const variantQuery = (variant: DayVariant): string => {
-  const params: string[] = [];
-  if (variant.list !== 'fr') params.push(`liste=${variant.list}`);
+// The segments that name a variant, list first. Both dimensions are spelled
+// only when they are not the default: the French media add no segment because
+// the API ranks them without being asked, and the default ranking adds none.
+//
+// Segments rather than a query because a query string is read as a variant of
+// the address it hangs off, and each of these readings is a document of its
+// own. The two vocabularies are disjoint, so the order is recoverable from the
+// values alone and an address never has to spell a default to stay parseable.
+export const variantPath = (variant: DayVariant): string => {
+  const segments: string[] = [];
+  const list = slugForList(variant.list);
+  if (list !== '') segments.push(list);
   if (variant.ranking !== undefined && variant.ranking !== DEFAULT_RANKING_QUERY) {
-    params.push(`classement=${variant.ranking}`);
+    segments.push(variant.ranking);
   }
-  return params.length > 0 ? `?${params.join('&')}` : '';
+  return segments.length > 0 ? `/${segments.join('/')}` : '';
+};
+
+// The retired query spelling, for the redirect that retires it. Coercing, as
+// the query form always was: an unreadable value fell back to the default
+// rather than refusing, and a redirect must send such an address somewhere.
+// It accepts a list named by its slug as well as by its id, because the feeds
+// now name lists the way the paths do.
+export const legacyVariantFromQuery = (
+  query: Record<string, unknown>,
+): { list: PublisherListId; ranking: RankingChoice['id'] | undefined } => {
+  const liste = typeof query.liste === 'string' ? query.liste : undefined;
+  const classement = typeof query.classement === 'string' ? query.classement : undefined;
+  const list = (liste !== undefined ? listFromSlug(liste) : undefined) ?? publisherListFromQuery(liste);
+  const ranking = classement !== undefined ? rankingFromSlug(classement) : undefined;
+  return { list, ranking: ranking === DEFAULT_RANKING_QUERY ? undefined : ranking };
 };
 
 // "/2026-12-11/actualites-du-jeudi-11-decembre-2026" — no query, no origin.
@@ -88,10 +114,13 @@ export const datedPath = (day: string): string =>
   `/${day}${HIGHLIGHTS_PATH_PREFIX}${localizeDate(day)}`;
 
 export const htmlPathFor = (variant: DayVariant): string =>
-  `${datedPath(variant.day)}${variantQuery(variant)}`;
+  `${datedPath(variant.day)}${variantPath(variant)}`;
 
+// `.md` ends the whole address, after the variant segments: the suffix says
+// which representation of this reading is wanted, so it cannot sit in front of
+// the segments that say which reading.
 export const markdownPathFor = (variant: DayVariant): string =>
-  `${datedPath(variant.day)}${MARKDOWN_SUFFIX}${variantQuery(variant)}`;
+  `${datedPath(variant.day)}${variantPath(variant)}${MARKDOWN_SUFFIX}`;
 
 export const htmlUrlFor = (variant: DayVariant): string =>
   `${SITE_ORIGIN}${htmlPathFor(variant)}`;
@@ -137,12 +166,47 @@ export const canonicalForHome = (variant: DayVariant): string => htmlUrlFor(vari
 // address, so a caller can tell "not mine" from "mine but malformed".
 export const parseDatedPath = (
   path: string,
-): { day: string; localizedDate: string; markdown: boolean } | undefined => {
-  const m = /^\/(\d{4}-\d{2}-\d{2})\/actualites-du-([^/?#]+?)(\.md)?$/.exec(path);
+):
+  | {
+      day: string;
+      localizedDate: string;
+      markdown: boolean;
+      list: PublisherListId;
+      ranking: RankingChoice['id'] | undefined;
+    }
+  | undefined => {
+  // The suffix comes off first. Left to the pattern it is ambiguous: a final
+  // segment matches `coop-medias.md` whole, so the reading would be read as a
+  // list nobody declared rather than as Markdown of a list that exists.
+  const markdown = path.endsWith(MARKDOWN_SUFFIX);
+  const withoutSuffix = markdown ? path.slice(0, -MARKDOWN_SUFFIX.length) : path;
+
+  const m = /^\/(\d{4}-\d{2}-\d{2})\/actualites-du-([^/?#]+)((?:\/[^/?#]+)*)$/.exec(withoutSuffix);
   if (!m) return undefined;
-  const [, day, localizedDate, markdown] = m;
+  const [, day, localizedDate, rest] = m;
   if (!day || !localizedDate) return undefined;
-  return { day, localizedDate, markdown: markdown !== undefined };
+
+  const segments = (rest ?? '').split('/').filter((segment) => segment !== '');
+  let list: PublisherListId = 'fr';
+  let ranking: RankingChoice['id'] | undefined;
+
+  // At most one segment per dimension, list before ranking, each a slug that
+  // is not a default. Anything else is not an address this site emits, and
+  // saying so is what keeps a misspelling from being served as a real reading.
+  for (const segment of segments) {
+    const asList = listFromSlug(segment);
+    if (asList !== undefined) {
+      if (list !== 'fr' || ranking !== undefined) return undefined;
+      list = asList;
+      continue;
+    }
+    const asRanking = rankingFromSlug(segment);
+    if (asRanking === undefined || asRanking === DEFAULT_RANKING_QUERY) return undefined;
+    if (ranking !== undefined) return undefined;
+    ranking = asRanking;
+  }
+
+  return { day, localizedDate, markdown, list, ranking };
 };
 
 // True when the path names the day it says it names. The sitemap advertises

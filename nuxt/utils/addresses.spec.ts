@@ -13,7 +13,8 @@ import {
   markdownPathFor,
   markdownUrlFor,
   parseDatedPath,
-  variantQuery,
+  variantPath,
+  legacyVariantFromQuery,
   normalizeOrigin,
   PRODUCTION_ORIGIN,
 } from './addresses';
@@ -46,26 +47,56 @@ describe('the origin addresses are built from', () => {
   });
 });
 
-describe('variantQuery', () => {
+describe('variantPath', () => {
   it('spells nothing for the French media on the default ranking', () => {
-    expect(variantQuery({ day: DAY, list: 'fr' })).toBe('');
-    expect(variantQuery({ day: DAY, list: 'fr', ranking: 'fin-de-journee' })).toBe('');
+    expect(variantPath({ day: DAY, list: 'fr' })).toBe('');
+    expect(variantPath({ day: DAY, list: 'fr', ranking: 'fin-de-journee' })).toBe('');
   });
 
   it('names a list that is not the French media', () => {
-    expect(variantQuery({ day: DAY, list: 'coop-medias' })).toBe('?liste=coop-medias');
+    expect(variantPath({ day: DAY, list: 'coop-medias' })).toBe('/coop-medias');
   });
 
   it('names a ranking only when it is not the default', () => {
-    expect(variantQuery({ day: DAY, list: 'fr', ranking: 'premiere-mesure' })).toBe(
-      '?classement=premiere-mesure',
+    expect(variantPath({ day: DAY, list: 'fr', ranking: 'premiere-mesure' })).toBe(
+      '/premiere-mesure',
     );
   });
 
-  it('names both when both differ', () => {
-    expect(
-      variantQuery({ day: DAY, list: 'fr-coop-medias', ranking: 'premiere-mesure' }),
-    ).toBe('?liste=fr-coop-medias&classement=premiere-mesure');
+  it('names both when both differ, the list first', () => {
+    expect(variantPath({ day: DAY, list: 'fr-coop-medias', ranking: 'premiere-mesure' })).toBe(
+      '/medias-francais-et-coop-medias/premiere-mesure',
+    );
+  });
+
+  it('never spells a default, so one reading has one address', () => {
+    expect(variantPath({ day: DAY, list: 'fr' })).not.toContain('fin-de-journee');
+    expect(variantPath({ day: DAY, list: 'coop-medias', ranking: 'fin-de-journee' })).toBe(
+      '/coop-medias',
+    );
+  });
+});
+
+describe('legacyVariantFromQuery', () => {
+  it('reads the retired query spelling, by id', () => {
+    expect(legacyVariantFromQuery({ liste: 'fr-coop-medias', classement: 'premiere-mesure' })).toEqual(
+      { list: 'fr-coop-medias', ranking: 'premiere-mesure' },
+    );
+  });
+
+  it('falls back to the defaults, as the query form always did', () => {
+    expect(legacyVariantFromQuery({})).toEqual({ list: 'fr', ranking: undefined });
+    expect(legacyVariantFromQuery({ liste: 'nope', classement: 'nope' })).toEqual({
+      list: 'fr',
+      ranking: undefined,
+    });
+  });
+
+  it('also reads a list named by its slug, which the feeds now use', () => {
+    expect(legacyVariantFromQuery({ liste: 'medias-francais-et-coop-medias' })).toEqual({
+      list: 'fr-coop-medias',
+      ranking: undefined,
+    });
   });
 });
 
@@ -74,9 +105,18 @@ describe('paths', () => {
     expect(datedPath(DAY)).toBe(`/${DAY}/actualites-du-${SUFFIX}`);
   });
 
-  it('appends .md to the page path, keeping the query after it', () => {
+  it('appends .md after the variant segments, at the end of the whole path', () => {
     expect(markdownPathFor({ day: DAY, list: 'coop-medias' })).toBe(
-      `/${DAY}/actualites-du-${SUFFIX}${MARKDOWN_SUFFIX}?liste=coop-medias`,
+      `/${DAY}/actualites-du-${SUFFIX}/coop-medias${MARKDOWN_SUFFIX}`,
+    );
+    expect(markdownPathFor({ day: DAY, list: 'fr' })).toBe(
+      `/${DAY}/actualites-du-${SUFFIX}${MARKDOWN_SUFFIX}`,
+    );
+  });
+
+  it('builds a page path from the dated path and the variant segments', () => {
+    expect(htmlPathFor({ day: DAY, list: 'fr-coop-medias', ranking: 'premiere-mesure' })).toBe(
+      `/${DAY}/actualites-du-${SUFFIX}/medias-francais-et-coop-medias/premiere-mesure`,
     );
   });
 
@@ -92,7 +132,7 @@ describe('canonicalForMarkdown', () => {
   it('points at the HTML page of the same list and ranking, not a bare one', () => {
     const variant = { day: DAY, list: 'coop-medias' as const, ranking: 'premiere-mesure' as const };
     expect(canonicalForMarkdown(variant)).toBe(
-      `${SITE_ORIGIN}/${DAY}/actualites-du-${SUFFIX}?liste=coop-medias&classement=premiere-mesure`,
+      `${SITE_ORIGIN}/${DAY}/actualites-du-${SUFFIX}/coop-medias/premiere-mesure`,
     );
   });
 
@@ -108,12 +148,43 @@ describe('parseDatedPath', () => {
       day: DAY,
       localizedDate: SUFFIX,
       markdown: false,
+      list: 'fr',
+      ranking: undefined,
     });
     expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}.md`)).toEqual({
       day: DAY,
       localizedDate: SUFFIX,
       markdown: true,
+      list: 'fr',
+      ranking: undefined,
     });
+  });
+
+  it('reads the list and the ranking back out of the segments', () => {
+    expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/coop-medias/premiere-mesure`)).toEqual({
+      day: DAY,
+      localizedDate: SUFFIX,
+      markdown: false,
+      list: 'coop-medias',
+      ranking: 'premiere-mesure',
+    });
+    expect(
+      parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/medias-francais-et-coop-medias.md`),
+    ).toMatchObject({ list: 'fr-coop-medias', markdown: true });
+  });
+
+  it('refuses a segment that is not a known slug', () => {
+    expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/pas-une-liste`)).toBeUndefined();
+    expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/fr-coop-medias`)).toBeUndefined();
+    expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/fin-de-journee`)).toBeUndefined();
+  });
+
+  it('refuses segments in the wrong order, or repeated', () => {
+    expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/premiere-mesure/coop-medias`)).toBeUndefined();
+    expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/coop-medias/coop-medias`)).toBeUndefined();
+    expect(
+      parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/coop-medias/premiere-mesure/extra`),
+    ).toBeUndefined();
   });
 
   it('declines what is not a dated address', () => {
@@ -122,14 +193,31 @@ describe('parseDatedPath', () => {
     expect(parseDatedPath('/')).toBeUndefined();
     expect(parseDatedPath('/2026-12-11')).toBeUndefined();
   });
+
+  it('round-trips every address the builder emits', () => {
+    for (const list of ['fr', 'coop-medias', 'fr-coop-medias'] as const) {
+      for (const ranking of [undefined, 'premiere-mesure'] as const) {
+        const variant = { day: DAY, list, ranking };
+        expect(parseDatedPath(htmlPathFor(variant))).toMatchObject({ day: DAY, list, ranking });
+        expect(parseDatedPath(markdownPathFor(variant))).toMatchObject({ list, markdown: true });
+      }
+    }
+  });
 });
 
 describe('datedPathIsWellFormed', () => {
   it('accepts an address the builder itself emits', () => {
-    const markdownPath = markdownPathFor({ day: DAY, list: 'fr' });
-    const [markdownPathname = markdownPath] = markdownPath.split('?');
-    expect(datedPathIsWellFormed(markdownPathname)).toBe(true);
+    expect(datedPathIsWellFormed(markdownPathFor({ day: DAY, list: 'fr' }))).toBe(true);
     expect(datedPathIsWellFormed(htmlPathFor({ day: DAY, list: 'fr' }))).toBe(true);
+    expect(
+      datedPathIsWellFormed(
+        htmlPathFor({ day: DAY, list: 'fr-coop-medias', ranking: 'premiere-mesure' }),
+      ),
+    ).toBe(true);
+  });
+
+  it('rejects an address naming no known list or ranking', () => {
+    expect(datedPathIsWellFormed(`/${DAY}/actualites-du-${SUFFIX}/pas-une-liste`)).toBe(false);
   });
 
   it('rejects a day whose French suffix names another day', () => {
@@ -153,7 +241,7 @@ describe('canonicalForHome', () => {
       canonicalForHome({ day: '2026-12-12', list: 'coop-medias', ranking: 'premiere-mesure' }),
     ).toBe(
       'https://revue-de-presse.org/2026-12-12/actualites-du-samedi-12-decembre-2026' +
-        '?liste=coop-medias&classement=premiere-mesure',
+        '/coop-medias/premiere-mesure',
     );
   });
 
