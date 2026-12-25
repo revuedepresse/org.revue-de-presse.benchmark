@@ -43,7 +43,13 @@ type Options = { home?: boolean };
 const qualifiersOf = (variant: DayVariant): string[] => {
   const qualifiers: string[] = [];
   if (variant.list !== DEFAULT_LIST) qualifiers.push(listLabel(variant));
-  if (variant.ranking !== DEFAULT_RANKING_CHOICE) qualifiers.push(rankingLabel(variant));
+  // An address spells the default ranking by leaving it out, so a variant read
+  // back from one carries undefined. Undefined and the default are the same
+  // reading; treating them differently gave the bare address — the one every
+  // link points at — a qualifier its own URL does not contain.
+  if (variant.ranking !== undefined && variant.ranking !== DEFAULT_RANKING_CHOICE) {
+    qualifiers.push(rankingLabel(variant));
+  }
   return qualifiers;
 };
 

@@ -68,7 +68,11 @@ const initialDate = computed(() => {
 
 // Which of the six readings of a dated page this is, or undefined when the
 // route is not a dated page. The address names a dimension only when it is not
-// the default, so the variant is read back from the query rather than assumed.
+// the default, so the variant is read back from the path's own segments. It
+// has to come from the path and not the query: with the query retired, every
+// reading would otherwise report the default one, and each of the six would
+// declare the bare address as its canonical — the exact duplication the move
+// to paths exists to remove.
 //
 // This lives in the layout rather than in the dated page component because
 // pages/[day].vue is the parent route and renders no <NuxtPage />: the child
@@ -77,14 +81,7 @@ const initialDate = computed(() => {
 const datedVariant = computed<DayVariant | undefined>(() => {
   const parsed = parseDatedPath(route.path);
   if (!parsed || parsed.markdown) return undefined;
-  return {
-    day: parsed.day,
-    list: publisherListFromQuery(route.query.liste),
-    ranking: selectedRankingChoice(
-      route.query.classement,
-      config.public.defaultRanking as string,
-    ),
-  };
+  return { day: parsed.day, list: parsed.list, ranking: parsed.ranking };
 });
 
 // Offered on every view of a ranking — the home page, a dated day and the

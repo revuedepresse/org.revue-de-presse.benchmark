@@ -133,3 +133,21 @@ describe('titleWithHeadline', () => {
     expect(titleWithHeadline(withList, 'Gaza')).toContain('Coop-médias');
   });
 });
+
+describe('a ranking left unspelled', () => {
+  // The address spells the default ranking by leaving it out, so the parsed
+  // variant carries undefined. That has to mean the same thing as naming the
+  // default: otherwise the bare address, which is the most-linked one, grows
+  // a qualifier its own URL does not justify.
+  it('reads as the default, not as a qualifier', () => {
+    expect(titleFor({ day: '2025-03-04', list: 'fr', ranking: undefined })).toBe(
+      titleFor({ day: '2025-03-04', list: 'fr', ranking: 'fin-de-journee' }),
+    );
+    expect(titleFor({ day: '2025-03-04', list: 'fr', ranking: undefined })).toBe(
+      'Revue de presse du mardi 4 mars 2025',
+    );
+    expect(descriptionFor({ day: '2025-03-04', list: 'fr', ranking: undefined })).toBe(
+      descriptionFor({ day: '2025-03-04', list: 'fr', ranking: 'fin-de-journee' }),
+    );
+  });
+});
