@@ -2,6 +2,8 @@
 // ?liste=<id>. Each list starts on the first day its members were collected for
 // a whole day, so the calendar never offers a day the list cannot have.
 
+import { PUBLISHER_LIST_UIDS } from './publisher-list-uids.generated';
+
 export type PublisherListId = 'fr' | 'coop-medias' | 'fr-coop-medias';
 
 export type PublisherList = {
@@ -10,9 +12,6 @@ export type PublisherList = {
   // The segment this list takes in an address, empty for the default. This is
   // what a reader sees.
   slug: string;
-  // How the API is asked for this list. Minted there and restated here: the
-  // two copies are the contract between them.
-  uid: string;
   firstDay: [year: number, month: number, day: number];
 };
 
@@ -21,14 +20,12 @@ export const PUBLISHER_LISTS: [PublisherList, ...PublisherList[]] = [
     id: 'fr',
     label: 'Médias français',
     slug: '',
-    uid: 'dbde0e4b-0635-44a6-a7ed-9968b32beb42',
     firstDay: [2025, 3, 4],
   },
   {
     id: 'coop-medias',
     label: 'Coop-médias',
     slug: 'coop-medias',
-    uid: 'fa641b2b-b947-44af-9c81-cc6048fcd841',
     firstDay: [2025, 3, 4],
   },
   // Members of either list, each post counted once.
@@ -36,7 +33,6 @@ export const PUBLISHER_LISTS: [PublisherList, ...PublisherList[]] = [
     id: 'fr-coop-medias',
     label: 'Médias français + Coop-médias',
     slug: 'medias-francais-et-coop-medias',
-    uid: '143e7a63-8872-4c0d-8482-bdd1f6c60d45',
     firstDay: [2025, 3, 4],
   },
 ];
@@ -55,10 +51,10 @@ export function isPublisherListId(value: unknown): value is PublisherListId {
 
 // How the API is asked for a list: neither the slug nor the id.
 export function uidForList(id: PublisherListId): string {
-  const list = PUBLISHER_LISTS.find((candidate) => candidate.id === id);
-  if (!list) throw new Error(`No publisher list is declared for "${id}".`);
+  const uid = PUBLISHER_LIST_UIDS[id];
+  if (uid === undefined) throw new Error(`No publisher list is declared for "${id}".`);
 
-  return list.uid;
+  return uid;
 }
 
 export function slugForList(id: PublisherListId): string {
