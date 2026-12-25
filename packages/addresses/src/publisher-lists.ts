@@ -7,20 +7,37 @@ export type PublisherListId = 'fr' | 'coop-medias' | 'fr-coop-medias';
 export type PublisherList = {
   id: PublisherListId;
   label: string;
-  // The segment this list takes in an address, empty for the default. The id
-  // is what the API speaks; this is what a reader sees.
+  // The segment this list takes in an address, empty for the default. This is
+  // what a reader sees.
   slug: string;
+  // How the API is asked for this list: opaque and stable, so a change of
+  // label, membership or underlying Bluesky lists does not move it. Minted by
+  // the API, restated here because it is the contract between the two.
+  uid: string;
   firstDay: [year: number, month: number, day: number];
 };
 
 export const PUBLISHER_LISTS: [PublisherList, ...PublisherList[]] = [
-  { id: 'fr', label: 'Médias français', slug: '', firstDay: [2025, 3, 4] },
-  { id: 'coop-medias', label: 'Coop-médias', slug: 'coop-medias', firstDay: [2025, 3, 4] },
+  {
+    id: 'fr',
+    label: 'Médias français',
+    slug: '',
+    uid: 'dbde0e4b-0635-44a6-a7ed-9968b32beb42',
+    firstDay: [2025, 3, 4],
+  },
+  {
+    id: 'coop-medias',
+    label: 'Coop-médias',
+    slug: 'coop-medias',
+    uid: 'fa641b2b-b947-44af-9c81-cc6048fcd841',
+    firstDay: [2025, 3, 4],
+  },
   // Members of either list, each post counted once.
   {
     id: 'fr-coop-medias',
     label: 'Médias français + Coop-médias',
     slug: 'medias-francais-et-coop-medias',
+    uid: '143e7a63-8872-4c0d-8482-bdd1f6c60d45',
     firstDay: [2025, 3, 4],
   },
 ];
@@ -35,6 +52,16 @@ export const PUBLISHER_LIST_IDS: PublisherListId[] = PUBLISHER_LISTS.map((list) 
 // answers 400). `publisherListFromQuery` below is the coercing counterpart.
 export function isPublisherListId(value: unknown): value is PublisherListId {
   return typeof value === 'string' && (PUBLISHER_LIST_IDS as string[]).includes(value);
+}
+
+// How the API is asked for a list. Not the slug, which is a reader's word for
+// it, and not the id, which the API still accepts but which names a scheme
+// rather than a reading.
+export function uidForList(id: PublisherListId): string {
+  const list = PUBLISHER_LISTS.find((candidate) => candidate.id === id);
+  if (!list) throw new Error(`No publisher list is declared for "${id}".`);
+
+  return list.uid;
 }
 
 export function slugForList(id: PublisherListId): string {

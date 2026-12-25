@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { uidForList } from '@revue-de-presse/addresses/publisher-lists';
 import { createRevueDePresseClient, UpstreamError } from '../src/revueDePresseClient.ts';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -120,7 +121,8 @@ describe('createRevueDePresseClient — which list, how many', () => {
     await client().fetchTop('2026-12-15', { list: 'coop-medias', limit: 3 });
 
     const url = new URL(fetchMock.mock.calls[1][0] as string);
-    expect(url.searchParams.get('list')).toBe('coop-medias');
+    expect(url.searchParams.get('list')).toBe(uidForList('coop-medias'));
+    expect(url.searchParams.get('list')).not.toBe('coop-medias');
   });
 
   it('leaves the list out for the French media, which the API ranks by default', async () => {

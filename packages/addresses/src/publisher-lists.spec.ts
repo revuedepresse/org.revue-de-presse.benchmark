@@ -6,6 +6,8 @@ import {
   publisherListFromQuery,
   slugForList,
   withinList,
+  uidForList,
+  PUBLISHER_LIST_IDS,
 } from './publisher-lists';
 
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d);
@@ -69,5 +71,29 @@ describe('reading a list from a query', () => {
   it('still falls back to the French media for anything else', () => {
     expect(publisherListFromQuery('nope')).toBe('fr');
     expect(publisherListFromQuery(undefined)).toBe('fr');
+  });
+});
+
+describe('uidForList', () => {
+  it('gives every list a uid of its own', () => {
+    const uids = PUBLISHER_LIST_IDS.map((id) => uidForList(id));
+
+    expect(new Set(uids).size).toBe(PUBLISHER_LIST_IDS.length);
+    for (const uid of uids) {
+      expect(uid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    }
+  });
+
+  it('names the uids the API mints, which are the contract between them', () => {
+    expect(uidForList('fr')).toBe('dbde0e4b-0635-44a6-a7ed-9968b32beb42');
+    expect(uidForList('coop-medias')).toBe('fa641b2b-b947-44af-9c81-cc6048fcd841');
+    expect(uidForList('fr-coop-medias')).toBe('143e7a63-8872-4c0d-8482-bdd1f6c60d45');
+  });
+
+  it('is not the slug a reader sees, nor the id an address used to carry', () => {
+    for (const id of PUBLISHER_LIST_IDS) {
+      expect(uidForList(id)).not.toBe(id);
+      expect(uidForList(id)).not.toBe(slugForList(id));
+    }
   });
 });
