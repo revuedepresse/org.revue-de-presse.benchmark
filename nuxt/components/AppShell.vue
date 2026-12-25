@@ -6,7 +6,7 @@ import {
   type FeedCadence,
   type FeedConditions,
 } from '@design-system/utils/feed-resumption';
-import { LIVE_PATH } from '~/utils/addresses';
+import { LIVE_PATH, parseDatedPath, variantPath } from '~/utils/addresses';
 import {
   PUBLISHER_LISTS,
   firstDayOf,
@@ -45,20 +45,27 @@ const props = defineProps<{
 const router = useRouter();
 const route = useRoute();
 
-// Publisher lists ranked by the API, selected with ?liste=<id>. Without the
-// query parameter, the French media top 10 shows, as it did before the other
-// lists joined it.
+// Publisher lists ranked by the API. A dated page names its list in a path
+// segment; the home page and the live view, which are not dated addresses,
+// still name it in ?liste=. Without either, the French media top 10 shows, as
+// it did before the other lists joined it.
 const lists = PUBLISHER_LISTS.map(({ id, label }) => ({ id, label }));
-const selectedListId = computed<PublisherListId>(() => publisherListFromQuery(route.query.liste));
-// ?classement= picks the ranking (see utils/rankings.ts) and, like ?liste=,
-// follows the reader from day to day.
-const defaultRanking = String(useRuntimeConfig().public.defaultRanking || DEFAULT_RANKING);
-// Spelling out the default ranking in the address asks the API nothing more.
-const ranking = computed(() => requestedRanking(route.query.classement, defaultRanking));
-const rankingQuery = computed(() =>
-  ranking.value ? { classement: route.query.classement as string } : {},
+const datedHere = computed(() => parseDatedPath(route.path));
+const selectedListId = computed<PublisherListId>(() =>
+  datedHere.value ? datedHere.value.list : publisherListFromQuery(route.query.liste),
 );
-const selectedRankingId = computed(() => selectedRankingChoice(route.query.classement, defaultRanking));
+// The ranking follows the same split, and like the list it follows the reader
+// from day to day.
+const defaultRanking = String(useRuntimeConfig().public.defaultRanking || DEFAULT_RANKING);
+const rankingSpelling = computed(() =>
+  datedHere.value ? datedHere.value.ranking : (route.query.classement as string | undefined),
+);
+// Spelling out the default ranking in the address asks the API nothing more.
+const ranking = computed(() => requestedRanking(rankingSpelling.value, defaultRanking));
+const rankingQuery = computed(() =>
+  ranking.value ? { classement: rankingSpelling.value as string } : {},
+);
+const selectedRankingId = computed(() => selectedRankingChoice(rankingSpelling.value, defaultRanking));
 const listQuery = computed(() => ({
   ...(selectedListId.value === 'fr' ? {} : { liste: selectedListId.value }),
   ...rankingQuery.value,
@@ -401,6 +408,18 @@ function urlForDate(d: Date): string {
   return `/${ymd(d)}/actualites-du-${localizeDay(d)}`;
 }
 
+// A dated address carrying the reading the visitor is on. Every internal link
+// to a day goes through this: a link built with the retired query spelling
+// would answer 301, and an internal link to a redirect spends the crawl budget
+// and dilutes the signal that moving to paths is meant to concentrate.
+function datedUrlFor(d: Date): string {
+  return `${urlForDate(d)}${variantPath({
+    day: ymd(d),
+    list: selectedListId.value,
+    ranking: selectedRankingId.value,
+  })}`;
+}
+
 function urlForView(view: ViewKey): string {
   switch (view) {
     case 'legal': return '/mentions-legales';
@@ -458,11 +477,7 @@ function hrefForDate(d: Date): string {
   // The day in progress has no dated address.
   if (isLiveDay(d)) return LIVE_PATH;
 
-  const entries = Object.entries(listQuery.value).filter(
-    (pair): pair is [string, string] => typeof pair[1] === 'string',
-  );
-  const query = new URLSearchParams(entries).toString();
-  return query ? `${urlForDate(d)}?${query}` : urlForDate(d);
+  return datedUrlFor(d);
 }
 
 function onDateSelect(d: Date) {
@@ -473,7 +488,7 @@ function onDateSelect(d: Date) {
   }
 
   pickedDate.value = d;
-  if (import.meta.client) router.push({ path: urlForDate(d), query: listQuery.value });
+  if (import.meta.client) router.push(datedUrlFor(d));
 }
 
 function onViewChange(view: ViewKey) {
@@ -481,7 +496,8 @@ function onViewChange(view: ViewKey) {
   if (import.meta.client && route.path !== target) {
     // The posts and their sources follow the selected list.
     const followsList = view === 'main' || view === 'sources';
-    router.push(followsList ? { path: target, query: listQuery.value } : target);
+    if (view === 'main') router.push(datedUrlFor(pickedDate.value));
+    else router.push(followsList ? { path: target, query: listQuery.value } : target);
   }
 }
 
@@ -494,16 +510,18 @@ function hrefForList(id: string): string {
   // The live view has no date in its address and no ranking to carry: picking
   // a list there changes which list is live, and must not send the reader to
   // a dated page, which is what every other view's address is built from.
-  const query = {
-    ...(listId === 'fr' ? {} : { liste: listId }),
-    ...(props.live === true ? {} : rankingQuery.value),
-  };
-  const path =
-    props.live === true || route.path === urlForView('sources')
-      ? route.path
-      : urlForDate(withinList(pickedDate.value, listId));
+  // Those two views are still query-addressed; a dated page is not, so its
+  // list and ranking go into the path and no navigation lands on a 301.
+  if (props.live === true || route.path === urlForView('sources')) {
+    const query = {
+      ...(listId === 'fr' ? {} : { liste: listId }),
+      ...(props.live === true ? {} : rankingQuery.value),
+    };
+    return router.resolve({ path: route.path, query }).fullPath;
+  }
 
-  return router.resolve({ path, query }).fullPath;
+  const day = withinList(pickedDate.value, listId);
+  return `${urlForDate(day)}${variantPath({ day: ymd(day), list: listId, ranking: selectedRankingId.value })}`;
 }
 
 function onListSelect(id: string) {
@@ -512,7 +530,17 @@ function onListSelect(id: string) {
 }
 
 function hrefForRanking(id: string): string {
-  // The default ranking needs no ?classement=: keep its address canonical.
+  // The default ranking is spelled by absence, in a segment as in a query:
+  // keep its address canonical either way.
+  const dated = datedHere.value;
+  if (dated) {
+    return `${urlForDate(pickedDate.value)}${variantPath({
+      day: dated.day,
+      list: dated.list,
+      ranking: rankingFromQuery(id) ? (id as 'fin-de-journee' | 'premiere-mesure') : undefined,
+    })}`;
+  }
+
   const { classement: _previous, ...query } = route.query;
   return router.resolve({
     path: route.path,
@@ -545,16 +573,13 @@ const firstAvailableDay = (props.initialView ?? 'main') === 'main'
   ? dayOutsideList(selectedListId.value)
   : null;
 if (firstAvailableDay) {
-  await navigateTo(
-    { path: urlForDate(firstAvailableDay), query: listQuery.value },
-    { replace: true },
-  );
+  await navigateTo(datedUrlFor(firstAvailableDay), { replace: true });
 }
 
 watch([selectedListId, () => pickedDate.value.getTime()], () => {
   const day = dayOutsideList(selectedListId.value);
   if (day && import.meta.client) {
-    router.replace({ path: urlForDate(day), query: listQuery.value });
+    router.replace(datedUrlFor(day));
   }
 });
 </script>
