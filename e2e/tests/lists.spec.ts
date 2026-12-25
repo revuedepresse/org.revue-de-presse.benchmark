@@ -14,7 +14,7 @@ const listOption = (page: Page, label: string) =>
     has: page.locator('.rdp-snapshots-list__item-label', { hasText: new RegExp(`^${label.replace(/\+/g, '\\+')}$`) }),
   });
 
-test('offers both lists together and asks the API for list=fr-coop-medias', async ({ page, isMobile }) => {
+test('offers both lists together and asks the API for the combined list', async ({ page, isMobile }) => {
   await page.goto(DAY);
   await expect(appShell(page)).toBeVisible();
 
@@ -27,7 +27,7 @@ test('offers both lists together and asks the API for list=fr-coop-medias', asyn
   }
 
   const highlights = page.waitForRequest(
-    (r) => r.url().includes('/api/highlights') && r.url().includes('list=fr-coop-medias'),
+    (r) => r.url().includes('/api/highlights') && r.url().includes('list=medias-francais-et-coop-medias'),
   );
   await listOption(page, 'Médias français + Coop-médias').click();
   await highlights;

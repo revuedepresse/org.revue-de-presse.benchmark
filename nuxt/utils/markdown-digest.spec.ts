@@ -124,21 +124,21 @@ describe('renderMarkdownDigest', () => {
   });
 
   it('says so plainly when a day has nothing', () => {
-    const empty = renderMarkdownDigest({ variant: { day: DAY, list: 'fr' }, posts: [] });
+    const empty = renderMarkdownDigest({ variant: { day: DAY, list: 'medias-francais' }, posts: [] });
     expect(empty).toContain('item_count: 0');
     expect(empty).toContain("Aucune publication");
   });
 
   it('keeps a blockquote intact across a blank line in the post text', () => {
     const out = renderMarkdownDigest({
-      variant: { day: DAY, list: 'fr' },
+      variant: { day: DAY, list: 'medias-francais' },
       posts: [post({ text: 'Premier paragraphe.\n\nSecond paragraphe.' })],
     });
     expect(out).toContain('> Premier paragraphe.\n>\n> Second paragraphe.');
   });
 
   it('escapes a quote in the title rather than breaking the YAML', () => {
-    const out = renderMarkdownDigest({ variant: { day: DAY, list: 'fr' }, posts: [] });
+    const out = renderMarkdownDigest({ variant: { day: DAY, list: 'medias-francais' }, posts: [] });
     // The title is quoted, so a reader can parse it even with punctuation in it.
     expect(out).toMatch(/^---\ntitle: ".*"\n/);
   });

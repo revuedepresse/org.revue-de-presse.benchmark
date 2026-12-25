@@ -3,7 +3,7 @@ import { carriesRetiredParam, survivingQuery } from './retired-query';
 
 describe('carriesRetiredParam', () => {
   it('recognises either retired spelling, whatever it names', () => {
-    expect(carriesRetiredParam({ liste: 'fr' })).toBe(true);
+    expect(carriesRetiredParam({ liste: 'medias-francais' })).toBe(true);
     expect(carriesRetiredParam({ classement: 'premiere-mesure' })).toBe(true);
     expect(carriesRetiredParam({ utm_source: 'lettre' })).toBe(false);
     expect(carriesRetiredParam({})).toBe(false);
@@ -23,6 +23,6 @@ describe('survivingQuery', () => {
   it('says nothing when every parameter was retired', () => {
     expect(survivingQuery({ liste: 'coop-medias' })).toBe('');
     expect(survivingQuery({ classement: 'premiere-mesure' })).toBe('');
-    expect(survivingQuery({ liste: 'fr', classement: 'fin-de-journee' })).toBe('');
+    expect(survivingQuery({ liste: 'medias-francais', classement: 'fin-de-journee' })).toBe('');
   });
 });

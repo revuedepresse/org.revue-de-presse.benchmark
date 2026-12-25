@@ -15,13 +15,13 @@ describe('variantForMarkdownPath', () => {
     });
     expect(
       variantForMarkdownPath(`${DATED}/medias-francais-et-coop-medias/premiere-mesure.md`),
-    ).toEqual({ day: DAY, list: 'fr-coop-medias', ranking: 'premiere-mesure' });
+    ).toEqual({ day: DAY, list: 'medias-francais-et-coop-medias', ranking: 'premiere-mesure' });
   });
 
   it('reads the default reading from the bare address', () => {
     expect(variantForMarkdownPath(`${DATED}.md`)).toEqual({
       day: DAY,
-      list: 'fr',
+      list: 'medias-francais',
       ranking: undefined,
     });
   });

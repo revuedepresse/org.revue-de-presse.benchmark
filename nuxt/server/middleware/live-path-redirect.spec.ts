@@ -12,7 +12,7 @@ describe('liveRedirectTargetFor', () => {
   });
 
   it('accepts a list named by its id as well as by its slug', () => {
-    expect(liveRedirectTargetFor('/en-direct', { liste: 'fr-coop-medias' })).toBe(
+    expect(liveRedirectTargetFor('/en-direct', { liste: 'medias-francais-et-coop-medias' })).toBe(
       '/en-direct/medias-francais-et-coop-medias',
     );
   });
@@ -35,8 +35,8 @@ describe('liveRedirectTargetFor', () => {
   it('leaves an address whose path is already right alone', () => {
     expect(liveRedirectTargetFor('/en-direct', {})).toBeUndefined();
     expect(liveRedirectTargetFor('/en-direct/coop-medias', {})).toBeUndefined();
-    expect(liveRedirectTargetFor('/en-direct', { liste: 'fr' })).toBeUndefined();
-    expect(liveRedirectTargetFor('/en-direct/coop-medias', { liste: 'fr' })).toBeUndefined();
+    expect(liveRedirectTargetFor('/en-direct', { liste: 'medias-francais' })).toBeUndefined();
+    expect(liveRedirectTargetFor('/en-direct/coop-medias', { liste: 'medias-francais' })).toBeUndefined();
   });
 
   it('leaves another page to its own gate', () => {

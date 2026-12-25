@@ -24,7 +24,7 @@ export const FEED_ORIGIN = 'https://revue-de-presse.org';
 export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
   {
     path: '/feed.xml',
-    list: 'fr',
+    list: 'medias-francais',
     title: 'Revue de presse',
     description:
       'Retrouver chaque jour 10 publications médias ayant été parmi les plus relayées la veille.',
@@ -38,7 +38,7 @@ export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
   },
   {
     path: '/feed-fr-coop-medias.xml',
-    list: 'fr-coop-medias',
+    list: 'medias-francais-et-coop-medias',
     title: 'Revue de presse — Médias français + Coop-médias',
     description:
       'Retrouver chaque jour 10 publications des médias français et de Coop-médias ayant été parmi les plus relayées la veille, chacune comptée une fois.',
@@ -48,7 +48,7 @@ export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
 // The page a feed's channel points at: the home page for the French media, the
 // same page carrying ?liste= for the others, which names the list by slug.
 export const feedLink = (source: FeedSource): string =>
-  source.list === 'fr' ? FEED_ORIGIN : `${FEED_ORIGIN}/?liste=${slugForList(source.list)}`;
+  source.list === 'medias-francais' ? FEED_ORIGIN : `${FEED_ORIGIN}/?liste=${slugForList(source.list)}`;
 
 export const feedSourceByPath = (path: string | undefined): FeedSource | undefined =>
   FEED_SOURCES.find((source) => source.path === path);

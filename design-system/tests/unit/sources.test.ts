@@ -4,14 +4,14 @@ import { sourcesOf } from '../../src/utils/sources';
 describe('sources of each publisher list', () => {
   it('lists the French media by default', () => {
     const fr = sourcesOf(undefined);
-    expect(fr.list).toBe('fr');
+    expect(fr.list).toBe('medias-francais');
     expect(fr.roster.map((r) => r.handle)).toContain('lemonde.fr');
     expect(fr.roster.map((r) => r.handle)).toContain('arretsurimages.net');
     expect(fr.roster).toHaveLength(42);
   });
 
   it('keeps the French media and Coop-médias lists disjoint', () => {
-    const fr = sourcesOf('fr').roster.map((r) => r.handle);
+    const fr = sourcesOf('medias-francais').roster.map((r) => r.handle);
     const coop = new Set(sourcesOf('coop-medias').roster.map((r) => r.handle));
     expect(fr.filter((handle) => coop.has(handle))).toEqual([]);
     expect(fr).toEqual(expect.arrayContaining(['franceinfo.fr', 'leparisien.fr', 'factuel.afp.com']));
@@ -43,13 +43,13 @@ describe('sources of each publisher list', () => {
     }
   });
 
-  it('lists the members of both lists for fr-coop-medias, each account once', () => {
+  it('lists the members of both lists for the combined roster, each account once', () => {
     const both = sourcesOf('fr-coop-medias');
-    expect(both.list).toBe('fr-coop-medias');
+    expect(both.list).toBe('medias-francais-et-coop-medias');
     const handles = both.roster.map((r) => r.handle);
     expect(handles).toEqual(expect.arrayContaining(['lemonde.fr', 'reporterre.net', 'blast-info.fr', 'lesjours.fr']));
     expect(new Set(handles).size).toBe(handles.length);
-    const fr = sourcesOf('fr').roster.map((r) => r.handle);
+    const fr = sourcesOf('medias-francais').roster.map((r) => r.handle);
     const coop = sourcesOf('coop-medias').roster.map((r) => r.handle);
     expect(handles).toHaveLength(new Set([...fr, ...coop]).size);
     expect(both.origin).toBe('de comptes Bluesky de médias français et/ou référencés par');
@@ -57,7 +57,7 @@ describe('sources of each publisher list', () => {
   });
 
   it('falls back to French media for an unknown list', () => {
-    expect(sourcesOf('unknown').list).toBe('fr');
+    expect(sourcesOf('unknown').list).toBe('medias-francais');
   });
 
   it('sorts each roster by name, in French', () => {
@@ -77,12 +77,18 @@ describe('sources of each publisher list', () => {
   });
 
   it('describes where each roster comes from', () => {
-    expect(sourcesOf('fr').origin).toBe('des comptes Bluesky de médias français');
+    expect(sourcesOf('medias-francais').origin).toBe('des comptes Bluesky de médias français');
     expect(sourcesOf('coop-medias').origin).toBe('de comptes Bluesky de médias français référencés par');
     expect(sourcesOf('coop-medias').originLink).toEqual({
       href: 'https://www.coop-medias.org/',
       label: 'https://www.coop-medias.org/',
     });
-    expect(sourcesOf('fr').originLink).toBeUndefined();
+    expect(sourcesOf('medias-francais').originLink).toBeUndefined();
+  });
+});
+
+describe('a caller that has not been updated', () => {
+  it('is still given the combined roster when it asks by the old name', () => {
+    expect(sourcesOf('fr-coop-medias').roster).toEqual(sourcesOf('medias-francais-et-coop-medias').roster);
   });
 });

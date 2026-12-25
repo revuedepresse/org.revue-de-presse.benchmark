@@ -23,7 +23,7 @@ export const sourcesRedirectTargetFor = (
 
   // Only an address naming no roster yet can take one from the query. The
   // ranking is dropped either way: a roster has none.
-  const list = parsed.list === 'fr' ? legacyVariantFromQuery(query).list : parsed.list;
+  const list = parsed.list === 'medias-francais' ? legacyVariantFromQuery(query).list : parsed.list;
   const target = sourcesPath(list);
 
   // Only a change of path is a redirect: a target that merely drops a retired

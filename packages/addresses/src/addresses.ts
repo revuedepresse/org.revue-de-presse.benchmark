@@ -170,7 +170,7 @@ export const liveUrlFor = (list: PublisherListId): string => `${SITE_ORIGIN}${li
 // Reads a live address back, or undefined when the path names no roster this
 // site has. Strict, as parseSourcesPath is.
 export const parseLivePath = (path: string): { list: PublisherListId } | undefined => {
-  if (path === LIVE_PATH) return { list: 'fr' };
+  if (path === LIVE_PATH) return { list: 'medias-francais' };
   if (!path.startsWith(`${LIVE_PATH}/`)) return undefined;
 
   const rest = path.slice(LIVE_PATH.length + 1);
@@ -193,7 +193,7 @@ export const sourcesUrlFor = (list: PublisherListId): string =>
 // Reads a sources address back, or undefined when the path names no roster
 // this site has. Strict, as parseDatedPath is.
 export const parseSourcesPath = (path: string): { list: PublisherListId } | undefined => {
-  if (path === SOURCES_PATH_PREFIX) return { list: 'fr' };
+  if (path === SOURCES_PATH_PREFIX) return { list: 'medias-francais' };
   if (!path.startsWith(`${SOURCES_PATH_PREFIX}/`)) return undefined;
 
   const rest = path.slice(SOURCES_PATH_PREFIX.length + 1);
@@ -235,7 +235,7 @@ export const parseDatedPath = (
   if (!dayIsReal(day)) return undefined;
 
   const segments = (rest ?? '').split('/').filter((segment) => segment !== '');
-  let list: PublisherListId = 'fr';
+  let list: PublisherListId = 'medias-francais';
   let ranking: RankingChoice['id'] | undefined;
 
   // At most one segment per dimension, list before ranking, each a slug that
@@ -243,7 +243,7 @@ export const parseDatedPath = (
   for (const segment of segments) {
     const asList = listFromSlug(segment);
     if (asList !== undefined) {
-      if (list !== 'fr' || ranking !== undefined) return undefined;
+      if (list !== 'medias-francais' || ranking !== undefined) return undefined;
       list = asList;
       continue;
     }

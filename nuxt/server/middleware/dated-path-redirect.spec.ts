@@ -9,7 +9,7 @@ const DATED = `/${DAY}/actualites-du-${SUFFIX}`;
 describe('redirectTargetFor', () => {
   it('turns a legacy query form into its path, in one hop', () => {
     expect(
-      redirectTargetFor(DATED, { liste: 'fr-coop-medias', classement: 'premiere-mesure' }),
+      redirectTargetFor(DATED, { liste: 'medias-francais-et-coop-medias', classement: 'premiere-mesure' }),
     ).toBe(`${DATED}/medias-francais-et-coop-medias/premiere-mesure`);
     expect(redirectTargetFor(DATED, { liste: 'coop-medias' })).toBe(`${DATED}/coop-medias`);
     expect(redirectTargetFor(DATED, { classement: 'premiere-mesure' })).toBe(
@@ -18,7 +18,7 @@ describe('redirectTargetFor', () => {
   });
 
   it('drops a query that spells a default, rather than keeping two addresses', () => {
-    expect(redirectTargetFor(DATED, { liste: 'fr' })).toBeUndefined();
+    expect(redirectTargetFor(DATED, { liste: 'medias-francais' })).toBeUndefined();
     expect(redirectTargetFor(DATED, { classement: 'fin-de-journee' })).toBeUndefined();
   });
 
@@ -71,7 +71,7 @@ describe('redirectTargetFor', () => {
 
   it('never returns a target that would itself redirect', () => {
     const sources = [
-      [DATED, { liste: 'fr-coop-medias', classement: 'premiere-mesure' }],
+      [DATED, { liste: 'medias-francais-et-coop-medias', classement: 'premiere-mesure' }],
       [`${DATED}/`, { liste: 'coop-medias' }],
       [`/${DAY}`, { liste: 'coop-medias' }],
       [`/${DAY}/`, {}],

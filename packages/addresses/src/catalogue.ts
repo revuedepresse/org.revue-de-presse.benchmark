@@ -24,7 +24,8 @@ const memberOf = (body: unknown): unknown[] => {
  */
 export const parseCatalogue = (body: unknown): CatalogueEntries => {
   const entries: Partial<Record<string, string>> = {};
-  const known = new Set<string>(PUBLISHER_LISTS.map((list) => list.id));
+  // The catalogue names lists the API's way; this site names them its own.
+  const idByApiId = new Map(PUBLISHER_LISTS.map((list) => [list.apiId, list.id]));
 
   for (const raw of memberOf(body)) {
     if (typeof raw !== 'object' || raw === null) {
@@ -34,7 +35,8 @@ export const parseCatalogue = (body: unknown): CatalogueEntries => {
     if (typeof id !== 'string' || id === '') {
       throw new Error('The catalogue holds a list with no id.');
     }
-    if (!known.has(id)) {
+    const here = idByApiId.get(id);
+    if (here === undefined) {
       throw new Error(
         `The catalogue names a list this site has no address for: "${id}". Declare it in PUBLISHER_LISTS first.`,
       );
@@ -42,7 +44,7 @@ export const parseCatalogue = (body: unknown): CatalogueEntries => {
     if (typeof uid !== 'string' || uid === '') {
       throw new Error(`The catalogue gives list "${id}" no uid.`);
     }
-    entries[id] = uid;
+    entries[here] = uid;
   }
 
   const missing = PUBLISHER_LISTS.map((list) => list.id).filter((id) => entries[id] === undefined);

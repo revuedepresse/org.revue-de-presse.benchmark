@@ -107,9 +107,9 @@ describe('GET /api/highlights (Nitro proxy)', () => {
 
     const handler = (await import('./highlights.get')).default;
     await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01' }));
-    await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'fr' }));
+    await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'medias-francais' }));
     await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'coop-medias' }));
-    await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'fr-coop-medias' }));
+    await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'medias-francais-et-coop-medias' }));
 
     expect(observedUrls[0]).not.toContain('list=');
     expect(observedUrls[1]).not.toContain('list=');
@@ -234,5 +234,36 @@ describe('GET /api/highlights (Nitro proxy)', () => {
     const handler = (await import('./highlights.get')).default;
 
     await expect(handler(makeEvent({}))).rejects.toMatchObject({ statusCode: 400 });
+  });
+});
+
+describe('a client that has not reloaded yet', () => {
+  const ask = async (list: string): Promise<URL> => {
+    let asked: URL | undefined;
+    globalThis.$fetch = vi.fn(async (url: string) => {
+      asked = new URL(url);
+      return makeHydraBody([]);
+    }) as unknown as typeof globalThis.$fetch;
+    vi.doMock('../utils/apiToken', () => ({
+      getApiToken: vi.fn(async () => 'b'),
+      refreshApiToken: vi.fn(async () => 'b'),
+    }));
+
+    const handler = (await import('./highlights.get')).default;
+    await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list }));
+
+    if (asked === undefined) throw new Error('the proxy asked the API nothing');
+
+    return asked;
+  };
+
+  it('is still served when it asks by the name the list used to have', async () => {
+    expect((await ask('fr-coop-medias')).searchParams.get('list')).toBe(
+      uidForList('medias-francais-et-coop-medias'),
+    );
+  });
+
+  it('is still refused when it asks for a list that never existed', async () => {
+    await expect(ask('medias-belges')).rejects.toMatchObject({ statusCode: 400 });
   });
 });

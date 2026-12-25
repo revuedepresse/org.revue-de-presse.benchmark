@@ -10,7 +10,7 @@ const FEEDS = [
   {
     path: '/feed-fr-coop-medias.xml',
     title: 'Revue de presse — Médias français + Coop-médias',
-    tag: '[liste fr-coop-medias]',
+    tag: '[liste medias-francais-et-coop-medias]',
   },
 ] as const;
 

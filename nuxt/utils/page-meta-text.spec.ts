@@ -4,7 +4,7 @@ import type { DayVariant } from './addresses';
 
 const day = (over: Partial<DayVariant> = {}): DayVariant => ({
   day: '2025-03-04',
-  list: 'fr',
+  list: 'medias-francais',
   ranking: 'fin-de-journee',
   ...over,
 });
@@ -21,7 +21,7 @@ describe('titleFor', () => {
     expect(titleFor(day({ list: 'coop-medias' }))).toBe(
       'Revue de presse du mardi 4 mars 2025 — Coop-médias',
     );
-    expect(titleFor(day({ list: 'fr-coop-medias' }))).toBe(
+    expect(titleFor(day({ list: 'medias-francais-et-coop-medias' }))).toBe(
       'Revue de presse du mardi 4 mars 2025 — Médias français + Coop-médias',
     );
     expect(titleFor(day())).not.toContain('—');
@@ -78,7 +78,7 @@ describe('descriptionFor', () => {
   });
 
   it('stays within what a search result will show', () => {
-    for (const list of ['fr', 'coop-medias', 'fr-coop-medias'] as const) {
+    for (const list of ['medias-francais', 'coop-medias', 'medias-francais-et-coop-medias'] as const) {
       expect(descriptionFor(day({ list })).length).toBeLessThanOrEqual(160);
     }
   });
@@ -101,7 +101,7 @@ describe('staticPageMeta', () => {
   });
 
   it('tells the three sources rosters apart', () => {
-    const metas = (['fr', 'coop-medias', 'fr-coop-medias'] as const).map(
+    const metas = (['medias-francais', 'coop-medias', 'medias-francais-et-coop-medias'] as const).map(
       (list) => staticPageMeta('sources', list)!,
     );
     expect(new Set(metas.map((m) => m.title)).size).toBe(3);
@@ -115,11 +115,11 @@ describe('staticPageMeta', () => {
 
   it('names the list in the title of a roster that is not the default', () => {
     expect(staticPageMeta('sources', 'coop-medias')!.title).toContain('Coop-médias');
-    expect(staticPageMeta('sources', 'fr-coop-medias')!.title).toContain('Coop-médias');
+    expect(staticPageMeta('sources', 'medias-francais-et-coop-medias')!.title).toContain('Coop-médias');
   });
 
   it('falls back to the French media roster', () => {
-    expect(staticPageMeta('sources')).toEqual(staticPageMeta('sources', 'fr'));
+    expect(staticPageMeta('sources')).toEqual(staticPageMeta('sources', 'medias-francais'));
   });
 
   it('leaves the dated view alone, which has a day to name', () => {
@@ -158,14 +158,14 @@ describe('titleWithHeadline', () => {
 
 describe('a ranking left unspelled', () => {
   it('reads as the default, not as a qualifier', () => {
-    expect(titleFor({ day: '2025-03-04', list: 'fr', ranking: undefined })).toBe(
-      titleFor({ day: '2025-03-04', list: 'fr', ranking: 'fin-de-journee' }),
+    expect(titleFor({ day: '2025-03-04', list: 'medias-francais', ranking: undefined })).toBe(
+      titleFor({ day: '2025-03-04', list: 'medias-francais', ranking: 'fin-de-journee' }),
     );
-    expect(titleFor({ day: '2025-03-04', list: 'fr', ranking: undefined })).toBe(
+    expect(titleFor({ day: '2025-03-04', list: 'medias-francais', ranking: undefined })).toBe(
       'Revue de presse du mardi 4 mars 2025',
     );
-    expect(descriptionFor({ day: '2025-03-04', list: 'fr', ranking: undefined })).toBe(
-      descriptionFor({ day: '2025-03-04', list: 'fr', ranking: 'fin-de-journee' }),
+    expect(descriptionFor({ day: '2025-03-04', list: 'medias-francais', ranking: undefined })).toBe(
+      descriptionFor({ day: '2025-03-04', list: 'medias-francais', ranking: 'fin-de-journee' }),
     );
   });
 });

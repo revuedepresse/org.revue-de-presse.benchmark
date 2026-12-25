@@ -44,7 +44,7 @@ export const buildHighlightsUrl = (opts: {
   url.searchParams.set('startDate', opts.day);
   url.searchParams.set('endDate', opts.day);
   url.searchParams.set('itemsPerPage', '10');
-  if (opts.list !== 'fr') url.searchParams.set('list', opts.list);
+  if (opts.list !== 'medias-francais') url.searchParams.set('list', opts.list);
   const ranking = requestedRanking(opts.rankingQuery, opts.defaultRanking);
   if (ranking !== undefined) url.searchParams.set('ranking', ranking);
   return url;

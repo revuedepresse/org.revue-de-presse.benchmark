@@ -71,7 +71,7 @@ export function useHighlights(date: Ref<Date>, list?: Ref<string>, ranking?: Ref
     return {
       startDate: day,
       endDate: day,
-      ...(selected && selected !== 'fr' ? { list: selected } : {}),
+      ...(selected && selected !== 'medias-francais' ? { list: selected } : {}),
       ...(ranking?.value ? { ranking: ranking.value } : {}),
     };
   });
@@ -84,7 +84,7 @@ export function useHighlights(date: Ref<Date>, list?: Ref<string>, ranking?: Ref
         startDate: day,
         endDate: day,
         // The French media need no list: the API ranks them by default.
-        ...(selected && selected !== 'fr' ? { list: selected } : {}),
+        ...(selected && selected !== 'medias-francais' ? { list: selected } : {}),
         ...(ranking?.value ? { ranking: ranking.value } : {}),
       };
     }),

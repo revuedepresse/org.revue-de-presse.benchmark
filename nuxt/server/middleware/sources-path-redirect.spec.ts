@@ -12,13 +12,13 @@ describe('sourcesRedirectTargetFor', () => {
   });
 
   it('accepts a list named by its id as well as by its slug', () => {
-    expect(sourcesRedirectTargetFor('/sources', { liste: 'fr-coop-medias' })).toBe(
+    expect(sourcesRedirectTargetFor('/sources', { liste: 'medias-francais-et-coop-medias' })).toBe(
       '/sources/medias-francais-et-coop-medias',
     );
   });
 
   it('drops a query that spells the default, rather than keeping two addresses', () => {
-    expect(sourcesRedirectTargetFor('/sources', { liste: 'fr' })).toBeUndefined();
+    expect(sourcesRedirectTargetFor('/sources', { liste: 'medias-francais' })).toBeUndefined();
   });
 
   it('drops a ranking, which names no difference on this page', () => {
@@ -50,7 +50,7 @@ describe('sourcesRedirectTargetFor', () => {
   });
 
   it('lets the path win over a query that disagrees with it', () => {
-    expect(sourcesRedirectTargetFor('/sources/coop-medias', { liste: 'fr' })).toBeUndefined();
+    expect(sourcesRedirectTargetFor('/sources/coop-medias', { liste: 'medias-francais' })).toBeUndefined();
   });
 
   it('declines a segment naming no roster', () => {

@@ -10,7 +10,7 @@ export type SourceRow = {
 };
 
 export type Sources = {
-  list: 'fr' | 'coop-medias' | 'fr-coop-medias';
+  list: 'medias-francais' | 'coop-medias' | 'medias-francais-et-coop-medias';
   // Completes "… proviennent <origin>".
   origin: string;
   originLink?: { href: string; label: string };
@@ -117,9 +117,9 @@ const byName = (rows: SourceRow[]): SourceRow[] =>
   rows.toSorted((a, b) => a.displayName.localeCompare(b.displayName, 'fr', { sensitivity: 'base' }));
 
 export function sourcesOf(list: string | undefined): Sources {
-  if (list === 'fr-coop-medias') {
+  if (list === 'medias-francais-et-coop-medias' || list === 'fr-coop-medias') {
     return {
-      list: 'fr-coop-medias',
+      list: 'medias-francais-et-coop-medias',
       origin: 'de comptes Bluesky de médias français et/ou référencés par',
       originLink: { href: 'https://www.coop-medias.org/', label: 'https://www.coop-medias.org/' },
       roster: byName([...FRENCH_MEDIA, ...COOP_MEDIAS]),
@@ -135,5 +135,9 @@ export function sourcesOf(list: string | undefined): Sources {
     };
   }
 
-  return { list: 'fr', origin: 'des comptes Bluesky de médias français', roster: byName(FRENCH_MEDIA) };
+  return {
+    list: 'medias-francais',
+    origin: 'des comptes Bluesky de médias français',
+    roster: byName(FRENCH_MEDIA),
+  };
 }
