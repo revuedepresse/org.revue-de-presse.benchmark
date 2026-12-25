@@ -87,7 +87,7 @@ describe('renderMarkdownDigest', () => {
   });
 
   it('says which of the six variants it is, without its query string', () => {
-    expect(rendered).toContain('list: coop-medias');
+    expect(rendered).toContain('list: medias-societaires-coop-medias');
     expect(rendered).toContain('ranking: premiere-mesure');
     expect(rendered).toContain('Coop-médias');
     expect(rendered).toContain('Première mesure');

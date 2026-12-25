@@ -47,8 +47,8 @@ describe('feedLink', () => {
     // Looked up by list rather than by position, so a reordering of the feeds
     // does not quietly change which one each address is asserted against.
     const addresses: Array<[PublisherListId, string]> = [
-      ['medias-societaires-coop-medias', `${FEED_ORIGIN}/?liste=coop-medias`],
-      ['presse-francaise-et-medias-societaires-coop-medias', `${FEED_ORIGIN}/?liste=medias-francais-et-coop-medias`],
+      ['medias-societaires-coop-medias', `${FEED_ORIGIN}/?liste=medias-societaires-coop-medias`],
+      ['presse-francaise-et-medias-societaires-coop-medias', `${FEED_ORIGIN}/?liste=presse-francaise-et-medias-societaires-coop-medias`],
     ];
     for (const [list, address] of addresses) {
       const source = FEED_SOURCES.find((candidate) => candidate.list === list);
@@ -61,7 +61,7 @@ describe('feedLink', () => {
 
 describe('feedSourceByPath', () => {
   it('finds the feed a request is for', () => {
-    expect(feedSourceByPath('/feed-coop-medias.xml')?.list).toBe('coop-medias');
+    expect(feedSourceByPath('/feed-coop-medias.xml')?.list).toBe('medias-societaires-coop-medias');
   });
 
   it('answers nothing for a path that is not a feed, so the plugin stays out of it', () => {

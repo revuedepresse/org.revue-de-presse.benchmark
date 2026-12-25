@@ -22,7 +22,7 @@ export const liveRedirectTargetFor = (
   if (!parsed) return undefined;
 
   // Only an address naming no roster yet can take one from the query.
-  const list = parsed.list === 'medias-francais' ? legacyVariantFromQuery(query).list : parsed.list;
+  const list = parsed.list === 'presse-francaise' ? legacyVariantFromQuery(query).list : parsed.list;
   const target = livePath(list);
 
   // Only a change of path is a redirect: a target that merely drops a retired
