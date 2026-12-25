@@ -10,20 +10,20 @@ describe('redirectTargetFor', () => {
   it('turns a legacy query form into its path, in one hop', () => {
     expect(
       redirectTargetFor(DATED, { liste: 'fr-coop-medias', classement: 'premiere-mesure' }),
-    ).toBe(`${DATED}/medias-francais-et-coop-medias/premiere-mesure`);
-    expect(redirectTargetFor(DATED, { liste: 'coop-medias' })).toBe(`${DATED}/coop-medias`);
+    ).toBe(`${DATED}/medias-francais-et-coop-medias/premiere-mesure?`);
+    expect(redirectTargetFor(DATED, { liste: 'coop-medias' })).toBe(`${DATED}/coop-medias?`);
     expect(redirectTargetFor(DATED, { classement: 'premiere-mesure' })).toBe(
-      `${DATED}/premiere-mesure`,
+      `${DATED}/premiere-mesure?`,
     );
   });
 
   it('drops a query that spells a default, rather than keeping two addresses', () => {
-    expect(redirectTargetFor(DATED, { liste: 'fr' })).toBe(DATED);
-    expect(redirectTargetFor(DATED, { classement: 'fin-de-journee' })).toBe(DATED);
+    expect(redirectTargetFor(DATED, { liste: 'fr' })).toBe(`${DATED}?`);
+    expect(redirectTargetFor(DATED, { classement: 'fin-de-journee' })).toBe(`${DATED}?`);
   });
 
   it('resolves a query form that also has a trailing slash in one hop', () => {
-    expect(redirectTargetFor(`${DATED}/`, { liste: 'coop-medias' })).toBe(`${DATED}/coop-medias`);
+    expect(redirectTargetFor(`${DATED}/`, { liste: 'coop-medias' })).toBe(`${DATED}/coop-medias?`);
   });
 
   it('strips a trailing slash from an address that is otherwise canonical', () => {
@@ -36,7 +36,7 @@ describe('redirectTargetFor', () => {
   });
 
   it('carries a legacy query through a bare day in one hop', () => {
-    expect(redirectTargetFor(`/${DAY}`, { liste: 'coop-medias' })).toBe(`${DATED}/coop-medias`);
+    expect(redirectTargetFor(`/${DAY}`, { liste: 'coop-medias' })).toBe(`${DATED}/coop-medias?`);
   });
 
   it('corrects a localized date that does not name the day', () => {
@@ -48,7 +48,7 @@ describe('redirectTargetFor', () => {
 
   it('corrects a Markdown address the same way, keeping the suffix last', () => {
     expect(redirectTargetFor(`${DATED}.md`, { liste: 'coop-medias' })).toBe(
-      `${DATED}/coop-medias.md`,
+      `${DATED}/coop-medias.md?`,
     );
   });
 
@@ -80,8 +80,14 @@ describe('redirectTargetFor', () => {
     ] as const;
     for (const [path, query] of sources) {
       const target = redirectTargetFor(path, query);
-      expect(target).toBeDefined();
-      expect(redirectTargetFor(target as string, {})).toBeUndefined();
+      expect(target, `${path} should redirect`).toBeDefined();
+
+      const [nextPath = '', nextQuery = ''] = (target as string).split('?');
+      const reparsed = Object.fromEntries(new URLSearchParams(nextQuery));
+      expect(
+        redirectTargetFor(nextPath, reparsed),
+        `${target} redirects again`,
+      ).toBeUndefined();
     }
   });
 

@@ -28,5 +28,9 @@ export const survivingQuery = (query: Record<string, unknown>): string => {
     for (const one of Array.isArray(value) ? value : [value]) params.append(name, String(one));
   }
   const spelled = params.toString();
-  return spelled === '' ? '' : `?${spelled}`;
+  if (spelled !== '') return `?${spelled}`;
+
+  // A redirect target that names no query has the request's own appended to
+  // it before it is served. An empty query is still a query.
+  return Object.keys(query).length > 0 ? '?' : '';
 };
