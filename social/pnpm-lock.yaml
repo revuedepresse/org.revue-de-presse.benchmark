@@ -32,6 +32,9 @@ importers:
       '@atproto/oauth-client-node':
         specifier: ^0.6.0
         version: 0.6.1
+      '@revue-de-presse/addresses':
+        specifier: link:../../packages/addresses
+        version: link:../../packages/addresses
       '@revue-de-presse/social-shared':
         specifier: workspace:*
         version: link:../shared
@@ -57,6 +60,9 @@ importers:
 
   linkedin:
     dependencies:
+      '@revue-de-presse/addresses':
+        specifier: link:../../packages/addresses
+        version: link:../../packages/addresses
       '@revue-de-presse/social-shared':
         specifier: workspace:*
         version: link:../shared
@@ -85,6 +91,9 @@ importers:
 
   shared:
     dependencies:
+      '@revue-de-presse/addresses':
+        specifier: link:../../packages/addresses
+        version: link:../../packages/addresses
       pino:
         specifier: ^10.4.0
         version: 10.4.0

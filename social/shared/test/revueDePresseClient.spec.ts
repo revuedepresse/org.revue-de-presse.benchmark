@@ -197,3 +197,40 @@ describe('the ranking a video can show', () => {
     expect(await client.fetchTop('2026-12-18', { limit: 10 })).toHaveLength(2);
   });
 });
+
+// The ranking each publisher asks for, which they did not agree on: two named
+// the end of the day and the third named nothing, leaving the choice to the
+// API. Saying nothing is a request too, so the client has to be able to say
+// nothing — and a publisher that wants yesterday's settled counts has to ask.
+describe('the counts a day is ranked on', () => {
+  beforeEach(() => vi.restoreAllMocks());
+
+  function stub() {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 't', expires_in: 3600, token_type: 'Bearer' }))
+      .mockResolvedValueOnce(jsonResponse({ 'hydra:member': [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  }
+
+  const client = () =>
+    createRevueDePresseClient({ baseUrl: 'https://api.revue-de-presse.org', clientSecret: 's' });
+
+  it('names the ranking when one is asked for', async () => {
+    const fetchMock = stub();
+
+    await client().fetchTop('2026-12-15', { limit: 10, ranking: 'end-of-day' });
+
+    const url = new URL(fetchMock.mock.calls[1][0] as string);
+    expect(url.searchParams.get('ranking')).toBe('end-of-day');
+  });
+
+  it('names none when none is asked for, leaving the API its default', async () => {
+    const fetchMock = stub();
+
+    await client().fetchTop('2026-12-15', { limit: 3 });
+
+    const url = new URL(fetchMock.mock.calls[1][0] as string);
+    expect(url.searchParams.has('ranking')).toBe(false);
+  });
+});

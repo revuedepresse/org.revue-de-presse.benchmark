@@ -1,6 +1,6 @@
 import { config } from 'dotenv';
 config({ path: new URL('.env.local', import.meta.url).pathname, quiet: true });
-import { createRevueDePresseClient } from './src/revueDePresseClient.ts';
+import { createRevueDePresseClient } from '@revue-de-presse/social-shared/revueDePresseClient';
 
 const client = createRevueDePresseClient({
   baseUrl: process.env.API_BASE_URL ?? 'https://api.revue-de-presse.org',

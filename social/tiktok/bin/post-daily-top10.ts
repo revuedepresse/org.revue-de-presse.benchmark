@@ -14,7 +14,7 @@ import {
 import { captureColumn } from '../src/render/captureColumn.ts';
 import { planPan } from '../src/render/panPlan.ts';
 import { renderPan, RenderPanError } from '../src/render/renderPan.ts';
-import { createRevueDePresseClient } from '../src/revueDePresseClient.ts';
+import { createRevueDePresseClient } from '@revue-de-presse/social-shared/revueDePresseClient';
 import { buildCaption } from '../src/caption.ts';
 import { writeCaptionFile } from '../src/captionFile.ts';
 import { refreshAccessToken } from '../src/tiktok/oauth.ts';

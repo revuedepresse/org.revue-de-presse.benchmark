@@ -1,15 +1,15 @@
+import type { PublisherListId } from '@revue-de-presse/addresses/publisher-lists';
+
 // The publisher lists the API ranks a top 3 for (`?list=`), one thread each.
-export type PublisherList = 'fr' | 'coop-medias';
+// The lists this publisher posts to: the two the API ranks separately. The
+// combined reading is a reading of the site, not a daily publication — and
+// narrowing the site's own vocabulary rather than restating it is what keeps
+// a slug this publisher cannot handle from type-checking.
+export type PublisherList = Extract<PublisherListId, 'fr' | 'coop-medias'>;
 
 export const PUBLISHER_LISTS: readonly PublisherList[] = ['fr', 'coop-medias'];
 
-export type Highlight = {
-  screenName: string;
-  publicationId: string;
-  url: string;
-  text: string;
-  date: string;
-};
+export type { Highlight } from '@revue-de-presse/social-shared/revueDePresseClient';
 
 export type MentionRange = { handle: string; byteStart: number; byteEnd: number };
 
