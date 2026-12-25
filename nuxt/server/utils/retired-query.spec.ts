@@ -20,9 +20,9 @@ describe('survivingQuery', () => {
     expect(survivingQuery({})).toBe('');
   });
 
-  it('keeps an empty query rather than no query when every parameter was retired', () => {
-    expect(survivingQuery({ liste: 'coop-medias' })).toBe('?');
-    expect(survivingQuery({ classement: 'premiere-mesure' })).toBe('?');
-    expect(survivingQuery({ liste: 'fr', classement: 'fin-de-journee' })).toBe('?');
+  it('says nothing when every parameter was retired', () => {
+    expect(survivingQuery({ liste: 'coop-medias' })).toBe('');
+    expect(survivingQuery({ classement: 'premiere-mesure' })).toBe('');
+    expect(survivingQuery({ liste: 'fr', classement: 'fin-de-journee' })).toBe('');
   });
 });

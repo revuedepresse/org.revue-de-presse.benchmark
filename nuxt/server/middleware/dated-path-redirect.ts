@@ -14,7 +14,7 @@ import {
   variantPath,
 } from '../../utils/addresses';
 import { decodePath, requestPathFor } from '../utils/request-target';
-import { carriesRetiredParam, survivingQuery } from '../utils/retired-query';
+import { survivingQuery } from '../utils/retired-query';
 
 const DAY_ONLY = /^\/(\d{4}-\d{2}-\d{2})\/?$/;
 
@@ -52,7 +52,10 @@ export const redirectTargetFor = (
     `${variantPath({ day: parsed.day, list, ranking })}` +
     `${parsed.markdown ? MARKDOWN_SUFFIX : ''}`;
 
-  return target === path && !carriesRetiredParam(query) ? undefined : `${target}${rest}`;
+  // The path, not the query, decides whether to redirect. A target that drops
+  // a retired parameter without moving the path has it put back by the layer
+  // in front of this one, and the request arrives again unchanged.
+  return target === path ? undefined : `${target}${rest}`;
 };
 
 export default defineEventHandler((event) => {

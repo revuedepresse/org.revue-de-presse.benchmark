@@ -56,14 +56,8 @@ test('the retired query spelling answers a single 301 to the path', async ({ req
   expect(response.headers()['location']).toBe(`${DAY}/coop-medias?utm_source=lettre`);
 });
 
-test('a retired query that leaves nothing behind still resolves in one hop', async ({
-  request,
-}) => {
-  for (const from of [
-    `${DAY}?liste=coop-medias`,
-    `${DAY}?classement=premiere-mesure`,
-    `${DAY}?liste=fr`,
-  ]) {
+test('a retired query that moves the path resolves in one hop', async ({ request }) => {
+  for (const from of [`${DAY}?liste=coop-medias`, `${DAY}?classement=premiere-mesure`]) {
     const redirect = await request.get(from, { maxRedirects: 0 });
     expect(redirect.status(), `${from} should redirect`).toBe(301);
     expect(redirect.headers()['location'], `${from} keeps a retired parameter`).not.toMatch(
@@ -72,6 +66,19 @@ test('a retired query that leaves nothing behind still resolves in one hop', asy
 
     const landed = await request.get(from);
     expect(landed.status(), `${from} does not land on a page`).toBe(200);
+  }
+});
+
+test('a retired query that names what the path already says is answered, not redirected', async ({
+  page,
+}) => {
+  for (const from of [`${DAY}?liste=fr`, `${DAY}/coop-medias?liste=coop-medias`]) {
+    const response = await page.goto(from);
+    expect(response?.status(), `${from} should be answered`).toBe(200);
+    expect(
+      await page.locator('link[rel="canonical"]').getAttribute('href'),
+      `${from} names a canonical carrying a query`,
+    ).not.toMatch(/[?&](liste|classement)=/);
   }
 });
 

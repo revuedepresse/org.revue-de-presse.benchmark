@@ -6,7 +6,7 @@
 import { defineEventHandler, getQuery, sendRedirect } from 'h3';
 import { legacyVariantFromQuery, parseSourcesPath, sourcesPath } from '../../utils/addresses';
 import { decodePath, requestPathFor } from '../utils/request-target';
-import { carriesRetiredParam, survivingQuery } from '../utils/retired-query';
+import { survivingQuery } from '../utils/retired-query';
 
 // The address this request should have used, or undefined when it already
 // did — and for a segment naming no roster, which answers 404 at the page.
@@ -26,9 +26,10 @@ export const sourcesRedirectTargetFor = (
   const list = parsed.list === 'fr' ? legacyVariantFromQuery(query).list : parsed.list;
   const target = sourcesPath(list);
 
-  return target === path && !carriesRetiredParam(query)
-    ? undefined
-    : `${target}${survivingQuery(query)}`;
+  // The path, not the query, decides whether to redirect. A target that drops
+  // a retired parameter without moving the path has it put back by the layer
+  // in front of this one, and the request arrives again unchanged.
+  return target === path ? undefined : `${target}${survivingQuery(query)}`;
 };
 
 export default defineEventHandler((event) => {

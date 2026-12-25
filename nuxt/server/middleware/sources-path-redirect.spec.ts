@@ -4,28 +4,28 @@ import { sourcesRedirectTargetFor } from './sources-path-redirect';
 describe('sourcesRedirectTargetFor', () => {
   it('turns the retired query into the path segment that replaces it', () => {
     expect(sourcesRedirectTargetFor('/sources', { liste: 'coop-medias' })).toBe(
-      '/sources/coop-medias?',
+      '/sources/coop-medias',
     );
     expect(sourcesRedirectTargetFor('/sources', { liste: 'medias-francais-et-coop-medias' })).toBe(
-      '/sources/medias-francais-et-coop-medias?',
+      '/sources/medias-francais-et-coop-medias',
     );
   });
 
   it('accepts a list named by its id as well as by its slug', () => {
     expect(sourcesRedirectTargetFor('/sources', { liste: 'fr-coop-medias' })).toBe(
-      '/sources/medias-francais-et-coop-medias?',
+      '/sources/medias-francais-et-coop-medias',
     );
   });
 
   it('drops a query that spells the default, rather than keeping two addresses', () => {
-    expect(sourcesRedirectTargetFor('/sources', { liste: 'fr' })).toBe('/sources?');
+    expect(sourcesRedirectTargetFor('/sources', { liste: 'fr' })).toBeUndefined();
   });
 
   it('drops a ranking, which names no difference on this page', () => {
-    expect(sourcesRedirectTargetFor('/sources', { classement: 'premiere-mesure' })).toBe('/sources?');
+    expect(sourcesRedirectTargetFor('/sources', { classement: 'premiere-mesure' })).toBeUndefined();
     expect(
       sourcesRedirectTargetFor('/sources', { liste: 'coop-medias', classement: 'premiere-mesure' }),
-    ).toBe('/sources/coop-medias?');
+    ).toBe('/sources/coop-medias');
   });
 
   it('strips a trailing slash from an address that is otherwise canonical', () => {
@@ -50,9 +50,7 @@ describe('sourcesRedirectTargetFor', () => {
   });
 
   it('lets the path win over a query that disagrees with it', () => {
-    expect(sourcesRedirectTargetFor('/sources/coop-medias', { liste: 'fr' })).toBe(
-      '/sources/coop-medias?',
-    );
+    expect(sourcesRedirectTargetFor('/sources/coop-medias', { liste: 'fr' })).toBeUndefined();
   });
 
   it('declines a segment naming no roster', () => {
@@ -69,8 +67,6 @@ describe('sourcesRedirectTargetFor', () => {
   it('never returns a target that would itself redirect', () => {
     const sources: [string, Record<string, unknown>][] = [
       ['/sources', { liste: 'coop-medias' }],
-      ['/sources', { liste: 'fr' }],
-      ['/sources', { classement: 'premiere-mesure' }],
       ['/sources', { liste: 'coop-medias', classement: 'premiere-mesure' }],
       ['/sources', { liste: 'coop-medias', utm_source: 'lettre' }],
       ['/sources/', {}],

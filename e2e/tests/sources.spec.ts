@@ -135,10 +135,8 @@ test.describe('/sources', () => {
 
 test.describe('the addresses /sources used to answer', () => {
   const cases: [string, string][] = [
-    ['/sources?liste=coop-medias', '/sources/coop-medias?'],
-    ['/sources?liste=fr-coop-medias', '/sources/medias-francais-et-coop-medias?'],
-    ['/sources?liste=fr', '/sources?'],
-    ['/sources?classement=premiere-mesure', '/sources?'],
+    ['/sources?liste=coop-medias', '/sources/coop-medias'],
+    ['/sources?liste=fr-coop-medias', '/sources/medias-francais-et-coop-medias'],
     ['/sources/', '/sources'],
     ['/sources/coop-medias/', '/sources/coop-medias'],
   ];
@@ -166,6 +164,21 @@ test.describe('the addresses /sources used to answer', () => {
     expect(response.status()).toBe(301);
     expect(response.headers()['location']).toBe('/sources/coop-medias?utm_source=lettre');
   });
+
+  for (const [query, expected] of [
+    ['/sources?liste=fr', '/sources'],
+    ['/sources?classement=premiere-mesure', '/sources'],
+    ['/sources/coop-medias?liste=fr', '/sources/coop-medias'],
+    ['/sources/coop-medias?liste=coop-medias', '/sources/coop-medias'],
+  ] as [string, string][]) {
+    test(`${query} is answered by the page, under the canonical ${expected}`, async ({ page }) => {
+      const response = await page.goto(query);
+      expect(response?.status()).toBe(200);
+      expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toMatch(
+        new RegExp(`${expected}$`),
+      );
+    });
+  }
 
   for (const path of [
     '/sources/inconnu',
