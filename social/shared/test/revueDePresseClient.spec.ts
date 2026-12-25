@@ -221,12 +221,12 @@ describe('the counts a day is ranked on', () => {
     expect(url.searchParams.get('ranking')).toBe('end-of-day');
   });
 
-  it('names none when none is asked for, leaving the API its default', async () => {
+  it('names the default when none is asked for, rather than leaving it to the API', async () => {
     const fetchMock = stub();
 
     await client().fetchTop('2026-12-15', { limit: 3 });
 
     const url = new URL(fetchMock.mock.calls[1][0] as string);
-    expect(url.searchParams.has('ranking')).toBe(false);
+    expect(url.searchParams.get('ranking')).toBe('end-of-day');
   });
 });

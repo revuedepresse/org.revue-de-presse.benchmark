@@ -2,7 +2,7 @@
 // adapt the Hydra collection into plain records.
 
 import type { PublisherListId } from '@revue-de-presse/addresses/publisher-lists';
-import type { Ranking } from '@revue-de-presse/addresses/rankings';
+import { DEFAULT_RANKING, type Ranking } from '@revue-de-presse/addresses/rankings';
 
 export class UpstreamError extends Error {
   constructor(public readonly statusCode: number, message: string) {
@@ -24,7 +24,7 @@ export type TopQuery = {
   // Omitted for 'fr', which the API ranks unasked.
   list?: PublisherListId;
   limit?: number;
-  // The counts the day is ranked on. Omitted leaves the choice to the API.
+  // The counts the day is ranked on. Omitted asks for the configured default.
   ranking?: Ranking;
 };
 
@@ -103,9 +103,7 @@ export function createRevueDePresseClient(opts: {
     if (query.list !== undefined && query.list !== 'fr') {
       url.searchParams.set('list', query.list);
     }
-    if (query.ranking !== undefined) {
-      url.searchParams.set('ranking', query.ranking);
-    }
+    url.searchParams.set('ranking', query.ranking ?? DEFAULT_RANKING);
     return fetch(url.toString(), {
       headers: { authorization: `Bearer ${token}`, accept: 'application/ld+json' },
     });

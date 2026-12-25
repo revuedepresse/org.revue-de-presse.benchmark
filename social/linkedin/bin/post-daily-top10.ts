@@ -99,11 +99,7 @@ async function main(): Promise<number> {
   for (const list of pending) {
     let highlights: Highlight[];
     try {
-      highlights = await upstream.fetchTop(targetDate, {
-        list,
-        limit: ITEMS_PER_POST,
-        ranking: 'end-of-day',
-      });
+      highlights = await upstream.fetchTop(targetDate, { list, limit: ITEMS_PER_POST });
     } catch (err) {
       logger.error({ err, list }, 'upstream fetchTop failed');
       exitCode = Math.max(exitCode, EXIT.UPSTREAM);

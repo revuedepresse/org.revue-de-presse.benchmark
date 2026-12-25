@@ -193,11 +193,7 @@ async function main(): Promise<number> {
   const publish = async (list: PublisherList): Promise<number> => {
       let highlights;
     try {
-      highlights = await upstream.fetchTop(targetDate, {
-        list,
-        limit: ITEMS_PER_THREAD,
-        ranking: 'end-of-day',
-      });
+      highlights = await upstream.fetchTop(targetDate, { list, limit: ITEMS_PER_THREAD });
     } catch (err) {
       logger.error({ err, list }, 'upstream fetchTop failed');
       return EXIT.UPSTREAM;
