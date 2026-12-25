@@ -11,6 +11,7 @@
 // default.
 
 import { getApiToken, refreshApiToken } from './apiToken';
+import { isDefaultList } from '../../utils/publisher-lists';
 import { logger } from './logger';
 import type { DigestPost } from '../../utils/markdown-digest';
 import type { PublisherListId } from '../../utils/publisher-lists';
@@ -44,7 +45,7 @@ export const buildHighlightsUrl = (opts: {
   url.searchParams.set('startDate', opts.day);
   url.searchParams.set('endDate', opts.day);
   url.searchParams.set('itemsPerPage', '10');
-  if (opts.list !== 'presse-francaise') url.searchParams.set('list', opts.list);
+  if (!isDefaultList(opts.list)) url.searchParams.set('list', opts.list);
   const ranking = requestedRanking(opts.rankingQuery, opts.defaultRanking);
   if (ranking !== undefined) url.searchParams.set('ranking', ranking);
   return url;

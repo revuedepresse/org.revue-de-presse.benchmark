@@ -5,6 +5,7 @@
 // and this one must sort before markdown-variant.ts.
 
 import { defineEventHandler, getQuery, sendRedirect } from 'h3';
+import { isDefaultList } from '../../utils/publisher-lists';
 import {
   MARKDOWN_SUFFIX,
   datedPath,
@@ -44,7 +45,7 @@ export const redirectTargetFor = (
 
   // Once the path names a reading, the path wins over the query.
   const fromQuery = legacyVariantFromQuery(query);
-  const list = parsed.list === 'presse-francaise' ? fromQuery.list : parsed.list;
+  const list = isDefaultList(parsed.list) ? fromQuery.list : parsed.list;
   const ranking = parsed.ranking ?? fromQuery.ranking;
 
   const target =

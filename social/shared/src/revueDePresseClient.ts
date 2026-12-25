@@ -2,7 +2,7 @@
 // adapt the Hydra collection into plain records.
 
 import {
-  publisherListFromKnownId,
+  isDefaultList,
   uidForList,
   type LegacyPublisherListId,
   type PublisherListId,
@@ -105,9 +105,8 @@ export function createRevueDePresseClient(opts: {
     url.searchParams.set('startDate', isoDate);
     url.searchParams.set('endDate', isoDate);
     url.searchParams.set('itemsPerPage', String(query.limit ?? DEFAULT_LIMIT));
-    const list = query.list === undefined ? undefined : publisherListFromKnownId(query.list);
-    if (list !== undefined && list !== 'presse-francaise') {
-      url.searchParams.set('list', uidForList(list));
+    if (query.list !== undefined && !isDefaultList(query.list)) {
+      url.searchParams.set('list', uidForList(query.list));
     }
     url.searchParams.set('ranking', query.ranking ?? DEFAULT_RANKING);
     return fetch(url.toString(), {

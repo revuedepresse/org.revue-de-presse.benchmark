@@ -118,6 +118,15 @@ export function slugForList(id: PublisherListId): string {
 // The list a path segment names, or undefined. Strict: the empty string is
 // the default's absence from an address, not a way to spell it, and an id is
 // not a slug.
+// The list an address names by saying nothing: no path segment, no query
+// parameter. Ask this rather than comparing against a list by name, so that
+// moving the default is one edit here and not a sweep of every call site.
+export const DEFAULT_PUBLISHER_LIST: PublisherListId = 'presse-francaise';
+
+export function isDefaultList(id: PublisherListId | LegacyPublisherListId): boolean {
+  return publisherListFromKnownId(id) === DEFAULT_PUBLISHER_LIST;
+}
+
 export function listFromSlug(slug: string): PublisherListId | undefined {
   if (slug === '') return undefined;
 

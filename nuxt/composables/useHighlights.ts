@@ -1,4 +1,5 @@
 import type { Ref } from 'vue';
+import { isDefaultList, type PublisherListId } from '~/utils/publisher-lists';
 import type { BlueskyPost } from '@design-system/components/BlueskyPostCard.vue';
 import { renderPostBody } from '../utils/clean-text';
 import { formatYmd } from '../utils/dates';
@@ -60,7 +61,11 @@ function mapStatus(raw: RawStatus, fallbackDate: string): BlueskyPost {
   };
 }
 
-export function useHighlights(date: Ref<Date>, list?: Ref<string>, ranking?: Ref<string | undefined>) {
+export function useHighlights(
+  date: Ref<Date>,
+  list?: Ref<PublisherListId>,
+  ranking?: Ref<string | undefined>,
+) {
   // Hits the Nitro proxy at /api/highlights — it forwards to
   // `${NUXT_API_BASE_URL}/api/highlights` with a short-lived Bearer token
   // minted server-side from NUXT_API_CLIENT_SECRET. Browser never sees the secret.
@@ -71,7 +76,7 @@ export function useHighlights(date: Ref<Date>, list?: Ref<string>, ranking?: Ref
     return {
       startDate: day,
       endDate: day,
-      ...(selected && selected !== 'presse-francaise' ? { list: selected } : {}),
+      ...(selected && !isDefaultList(selected) ? { list: selected } : {}),
       ...(ranking?.value ? { ranking: ranking.value } : {}),
     };
   });
@@ -84,7 +89,7 @@ export function useHighlights(date: Ref<Date>, list?: Ref<string>, ranking?: Ref
         startDate: day,
         endDate: day,
         // The French media need no list: the API ranks them by default.
-        ...(selected && selected !== 'presse-francaise' ? { list: selected } : {}),
+        ...(selected && !isDefaultList(selected) ? { list: selected } : {}),
         ...(ranking?.value ? { ranking: ranking.value } : {}),
       };
     }),

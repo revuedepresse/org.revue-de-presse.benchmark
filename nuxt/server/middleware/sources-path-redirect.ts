@@ -4,6 +4,7 @@
 // take precedence over the Nuxt page.
 
 import { defineEventHandler, getQuery, sendRedirect } from 'h3';
+import { isDefaultList } from '../../utils/publisher-lists';
 import { legacyVariantFromQuery, parseSourcesPath, sourcesPath } from '../../utils/addresses';
 import { decodePath, requestPathFor } from '../utils/request-target';
 import { survivingQuery } from '../utils/retired-query';
@@ -23,7 +24,7 @@ export const sourcesRedirectTargetFor = (
 
   // Only an address naming no roster yet can take one from the query. The
   // ranking is dropped either way: a roster has none.
-  const list = parsed.list === 'presse-francaise' ? legacyVariantFromQuery(query).list : parsed.list;
+  const list = isDefaultList(parsed.list) ? legacyVariantFromQuery(query).list : parsed.list;
   const target = sourcesPath(list);
 
   // Only a change of path is a redirect: a target that merely drops a retired
