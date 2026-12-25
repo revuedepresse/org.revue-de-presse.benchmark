@@ -38,8 +38,31 @@ export function isPublisherListId(value: unknown): value is PublisherListId {
   return typeof value === 'string' && (PUBLISHER_LIST_IDS as string[]).includes(value);
 }
 
+export function slugForList(id: PublisherListId): string {
+  return PUBLISHER_LISTS.find((list) => list.id === id)?.slug ?? '';
+}
+
+// The list a path segment names, or undefined. Strict on purpose: the empty
+// string is the default list's absence from an address, not a way to spell it,
+// and an id is not a slug. A caller that accepted either would let one reading
+// have two addresses.
+export function listFromSlug(slug: string): PublisherListId | undefined {
+  if (slug === '') return undefined;
+  return PUBLISHER_LISTS.find((list) => list.slug === slug)?.id;
+}
+
+// The home page and the live view are still addressed by query, and the feeds
+// point at them. They name a list by its slug, as the paths do, so the site
+// has one public vocabulary; the id keeps working because links spelling it
+// are already published. Anything else falls back to the French media, as it
+// always has.
 export function publisherListFromQuery(value: unknown): PublisherListId {
-  return isPublisherListId(value) ? value : PUBLISHER_LISTS[0].id;
+  if (isPublisherListId(value)) return value;
+  if (typeof value === 'string') {
+    const bySlug = listFromSlug(value);
+    if (bySlug !== undefined) return bySlug;
+  }
+  return PUBLISHER_LISTS[0].id;
 }
 
 export function firstDayOf(id: PublisherListId): Date {
@@ -54,15 +77,3 @@ export function withinList(date: Date, id: PublisherListId): Date {
   return date.getTime() < first.getTime() ? first : date;
 }
 
-export function slugForList(id: PublisherListId): string {
-  return PUBLISHER_LISTS.find((list) => list.id === id)?.slug ?? '';
-}
-
-// The list a path segment names, or undefined. Strict on purpose: the empty
-// string is the default list's absence from an address, not a way to spell it,
-// and an id is not a slug. A caller that accepted either would let one reading
-// have two addresses.
-export function listFromSlug(slug: string): PublisherListId | undefined {
-  if (slug === '') return undefined;
-  return PUBLISHER_LISTS.find((list) => list.slug === slug)?.id;
-}

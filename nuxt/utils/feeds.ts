@@ -10,7 +10,7 @@
 // is whether the upstream call forwards it, since the API ranks the French
 // media without being asked (see server/api/highlights.get.ts).
 
-import type { PublisherListId } from './publisher-lists';
+import { slugForList, type PublisherListId } from './publisher-lists';
 
 export type FeedSource = {
   path: string;
@@ -46,9 +46,12 @@ export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
 ];
 
 // The page a feed's channel points at: the home page for the French media, the
-// same page carrying ?liste= for the others — the address the site itself uses.
+// same page carrying ?liste= for the others. The home page keeps its query —
+// it is a window onto the latest day, not a document, and it names that day's
+// dated page as its canonical — but it names the list by slug, so a reader
+// meets one spelling across the site.
 export const feedLink = (source: FeedSource): string =>
-  source.list === 'fr' ? FEED_ORIGIN : `${FEED_ORIGIN}/?liste=${source.list}`;
+  source.list === 'fr' ? FEED_ORIGIN : `${FEED_ORIGIN}/?liste=${slugForList(source.list)}`;
 
 export const feedSourceByPath = (path: string | undefined): FeedSource | undefined =>
   FEED_SOURCES.find((source) => source.path === path);

@@ -48,7 +48,7 @@ describe('feedLink', () => {
     // does not quietly change which one each address is asserted against.
     const addresses: Array<[PublisherListId, string]> = [
       ['coop-medias', `${FEED_ORIGIN}/?liste=coop-medias`],
-      ['fr-coop-medias', `${FEED_ORIGIN}/?liste=fr-coop-medias`],
+      ['fr-coop-medias', `${FEED_ORIGIN}/?liste=medias-francais-et-coop-medias`],
     ];
     for (const [list, address] of addresses) {
       const source = FEED_SOURCES.find((candidate) => candidate.list === list);

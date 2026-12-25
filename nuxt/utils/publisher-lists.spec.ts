@@ -58,3 +58,19 @@ describe('list slugs', () => {
     expect(listFromSlug('fr')).toBeUndefined();
   });
 });
+
+describe('reading a list from a query', () => {
+  // The home page stays query-addressed, and the feeds point at it. They name
+  // the list the way the paths do, so the site has one public vocabulary; the
+  // id keeps working because links to it are already published.
+  it('accepts the slug as well as the id', () => {
+    expect(publisherListFromQuery('medias-francais-et-coop-medias')).toBe('fr-coop-medias');
+    expect(publisherListFromQuery('fr-coop-medias')).toBe('fr-coop-medias');
+    expect(publisherListFromQuery('coop-medias')).toBe('coop-medias');
+  });
+
+  it('still falls back to the French media for anything else', () => {
+    expect(publisherListFromQuery('nope')).toBe('fr');
+    expect(publisherListFromQuery(undefined)).toBe('fr');
+  });
+});
