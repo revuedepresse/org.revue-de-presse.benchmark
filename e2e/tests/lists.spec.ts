@@ -56,6 +56,25 @@ test('the retired query spelling answers a single 301 to the path', async ({ req
   expect(response.headers()['location']).toBe(`${DAY}/coop-medias?utm_source=lettre`);
 });
 
+test('a retired query that leaves nothing behind still resolves in one hop', async ({
+  request,
+}) => {
+  for (const from of [
+    `${DAY}?liste=coop-medias`,
+    `${DAY}?classement=premiere-mesure`,
+    `${DAY}?liste=fr`,
+  ]) {
+    const redirect = await request.get(from, { maxRedirects: 0 });
+    expect(redirect.status(), `${from} should redirect`).toBe(301);
+    expect(redirect.headers()['location'], `${from} keeps a retired parameter`).not.toMatch(
+      /\b(liste|classement)=/,
+    );
+
+    const landed = await request.get(from);
+    expect(landed.status(), `${from} does not land on a page`).toBe(200);
+  }
+});
+
 test('the highlights proxy forwards a list other than the French media', async ({ request }) => {
   const body = await (await request.get('/api/highlights?startDate=2026-05-01&endDate=2026-05-01&list=coop-medias')).json();
   expect(body.statuses.length).toBeGreaterThan(0);

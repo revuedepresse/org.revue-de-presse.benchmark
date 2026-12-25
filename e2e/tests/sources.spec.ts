@@ -135,10 +135,10 @@ test.describe('/sources', () => {
 
 test.describe('the addresses /sources used to answer', () => {
   const cases: [string, string][] = [
-    ['/sources?liste=coop-medias', '/sources/coop-medias'],
-    ['/sources?liste=fr-coop-medias', '/sources/medias-francais-et-coop-medias'],
-    ['/sources?liste=fr', '/sources'],
-    ['/sources?classement=premiere-mesure', '/sources'],
+    ['/sources?liste=coop-medias', '/sources/coop-medias?'],
+    ['/sources?liste=fr-coop-medias', '/sources/medias-francais-et-coop-medias?'],
+    ['/sources?liste=fr', '/sources?'],
+    ['/sources?classement=premiere-mesure', '/sources?'],
     ['/sources/', '/sources'],
     ['/sources/coop-medias/', '/sources/coop-medias'],
   ];
@@ -148,6 +148,14 @@ test.describe('the addresses /sources used to answer', () => {
       const response = await request.get(from, { maxRedirects: 0 });
       expect(response.status()).toBe(301);
       expect(response.headers()['location']).toBe(to);
+    });
+  }
+
+  for (const [from] of cases) {
+    test(`${from} lands on a page, not on another redirect`, async ({ request }) => {
+      const response = await request.get(from);
+      expect(response.status()).toBe(200);
+      expect(new URL(response.url()).search).not.toMatch(/\b(liste|classement)=/);
     });
   }
 
