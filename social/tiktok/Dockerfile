@@ -7,7 +7,7 @@
 # driving it. Playwright publishes an image per release with both already
 # in place, so pinning the tag to the version in package.json makes that
 # pairing a fact of the build rather than a thing to remember.
-FROM mcr.microsoft.com/playwright:v1.62.1-noble
+FROM mcr.microsoft.com/playwright:v1.66.1-noble
 
 # Playwright bundles an ffmpeg of its own, for recording. It is not on the
 # PATH and it is not the one this worker calls: the transcode runs

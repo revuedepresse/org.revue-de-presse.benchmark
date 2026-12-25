@@ -13,6 +13,7 @@ import {
   sourcesPath,
   variantPath,
 } from '~/utils/addresses';
+import { emptyMessageKeyFor } from '~/utils/empty-state';
 import {
   PUBLISHER_LISTS,
   slugForList,
@@ -165,7 +166,11 @@ const calendarToday = computed(() => {
   return dayAfter;
 });
 
-const { posts, loading, refresh, fetchQuietly } = useHighlights(pickedDate, selectedListId, ranking);
+const { posts, loading, error: highlightsError, refresh, fetchQuietly } = useHighlights(pickedDate, selectedListId, ranking);
+
+// Without this the shell shows the same line whether the day held nothing or
+// the API refused: the reader is told there was no news.
+const emptyStateKey = computed(() => props.emptyMessageKey ?? emptyMessageKeyFor(highlightsError.value));
 
 // View transitions are a progressive enhancement, and TypeScript's DOM library
 // does not describe them yet.
@@ -608,7 +613,7 @@ watch([selectedListId, () => pickedDate.value.getTime()], () => {
     :animate-reorder="props.live === true"
     :rankings-disabled="props.live === true"
     :initial-view="props.initialView ?? 'main'"
-    :empty-message-key="props.emptyMessageKey"
+    :empty-message-key="emptyStateKey"
     :notice-message-key="props.noticeMessageKey"
     :newsletter-subscribe-url="newsletterSubscribeUrl"
     :show-newsletter="true"
