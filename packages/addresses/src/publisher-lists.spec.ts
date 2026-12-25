@@ -7,8 +7,10 @@ import {
   slugForList,
   withinList,
   uidForList,
+  listFromUid,
   PUBLISHER_LIST_IDS,
 } from './publisher-lists';
+import { PUBLISHER_LIST_UIDS } from './publisher-list-uids.generated';
 
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d);
 
@@ -88,6 +90,28 @@ describe('uidForList', () => {
     expect(uidForList('fr')).toBe('dbde0e4b-0635-44a6-a7ed-9968b32beb42');
     expect(uidForList('coop-medias')).toBe('fa641b2b-b947-44af-9c81-cc6048fcd841');
     expect(uidForList('fr-coop-medias')).toBe('143e7a63-8872-4c0d-8482-bdd1f6c60d45');
+  });
+
+  it('reads the uid the API answered, not one typed into this file', () => {
+    for (const id of PUBLISHER_LIST_IDS) {
+      expect(uidForList(id)).toBe(PUBLISHER_LIST_UIDS[id]);
+    }
+  });
+
+  it('has a uid for every list this site declares', () => {
+    expect(Object.keys(PUBLISHER_LIST_UIDS).sort()).toEqual([...PUBLISHER_LIST_IDS].sort());
+  });
+
+  it('reads a uid back to the list it names, as the API does', () => {
+    for (const id of PUBLISHER_LIST_IDS) {
+      expect(listFromUid(uidForList(id))).toBe(id);
+    }
+  });
+
+  it('reads back nothing for a uid no list has', () => {
+    expect(listFromUid('00000000-0000-4000-8000-000000000000')).toBeUndefined();
+    expect(listFromUid('')).toBeUndefined();
+    expect(listFromUid('coop-medias')).toBeUndefined();
   });
 
   it('is not the slug a reader sees, nor the id an address used to carry', () => {

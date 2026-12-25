@@ -4,12 +4,8 @@
 // catches SSR fetches that page.route() cannot.
 
 import { createServer, type Server } from 'node:http';
-import { PUBLISHER_LISTS } from '@revue-de-presse/addresses/publisher-lists';
+import { listFromUid } from '@revue-de-presse/addresses/publisher-lists';
 import { getFixture } from '../fixtures/highlights';
-
-// The list a uid names, or undefined.
-const listFromUid = (uid: string): string | undefined =>
-  PUBLISHER_LISTS.find((list) => list.uid === uid)?.id;
 
 export const UPSTREAM_PORT = 4000;
 export const UPSTREAM_URL = `http://localhost:${UPSTREAM_PORT}`;
