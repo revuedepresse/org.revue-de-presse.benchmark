@@ -10,8 +10,6 @@ import { test, expect } from '@playwright/test';
 
 test.use({ javaScriptEnabled: false });
 
-// The slug of a list that is not the one shown by default: the segment a
-// link to another reading ends with, now that the query spelling is retired.
 const OTHER_LIST = 'coop-medias';
 
 const CONTENT_ROUTES = [
@@ -147,7 +145,6 @@ test('following that link actually changes the list, with no script running', as
   await other.click();
   await page.waitForLoadState('domcontentloaded');
 
-  // Followed, not redirected: the link already names the address that answers.
   expect(page.url()).toContain(`/${OTHER_LIST}`);
   expect(page.url()).not.toMatch(/[?&](liste|classement)=/);
   expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(href);

@@ -97,10 +97,6 @@ test.describe('Markdown variants', () => {
     expect(bodies.size).toBe(variants.length);
   });
 
-  // The day segment is what names the day; the suffix is how the address
-  // reads. A suffix naming another day is a misspelling of this address, not
-  // an address of its own, so it is corrected rather than refused — which is
-  // what retires the unbounded set of live spellings the suffix used to have.
   test('a Markdown address whose date suffix names another day is corrected', async ({ request }) => {
     const response = await request.get(`/${DAY}/actualites-du-lundi-1-janvier-2024.md`, {
       maxRedirects: 0,
@@ -200,9 +196,6 @@ test.describe('the home page', () => {
     expect(response.headers()['content-type']).toContain('text/markdown');
   });
 
-  // The home page is still addressed by query — it means a different day
-  // every morning, so it has no dated address of its own — but what it points
-  // at does not: both links name the dated reading by path.
   test('carries a non-default reading into both links', async ({ page }) => {
     await page.goto('/?liste=coop-medias');
 

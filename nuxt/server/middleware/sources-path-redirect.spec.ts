@@ -11,7 +11,6 @@ describe('sourcesRedirectTargetFor', () => {
     );
   });
 
-  // The feeds and the older links spell the list the way the API does.
   it('accepts a list named by its id as well as by its slug', () => {
     expect(sourcesRedirectTargetFor('/sources', { liste: 'fr-coop-medias' })).toBe(
       '/sources/medias-francais-et-coop-medias?',
@@ -22,7 +21,6 @@ describe('sourcesRedirectTargetFor', () => {
     expect(sourcesRedirectTargetFor('/sources', { liste: 'fr' })).toBe('/sources?');
   });
 
-  // A roster is the same roster however the day's publications were counted.
   it('drops a ranking, which names no difference on this page', () => {
     expect(sourcesRedirectTargetFor('/sources', { classement: 'premiere-mesure' })).toBe('/sources?');
     expect(
@@ -51,14 +49,12 @@ describe('sourcesRedirectTargetFor', () => {
     expect(sourcesRedirectTargetFor('/sources/coop-medias', { utm_source: 'x' })).toBeUndefined();
   });
 
-  // The path already names the reading; a query cannot name another.
   it('lets the path win over a query that disagrees with it', () => {
     expect(sourcesRedirectTargetFor('/sources/coop-medias', { liste: 'fr' })).toBe(
       '/sources/coop-medias?',
     );
   });
 
-  // Not this gate's to redirect: the page answers 404 for it, deliberately.
   it('declines a segment naming no roster', () => {
     expect(sourcesRedirectTargetFor('/sources/inconnu', {})).toBeUndefined();
     expect(sourcesRedirectTargetFor('/sources/coop-medias/premiere-mesure', {})).toBeUndefined();

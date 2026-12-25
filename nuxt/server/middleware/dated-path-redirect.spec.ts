@@ -91,7 +91,6 @@ describe('redirectTargetFor', () => {
     }
   });
 
-  // Finding 2: external traffic arrives on these addresses.
   it('carries parameters it did not retire through the redirect', () => {
     expect(redirectTargetFor(DATED, { liste: 'coop-medias', utm_source: 'newsletter' })).toBe(
       `${DATED}/coop-medias?utm_source=newsletter`,
@@ -102,15 +101,12 @@ describe('redirectTargetFor', () => {
     );
   });
 
-  // Asserted on the raw form because that is the input in question: the gate
-  // has to read the target as it arrived, not as the runtime rewrote it.
   it('recognises a percent-encoded segment and names its plain spelling', () => {
     expect(redirectTargetFor(`${DATED}/coop%2Dmedias`, {})).toBe(`${DATED}/coop-medias`);
     expect(redirectTargetFor(`${DATED}/co%6Fp-medias`, {})).toBe(`${DATED}/coop-medias`);
     expect(redirectTargetFor(`/${DAY}/actualites-du-${SUFFIX.replace(/-/g, '%2D')}`, {})).toBe(DATED);
   });
 
-  // Finding 5: a day that does not exist has no correct target to invent.
   it('declines a day the calendar does not have', () => {
     expect(redirectTargetFor('/9999-99-99', {})).toBeUndefined();
     expect(redirectTargetFor('/2026-02-31', {})).toBeUndefined();

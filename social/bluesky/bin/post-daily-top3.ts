@@ -32,9 +32,7 @@ import { logger } from '@revue-de-presse/social-shared/logger';
 import { EXIT, worstExit } from '../src/exitCodes.ts';
 import { PUBLISHER_LISTS, type PublisherList } from '../src/types.ts';
 
-// How many publications a thread carries. The upstream request asks for
-// exactly this many and the run refuses to post a short digest, so the number
-// is the thread's shape rather than a page size.
+// How many publications a thread carries. The run refuses to post fewer.
 const ITEMS_PER_THREAD = 3;
 
 

@@ -32,9 +32,7 @@ const CLOSED_DAY_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 const OPEN_DAY_MAX_AGE = 60 * 15; // 15 minutes
 
 // The reading a Markdown address names, or undefined when the address is not
-// one. The reading comes from the path: the query spelling it used to come
-// from is retired and redirected before this middleware runs, so reading the
-// query here would serve the default digest under every list's address.
+// one. From the path: the query spelling is retired and redirected first.
 export const variantForMarkdownPath = (pathname: string): DayVariant | undefined => {
   const parsed = parseDatedPath(pathname);
   if (!parsed || !parsed.markdown) return undefined;

@@ -198,10 +198,6 @@ describe('the ranking a video can show', () => {
   });
 });
 
-// The ranking each publisher asks for, which they did not agree on: two named
-// the end of the day and the third named nothing, leaving the choice to the
-// API. Saying nothing is a request too, so the client has to be able to say
-// nothing — and a publisher that wants yesterday's settled counts has to ask.
 describe('the counts a day is ranked on', () => {
   beforeEach(() => vi.restoreAllMocks());
 

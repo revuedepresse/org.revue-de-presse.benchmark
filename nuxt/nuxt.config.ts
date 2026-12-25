@@ -184,10 +184,7 @@ export default defineNuxtConfig({
       // one the server just sent. Inlining the value the server used keeps the
       // two in step.
       'process.env.NUXT_PUBLIC_SITE_ORIGIN': JSON.stringify(SITE_ORIGIN),
-      // The configured default ranking, for the same reason as the origin
-      // above: the address vocabulary spells the default by leaving it out,
-      // so a browser that fell back to a different default would build
-      // addresses the server does not serve.
+      // The configured default ranking: the vocabulary spells it by absence.
       'process.env.NUXT_PUBLIC_DEFAULT_RANKING': JSON.stringify(DEFAULT_RANKING),
     },
   },

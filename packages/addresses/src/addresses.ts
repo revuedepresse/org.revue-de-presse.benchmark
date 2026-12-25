@@ -81,13 +81,8 @@ export const localizeDate = (date: string): string => {
 };
 
 // The segments that name a variant, list first. Both dimensions are spelled
-// only when they are not the default: the French media add no segment because
-// the API ranks them without being asked, and the default ranking adds none.
-//
-// Segments rather than a query because a query string is read as a variant of
-// the address it hangs off, and each of these readings is a document of its
-// own. The two vocabularies are disjoint, so the order is recoverable from the
-// values alone and an address never has to spell a default to stay parseable.
+// only when they are not the default. The two vocabularies are disjoint, so
+// the order is recoverable from the values alone.
 export const variantPath = (variant: DayVariant): string => {
   const segments: string[] = [];
   const list = slugForList(variant.list);
@@ -99,10 +94,8 @@ export const variantPath = (variant: DayVariant): string => {
 };
 
 // The retired query spelling, for the redirect that retires it. Coercing, as
-// the query form always was: an unreadable value fell back to the default
-// rather than refusing, and a redirect must send such an address somewhere.
-// It accepts a list named by its slug as well as by its id, because the feeds
-// now name lists the way the paths do.
+// the query form always was: an unreadable value falls back to the default
+// rather than refusing. Accepts a list named by its slug or by its id.
 export const legacyVariantFromQuery = (
   query: Record<string, unknown>,
 ): { list: PublisherListId; ranking: RankingChoice['id'] | undefined } => {
@@ -120,9 +113,7 @@ export const datedPath = (day: string): string =>
 export const htmlPathFor = (variant: DayVariant): string =>
   `${datedPath(variant.day)}${variantPath(variant)}`;
 
-// `.md` ends the whole address, after the variant segments: the suffix says
-// which representation of this reading is wanted, so it cannot sit in front of
-// the segments that say which reading.
+// `.md` ends the whole address, after the variant segments.
 export const markdownPathFor = (variant: DayVariant): string =>
   `${datedPath(variant.day)}${variantPath(variant)}${MARKDOWN_SUFFIX}`;
 
@@ -166,14 +157,8 @@ export const canonicalForHtml = (variant: DayVariant): string => htmlUrlFor(vari
 // indexed, and no longer includes an address that names another as canonical.
 export const canonicalForHome = (variant: DayVariant): string => htmlUrlFor(variant);
 
-// The sources page, which names the roster behind each publisher list. Three
-// lists, three rosters, three documents — so three addresses, spelled the way
-// a dated reading spells its list and defaulting the same way: the French
-// media are what the page shows without being asked, so they add no segment.
-//
-// No ranking segment. A roster is the same roster whichever way the day's
-// publications were counted, so a ranking in this address would name a
-// difference that does not exist and publish a second address for one page.
+// The sources page, one address per roster, spelled and defaulted the way a
+// dated reading spells its list. No ranking segment: a roster has none.
 export const SOURCES_PATH_PREFIX = '/sources';
 
 export const sourcesPath = (list: PublisherListId): string => {
@@ -185,8 +170,7 @@ export const sourcesUrlFor = (list: PublisherListId): string =>
   `${SITE_ORIGIN}${sourcesPath(list)}`;
 
 // Reads a sources address back, or undefined when the path names no roster
-// this site has. Strict for the same reason parseDatedPath is: a segment it
-// accepted loosely would be a live address the sitemap never advertised.
+// this site has. Strict, as parseDatedPath is.
 export const parseSourcesPath = (path: string): { list: PublisherListId } | undefined => {
   if (path === SOURCES_PATH_PREFIX) return { list: 'fr' };
   if (!path.startsWith(`${SOURCES_PATH_PREFIX}/`)) return undefined;
@@ -200,9 +184,8 @@ export const parseSourcesPath = (path: string): { list: PublisherListId } | unde
 
 // Reads a day's path back. Returns undefined when the path is not a dated
 // address, so a caller can tell "not mine" from "mine but malformed".
-// True when the calendar actually has this day. "2026-02-31" parses as a date
-// and rolls forward to 3 March, so a shape check alone lets an address claim a
-// day that does not exist and then serve another day's content under it.
+// True when the calendar actually has this day: "2026-02-31" parses as a date
+// and rolls forward to 3 March, so a shape check alone is not enough.
 export const dayIsReal = (day: string): boolean => {
   const parsed = new Date(`${day}T00:00:00`);
   return !Number.isNaN(parsed.getTime()) && formatYmd(parsed) === day;
@@ -219,9 +202,8 @@ export const parseDatedPath = (
       ranking: RankingChoice['id'] | undefined;
     }
   | undefined => {
-  // The suffix comes off first. Left to the pattern it is ambiguous: a final
-  // segment matches `coop-medias.md` whole, so the reading would be read as a
-  // list nobody declared rather than as Markdown of a list that exists.
+  // The suffix comes off first: a final segment otherwise matches
+  // `coop-medias.md` whole and the reading is read as an unknown list.
   const markdown = path.endsWith(MARKDOWN_SUFFIX);
   const withoutSuffix = markdown ? path.slice(0, -MARKDOWN_SUFFIX.length) : path;
 
@@ -236,8 +218,7 @@ export const parseDatedPath = (
   let ranking: RankingChoice['id'] | undefined;
 
   // At most one segment per dimension, list before ranking, each a slug that
-  // is not a default. Anything else is not an address this site emits, and
-  // saying so is what keeps a misspelling from being served as a real reading.
+  // is not a default. Anything else is not an address this site emits.
   for (const segment of segments) {
     const asList = listFromSlug(segment);
     if (asList !== undefined) {

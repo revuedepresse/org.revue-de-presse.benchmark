@@ -23,19 +23,14 @@ const BY_QUERY_VALUE: Record<string, Ranking> = {
   'fin-de-journee': 'end-of-day',
 };
 
-// The ranking the API applies without being asked. It is configurable, and
-// the address vocabulary has to follow it: the default is the ranking spelled
-// by its absence, so a vocabulary built from a different default would make
-// the bare address and the one naming the other ranking serve the same
-// content under two self-referencing canonicals, and would leave the
-// genuinely distinct reading with no address at all.
+// The ranking the API applies without being asked, and so the one an address
+// spells by leaving it out. Configurable: the vocabulary follows it.
 export function resolveDefaultRanking(value: string | undefined): Ranking {
   return isRanking(value) ? value : 'end-of-day';
 }
 
-// Read the same way SITE_ORIGIN is (see utils/addresses.ts): from the
-// environment, inlined for the browser by nuxt.config.ts, so the server and
-// the client build the same addresses.
+// Read the same way SITE_ORIGIN is: from the environment, inlined for the
+// browser by nuxt.config.ts, so both sides build the same addresses.
 export const DEFAULT_RANKING: Ranking = resolveDefaultRanking(
   process.env.NUXT_PUBLIC_DEFAULT_RANKING,
 );
@@ -77,12 +72,8 @@ export function requestedRanking(queryValue: unknown, defaultRanking: string = D
   return ranking === defaultRanking ? undefined : ranking;
 }
 
-// The segments a path may name for a ranking. Both are listed, the default
-// included, because the parser has to recognise the default's slug in order
-// to refuse it: an address spelling the default would be a second address for
-// a reading that already has one, and it answers 404 rather than rendering.
-// The enumeration also lets legacyVariantFromQuery normalise ?classement= to
-// nothing when it names the default.
+// The segments a path may name for a ranking, the default included: the
+// parser has to recognise the default's slug in order to refuse it.
 export const RANKING_SLUGS: readonly RankingChoice['id'][] = RANKING_CHOICES.map(
   (choice) => choice.id,
 );
@@ -91,9 +82,8 @@ export function rankingFromSlug(slug: string): RankingChoice['id'] | undefined {
   return RANKING_SLUGS.find((id) => id === slug);
 }
 
-// The site's own slug for a ranking, which is what an address would spell.
-// The one it returns for the configured default is the one no address may
-// carry, because the default is spelled by absence.
+// The site's own slug for a ranking. The configured default's slug is the one
+// no address may carry.
 export function defaultRankingSlug(ranking: Ranking): RankingChoice['id'] {
   return ranking === 'first-sighting' ? 'premiere-mesure' : 'fin-de-journee';
 }

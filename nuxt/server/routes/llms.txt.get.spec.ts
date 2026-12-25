@@ -2,9 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { PUBLISHER_LISTS } from '../../utils/publisher-lists';
 import { markdownPathFor } from '../../utils/addresses';
 
-// llms.txt tells an agent how to build an address. Built here from the same
-// declarations the route uses, so a vocabulary that changes in one place and
-// not the other fails here rather than sending agents to a 404.
 describe('the address grammar llms.txt publishes', () => {
   it('names every list by the slug its path uses', () => {
     expect(PUBLISHER_LISTS.filter((l) => l.slug !== '').map((l) => l.slug)).toEqual([

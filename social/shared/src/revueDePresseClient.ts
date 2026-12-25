@@ -1,17 +1,5 @@
 // The API client the publishers share: mint a token, ask for a day's top N,
 // adapt the Hydra collection into plain records.
-//
-// It was three copies — one per publisher — of the same token cache, the same
-// retry on 401, the same five query parameters and the same field mapping.
-// They had already drifted: one named its method for the number it asked for,
-// one sliced the answer and the others trusted it, and one spelled the default
-// publisher list in the query while the others left it out. A copy per
-// publisher is also three places for a change to the API to land, and the
-// publications run unattended at dawn.
-//
-// What stays per publisher is what each actually asks for: how many
-// publications, which list, and on which counts they were ranked. Those are
-// arguments.
 
 import type { PublisherListId } from '@revue-de-presse/addresses/publisher-lists';
 import type { Ranking } from '@revue-de-presse/addresses/rankings';
@@ -23,8 +11,7 @@ export class UpstreamError extends Error {
   }
 }
 
-// One ranked publication, as a publisher needs it. The API answers with more;
-// this is the part every publisher reads.
+// The fields every publisher reads. The API answers with more.
 export type Highlight = {
   screenName: string;
   publicationId: string;
@@ -34,14 +21,10 @@ export type Highlight = {
 };
 
 export type TopQuery = {
-  // Omitted for the French media, which is what the API ranks unasked. The
-  // site's own proxy omits it the same way, and has since before the API knew
-  // the parameter.
+  // Omitted for 'fr', which the API ranks unasked.
   list?: PublisherListId;
   limit?: number;
-  // The counts the day is ranked on. Omitted leaves the choice to the API,
-  // which is not the same as asking for the end of the day: a publisher that
-  // wants yesterday's settled counts has to say so.
+  // The counts the day is ranked on. Omitted leaves the choice to the API.
   ranking?: Ranking;
 };
 
@@ -96,9 +79,6 @@ export function createRevueDePresseClient(opts: {
     return body.access_token;
   }
 
-  // A minute of margin: a token that expires while the request is in flight
-  // costs a retry, and the retry is the only thing standing between a dawn
-  // run and no publication at all.
   async function getToken(forceRefresh = false): Promise<string> {
     const now = Date.now();
     if (!forceRefresh && cached && cached.expiresAt - 60_000 > now) {
@@ -131,8 +111,7 @@ export function createRevueDePresseClient(opts: {
     });
   }
 
-  // Sliced to what was asked for: itemsPerPage is a request, and a page that
-  // came back longer would otherwise be published in full.
+  // itemsPerPage is a request, not a promise: the answer can come back longer.
   function adapt(body: HydraCollection, limit: number): Highlight[] {
     const members = (body['hydra:member'] ?? body.member ?? []).slice(0, limit);
     return members.map((h) => ({
@@ -147,8 +126,6 @@ export function createRevueDePresseClient(opts: {
   return {
     async fetchTop(isoDate: string, query: TopQuery = {}): Promise<Highlight[]> {
       let res = await callHighlights(await getToken(), isoDate, query);
-      // One retry, with a fresh token: the cached one can expire between two
-      // runs, and a 401 is what that looks like from here.
       if (res.status === 401) {
         res = await callHighlights(await getToken(true), isoDate, query);
       }

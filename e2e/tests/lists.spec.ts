@@ -1,8 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { appShell, postCards } from '../support/selectors';
 
-// All three lists are offered on any address: the French media show with no
-// variant segment, and a segment names one of the others.
 const DAY = '/2026-05-01/actualites-du-vendredi-1-mai-2026';
 const LABELS = ['Médias français', 'Coop-médias', 'Médias français + Coop-médias'];
 
@@ -33,19 +31,12 @@ test('offers both lists together and asks the API for list=fr-coop-medias', asyn
   );
   await listOption(page, 'Médias français + Coop-médias').click();
   await highlights;
-  // The reading is named by a path segment, and the link goes straight to it:
-  // a navigation that landed on a 301 would spend a redirect on every click.
   await expect(page).toHaveURL(new RegExp(`${DAY}/medias-francais-et-coop-medias$`));
   await expect(page).not.toHaveURL(/[?&](liste|classement)=/);
 
   await openLists();
   await expect(listOption(page, 'Médias français + Coop-médias')).toHaveAttribute('aria-current', 'true');
 
-  // The reading the reader just chose is the reading the page claims to be.
-  // A variant segment is a nested route whose component never mounts, so the
-  // address the page reports has to come from the router rather than from the
-  // page that rendered: without that, this page named the French media's
-  // address as its canonical while showing both lists.
   expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toMatch(
     new RegExp(`${DAY}/medias-francais-et-coop-medias$`),
   );
@@ -57,8 +48,6 @@ test('the server renders the list the path names, on the very first visit', asyn
   expect(html).toContain('Coop-médias');
 });
 
-// The spelling this replaced is still out there, on every link published
-// before the move. It resolves in one hop, and keeps what a referrer added.
 test('the retired query spelling answers a single 301 to the path', async ({ request }) => {
   const response = await request.get(`${DAY}?liste=coop-medias&utm_source=lettre`, {
     maxRedirects: 0,

@@ -17,8 +17,7 @@ import { escapeLittleText } from '../src/littleText.ts';
 import { logger } from '@revue-de-presse/social-shared/logger';
 import { PUBLISHER_LISTS, type Highlight, type PublisherList } from '../src/types.ts';
 
-// How many publications a post carries. Asked for by the upstream request,
-// and the only place the number is written.
+// How many publications a post carries.
 const ITEMS_PER_POST = 10;
 
 const EXIT = {

@@ -278,10 +278,6 @@ describe('buildLegacySitemapUrls', () => {
     expect(matchingToday.length).toBe(0);
   });
 
-  // A sitemap advertises addresses to index. One carrying a query would be
-  // advertising a spelling this change retired, which now answers 301 — and
-  // that holds for every address in the file now that the sources readings
-  // have paths of their own.
   it('lists no address carrying a query', async () => {
     const urls = await buildLegacySitemapUrls();
     expect(urls.filter((u) => u.loc.includes('?'))).toEqual([]);

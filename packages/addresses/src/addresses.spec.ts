@@ -24,7 +24,6 @@ import {
 } from './addresses';
 
 const DAY = '2026-12-11';
-// The suffix depends on the resolved timezone, so derive it rather than hardcode.
 const SUFFIX = localizeDate(DAY);
 
 describe('the origin addresses are built from', () => {
@@ -261,10 +260,6 @@ describe('canonicalForHome', () => {
   });
 });
 
-// The sources page names its list the way a day names its reading: by path.
-// Its three readings are three rosters — different media, different origin
-// note — so they are three documents, and a query naming one of them was a
-// second address for a document that already had one.
 describe('sourcesPath', () => {
   it('gives the French media the bare address, as a dated page does', () => {
     expect(sourcesPath('fr')).toBe(SOURCES_PATH_PREFIX);
@@ -293,9 +288,6 @@ describe('parseSourcesPath', () => {
     expect(parseSourcesPath('/sources/')).toBeUndefined();
   });
 
-  // The id is what the API speaks and the slug is what the address spells.
-  // Accepting both here would give one roster two addresses, which is the
-  // defect this replaces.
   it('declines a list named by its id rather than by its slug', () => {
     expect(parseSourcesPath('/sources/fr-coop-medias')).toBeUndefined();
     expect(parseSourcesPath('/sources/fr')).toBeUndefined();

@@ -7,9 +7,8 @@ export type PublisherListId = 'fr' | 'coop-medias' | 'fr-coop-medias';
 export type PublisherList = {
   id: PublisherListId;
   label: string;
-  // The segment this list takes in a page's address, empty for the one the
-  // site shows without being asked. The id is what the API speaks; this is
-  // what a reader sees, so it is French like every other segment.
+  // The segment this list takes in an address, empty for the default. The id
+  // is what the API speaks; this is what a reader sees.
   slug: string;
   firstDay: [year: number, month: number, day: number];
 };
@@ -42,20 +41,17 @@ export function slugForList(id: PublisherListId): string {
   return PUBLISHER_LISTS.find((list) => list.id === id)?.slug ?? '';
 }
 
-// The list a path segment names, or undefined. Strict on purpose: the empty
-// string is the default list's absence from an address, not a way to spell it,
-// and an id is not a slug. A caller that accepted either would let one reading
-// have two addresses.
+// The list a path segment names, or undefined. Strict: the empty string is
+// the default's absence from an address, not a way to spell it, and an id is
+// not a slug.
 export function listFromSlug(slug: string): PublisherListId | undefined {
   if (slug === '') return undefined;
   return PUBLISHER_LISTS.find((list) => list.slug === slug)?.id;
 }
 
-// The home page and the live view are still addressed by query, and the feeds
-// point at them. They name a list by its slug, as the paths do, so the site
-// has one public vocabulary; the id keeps working because links spelling it
-// are already published. Anything else falls back to the French media, as it
-// always has.
+// For the two addresses still named by query. Accepts a slug, as the paths
+// spell it, or an id, which published links still carry; anything else falls
+// back to the French media.
 export function publisherListFromQuery(value: unknown): PublisherListId {
   if (isPublisherListId(value)) return value;
   if (typeof value === 'string') {

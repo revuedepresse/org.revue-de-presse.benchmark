@@ -3,16 +3,13 @@ import type { Highlight as ApiHighlight } from '@revue-de-presse/social-shared/r
 
 // The publisher lists the API ranks a top 10 for (`?list=`); one LinkedIn
 // post and one newsletter each.
-// The lists this publisher posts to: the two the API ranks separately. The
-// combined reading is a reading of the site, not a daily publication — and
-// narrowing the site's own vocabulary rather than restating it is what keeps
-// a slug this publisher cannot handle from type-checking.
+// The lists this publisher posts to, narrowed from the site's own vocabulary.
 export type PublisherList = Extract<PublisherListId, 'fr' | 'coop-medias'>;
 
 export const PUBLISHER_LISTS: readonly PublisherList[] = ['fr', 'coop-medias'];
 
-// What the API answers with, plus the account's Bluesky display name, which
-// this publisher resolves separately and prints instead of the handle.
+// What the API answers with, plus the display name this publisher resolves
+// separately and prints instead of the handle.
 export type Highlight = ApiHighlight & { displayName?: string };
 
 export type TokenFile = {

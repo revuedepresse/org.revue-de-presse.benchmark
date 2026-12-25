@@ -133,8 +133,6 @@ test.describe('/sources', () => {
   });
 });
 
-// Every spelling this replaced, in one hop. A ranking is dropped rather than
-// carried: a roster is the same roster however the day's posts were counted.
 test.describe('the addresses /sources used to answer', () => {
   const cases: [string, string][] = [
     ['/sources?liste=coop-medias', '/sources/coop-medias'],
@@ -161,9 +159,6 @@ test.describe('the addresses /sources used to answer', () => {
     expect(response.headers()['location']).toBe('/sources/coop-medias?utm_source=lettre');
   });
 
-  // A segment naming no roster is not an address this site has. Answering it
-  // with the French media would be inventing one, which is how the date
-  // suffix became an unbounded set of live addresses.
   for (const path of [
     '/sources/inconnu',
     '/sources/fr',
@@ -176,10 +171,6 @@ test.describe('the addresses /sources used to answer', () => {
   }
 });
 
-// Each roster is an address of its own, named by the same slug a dated
-// reading uses. The counts are asserted by the design system's own unit
-// tests; here it is which roster answers, so that a change of membership does
-// not break this suite.
 test.describe('/sources/{liste}', () => {
   const rows = (page: import('@playwright/test').Page) => page.locator('.rdp-sources-page__row');
   const handles = async (page: import('@playwright/test').Page) =>

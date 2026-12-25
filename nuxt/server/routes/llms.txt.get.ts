@@ -14,9 +14,7 @@ import { SITE_ORIGIN, markdownPathFor } from '../../utils/addresses';
 import { PUBLISHER_LISTS } from '../../utils/publisher-lists';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from '../../utils/rankings';
 
-// The ranking an address omits, taken from the configured default rather than
-// restated, so the published grammar cannot drift from the one the addresses
-// are built with.
+// The ranking an address omits, from the configured default, never restated.
 const DEFAULT_SLUG = defaultRankingSlug(DEFAULT_RANKING);
 import { formatYmd, yesterday } from '../../utils/dates';
 import { FEED_SOURCES } from '../../utils/feeds';

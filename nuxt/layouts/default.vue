@@ -68,12 +68,8 @@ const initialDate = computed(() => {
 });
 
 // Which of the six readings of a dated page this is, or undefined when the
-// route is not a dated page. The address names a dimension only when it is not
-// the default, so the variant is read back from the path's own segments. It
-// has to come from the path and not the query: with the query retired, every
-// reading would otherwise report the default one, and each of the six would
-// declare the bare address as its canonical — the exact duplication the move
-// to paths exists to remove.
+// route is not a dated page. Read from the path's own segments, which name a
+// dimension only when it is not the default.
 //
 // This lives in the layout rather than in the dated page component because
 // pages/[day].vue is the parent route and renders no <NuxtPage />: the child
@@ -113,9 +109,7 @@ const homeVariant = computed<DayVariant | undefined>(() => {
   };
 });
 
-// The sources page is one page per list, and the list is named by a path
-// segment like every other reading the site advertises. Which roster this is
-// decides its title and its description as well as its address.
+// Which roster this is decides its title and its description as well as its address.
 const sourcesList = computed(() => parseSourcesPath(route.path)?.list);
 
 // Title, description and the social-card tags that mirror them, for whichever
@@ -161,12 +155,7 @@ useHead(() => {
       // newsletter. Fixed text, keyed by the view the page declares.
       const fixed = staticPageMeta(view.value, sourcesList.value);
       if (!fixed) return {};
-      // These answered 200 and named no canonical at all. Three of them —
-      // the sources page, once per roster — are advertised in the sitemap, so
-      // they were asking to be indexed while declining to say which address
-      // they are. The path is the whole canonical now: the sources readings
-      // each have an address of their own, so none has to borrow a query to
-      // tell itself apart from the other two.
+      // The path is the whole canonical: no static view borrows a query.
       const staticCanonical = `${SITE_ORIGIN}${route.path}`;
       return {
         ...headTextFor(fixed.title, fixed.description, staticCanonical),

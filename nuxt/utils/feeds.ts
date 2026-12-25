@@ -46,10 +46,7 @@ export const FEED_SOURCES: [FeedSource, ...FeedSource[]] = [
 ];
 
 // The page a feed's channel points at: the home page for the French media, the
-// same page carrying ?liste= for the others. The home page keeps its query —
-// it is a window onto the latest day, not a document, and it names that day's
-// dated page as its canonical — but it names the list by slug, so a reader
-// meets one spelling across the site.
+// same page carrying ?liste= for the others, which names the list by slug.
 export const feedLink = (source: FeedSource): string =>
   source.list === 'fr' ? FEED_ORIGIN : `${FEED_ORIGIN}/?liste=${slugForList(source.list)}`;
 

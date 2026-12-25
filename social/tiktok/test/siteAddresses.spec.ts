@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { htmlUrlFor } from '../src/siteAddresses.ts';
 import { captureUrlFor } from '../src/render/captureUrl.ts';
 
-// The days that used to break the ported copy of the site's date formatting.
 const DAYS = [
   '2026-12-17', // an ordinary Thursday
   '2026-08-01', // the first of the month: the site writes "1", prose "1er"
@@ -13,9 +12,6 @@ const DAYS = [
 
 const LISTS = ['fr', 'coop-medias'] as const;
 
-// Both spellings were retired by the path migration. Emitting either sends a
-// published link through a redirect and reopens the duplicate-canonical defect
-// the migration closed, so nothing this app publishes may carry them.
 const RETIRED = /[?&](liste|classement)=/;
 
 describe('the addresses this app publishes', () => {

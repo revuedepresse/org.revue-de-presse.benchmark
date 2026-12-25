@@ -22,20 +22,14 @@ import {
 export { formatYmd, now, setTimezone, yesterday };
 export { HIGHLIGHTS_PATH_PREFIX, localizeDate };
 
-// Every page can be read through another publisher list, named by a segment on
-// the end of its address: the day is the same, the top 10 is not, so each is an
-// address of its own. The French media carry no segment — they are what the
-// site shows without one — so the segments below are the other lists', and ''
-// stands for the French media wherever the three are walked together.
+// The list segment on the end of a dated address. The French media carry
+// none, so '' stands for them wherever the three are walked together.
 export const LIST_SEGMENTS: string[] = [
   '',
   ...PUBLISHER_LISTS.filter((list) => list.id !== 'fr').map((list) => `/${list.slug}`),
 ];
 
-// The sources page, once per roster. Each names different media under a
-// title and a description of its own, so each is a document rather than a
-// variant — and so each takes a path, as the dated readings do, built by the
-// address module rather than spelled out here.
+// The sources page, once per roster, built by the address module.
 export const SOURCES_PATHS: string[] = PUBLISHER_LIST_IDS.map((id) => sourcesPath(id));
 
 // Every reading of a day that is an address of its own: each list at each

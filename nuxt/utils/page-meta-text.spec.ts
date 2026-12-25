@@ -100,9 +100,6 @@ describe('staticPageMeta', () => {
     }
   });
 
-  // Three rosters, three addresses, and so three titles: identical titles are
-  // how a search engine recognises duplicates, and these three pages were
-  // advertised separately while saying the same thing about themselves.
   it('tells the three sources rosters apart', () => {
     const metas = (['fr', 'coop-medias', 'fr-coop-medias'] as const).map(
       (list) => staticPageMeta('sources', list)!,
@@ -121,8 +118,6 @@ describe('staticPageMeta', () => {
     expect(staticPageMeta('sources', 'fr-coop-medias')!.title).toContain('Coop-médias');
   });
 
-  // Without a list it is the French media, which is what the bare address
-  // shows: the same page, so the same text.
   it('falls back to the French media roster', () => {
     expect(staticPageMeta('sources')).toEqual(staticPageMeta('sources', 'fr'));
   });
@@ -162,10 +157,6 @@ describe('titleWithHeadline', () => {
 });
 
 describe('a ranking left unspelled', () => {
-  // The address spells the default ranking by leaving it out, so the parsed
-  // variant carries undefined. That has to mean the same thing as naming the
-  // default: otherwise the bare address, which is the most-linked one, grows
-  // a qualifier its own URL does not justify.
   it('reads as the default, not as a qualifier', () => {
     expect(titleFor({ day: '2025-03-04', list: 'fr', ranking: undefined })).toBe(
       titleFor({ day: '2025-03-04', list: 'fr', ranking: 'fin-de-journee' }),

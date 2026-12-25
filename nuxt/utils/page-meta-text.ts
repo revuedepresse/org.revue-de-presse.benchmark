@@ -43,10 +43,7 @@ type Options = { home?: boolean };
 const qualifiersOf = (variant: DayVariant): string[] => {
   const qualifiers: string[] = [];
   if (variant.list !== DEFAULT_LIST) qualifiers.push(listLabel(variant));
-  // An address spells the default ranking by leaving it out, so a variant read
-  // back from one carries undefined. Undefined and the default are the same
-  // reading; treating them differently gave the bare address — the one every
-  // link points at — a qualifier its own URL does not contain.
+  // Undefined and the default ranking are the same reading.
   if (variant.ranking !== undefined && variant.ranking !== DEFAULT_RANKING_CHOICE) {
     qualifiers.push(rankingLabel(variant));
   }
@@ -145,11 +142,7 @@ const STATIC_PAGE_META: Partial<Record<string, { title: string; description: str
   },
 };
 
-// The sources page, once per roster. Each of the three names different media
-// and a different origin, so each is a document of its own — and since they
-// are advertised separately, each has to say which one it is. Sharing one
-// title across three advertised addresses is how a search engine is invited
-// to pick one and drop the others.
+// The sources page, once per roster: each names different media.
 const SOURCES_META: Record<PublisherListId, { title: string; description: string }> = {
   fr: STATIC_PAGE_META.sources!,
   'coop-medias': {
@@ -167,10 +160,8 @@ const SOURCES_META: Record<PublisherListId, { title: string; description: string
 };
 
 // Undefined for 'main', the dated and home view: that one names a day, so its
-// title comes from titleFor() rather than from a fixed string.
-//
-// The list matters only to the sources page, whose address names one; every
-// other static view shows the same thing whichever list the reader came from.
+// title comes from titleFor() rather than from a fixed string. The list
+// matters only to the sources page, whose address names one.
 export const staticPageMeta = (
   view: string | undefined,
   list: PublisherListId = 'fr',

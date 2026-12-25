@@ -25,11 +25,6 @@ test('an unknown address answers 404 inside the site layout', async ({ page, req
   await expect(page).toHaveTitle(/Contenu introuvable/);
 });
 
-// A segment spelled with a percent escape decodes to the same slug, so it
-// names the same reading — and must not stand as a second live address for
-// it. The runtime decodes the path before the gate sees it, so the gate reads
-// the target as it arrived; without that it compared an address with itself,
-// found nothing to correct, and served the escaped spelling under its own URL.
 test.describe('an escaped spelling of an address the site has', () => {
   const DAY = '2026-05-01';
   const DATED = `/${DAY}/actualites-du-vendredi-1-mai-2026`;
@@ -49,7 +44,6 @@ test.describe('an escaped spelling of an address the site has', () => {
     });
   }
 
-  // An escaped separator is not a separator: it names no segment the site has.
   test('an escaped slash answers 404 rather than resolving to a reading', async ({ request }) => {
     expect((await request.get(`${DATED}/coop%2Fmedias`)).status()).toBe(404);
   });
