@@ -15,6 +15,24 @@
   NITRO_PRESET = "netlify"
   NUXT_PWA_ENABLED = "true"
 
+# One destination for every spelling of the origin: the apex over HTTPS, which
+# is the address the pages name as canonical. Plain HTTP on www took two hops
+# to get there — the automatic HTTPS upgrade keeps the host, so it became an
+# HTTPS www request before the apex rule saw it. Naming scheme and host
+# explicitly closes that gap; the HTTPS www rule already resolved in one hop
+# and is written out beside it so both spellings are stated in one place.
+[[redirects]]
+  from = "http://www.revue-de-presse.org/*"
+  to = "https://revue-de-presse.org/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.revue-de-presse.org/*"
+  to = "https://revue-de-presse.org/:splat"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/.well-known/assetlinks.json"
   to = "/well-known/assetlinks.json"
