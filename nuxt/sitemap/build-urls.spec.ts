@@ -8,11 +8,11 @@ import {
   DAY_VARIANTS,
   DAY_VARIANT_SEGMENTS,
   LIST_SEGMENTS,
-  SOURCES_QUERIES,
+  SOURCES_PATHS,
   SITEMAP_MIN_DATE,
 } from './build-urls';
 import { titleFor } from '../utils/page-meta-text';
-import { SITE_ORIGIN, canonicalForHtml } from '../utils/addresses';
+import { SITE_ORIGIN, canonicalForHtml, parseSourcesPath } from '../utils/addresses';
 
 
 // A Markdown variant's loc: `.md` sits on the path, before any query.
@@ -167,12 +167,12 @@ describe('buildLegacySitemapUrls', () => {
     for (const segment of LIST_SEGMENTS) {
       expect(locs.some((loc) => loc.includes('/actualites-du-') && loc.endsWith(segment))).toBe(true);
     }
-    expect(SOURCES_QUERIES).toEqual([
-      '',
-      '?liste=coop-medias',
-      '?liste=medias-francais-et-coop-medias',
+    expect(SOURCES_PATHS).toEqual([
+      '/sources',
+      '/sources/coop-medias',
+      '/sources/medias-francais-et-coop-medias',
     ]);
-    for (const query of SOURCES_QUERIES) expect(locs).toContain(`/sources${query}`);
+    for (const path of SOURCES_PATHS) expect(locs).toContain(path);
   });
 
   // The file lists what is asked to be indexed, so nothing in it may name a
@@ -279,24 +279,18 @@ describe('buildLegacySitemapUrls', () => {
   });
 
   // A sitemap advertises addresses to index. One carrying a query would be
-  // advertising the spelling this change retired, which now answers 301.
-  // Narrowed to the dated addresses on purpose. /sources still names its list
-  // in a query, because no route exists beneath /sources and advertising one
-  // would be advertising a 404 — which this file did, briefly, until a probe
-  // of every advertised address caught it.
-  it('lists no dated address carrying a query', async () => {
+  // advertising a spelling this change retired, which now answers 301 — and
+  // that holds for every address in the file now that the sources readings
+  // have paths of their own.
+  it('lists no address carrying a query', async () => {
     const urls = await buildLegacySitemapUrls();
-    expect(
-      urls.filter((u) => u.loc.includes('/actualites-du-') && u.loc.includes('?')),
-    ).toEqual([]);
+    expect(urls.filter((u) => u.loc.includes('?'))).toEqual([]);
   });
 
-  it('advertises only addresses the routes can answer', async () => {
+  it('advertises only sources addresses a route can answer', async () => {
     const urls = await buildLegacySitemapUrls();
-    // Every loc is either a dated reading, the sources page, or a fixed page.
-    const unroutable = urls.filter(
-      (u) => u.loc.startsWith('/sources') && /^\/sources\//.test(u.loc),
-    );
-    expect(unroutable).toEqual([]);
+    const sources = urls.filter((u) => u.loc === '/sources' || u.loc.startsWith('/sources/'));
+    expect(sources.map((u) => u.loc).sort()).toEqual([...SOURCES_PATHS].sort());
+    for (const url of sources) expect(parseSourcesPath(url.loc)).toBeDefined();
   });
 });

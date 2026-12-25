@@ -166,6 +166,38 @@ export const canonicalForHtml = (variant: DayVariant): string => htmlUrlFor(vari
 // indexed, and no longer includes an address that names another as canonical.
 export const canonicalForHome = (variant: DayVariant): string => htmlUrlFor(variant);
 
+// The sources page, which names the roster behind each publisher list. Three
+// lists, three rosters, three documents — so three addresses, spelled the way
+// a dated reading spells its list and defaulting the same way: the French
+// media are what the page shows without being asked, so they add no segment.
+//
+// No ranking segment. A roster is the same roster whichever way the day's
+// publications were counted, so a ranking in this address would name a
+// difference that does not exist and publish a second address for one page.
+export const SOURCES_PATH_PREFIX = '/sources';
+
+export const sourcesPath = (list: PublisherListId): string => {
+  const slug = slugForList(list);
+  return slug === '' ? SOURCES_PATH_PREFIX : `${SOURCES_PATH_PREFIX}/${slug}`;
+};
+
+export const sourcesUrlFor = (list: PublisherListId): string =>
+  `${SITE_ORIGIN}${sourcesPath(list)}`;
+
+// Reads a sources address back, or undefined when the path names no roster
+// this site has. Strict for the same reason parseDatedPath is: a segment it
+// accepted loosely would be a live address the sitemap never advertised.
+export const parseSourcesPath = (path: string): { list: PublisherListId } | undefined => {
+  if (path === SOURCES_PATH_PREFIX) return { list: 'fr' };
+  if (!path.startsWith(`${SOURCES_PATH_PREFIX}/`)) return undefined;
+
+  const rest = path.slice(SOURCES_PATH_PREFIX.length + 1);
+  if (rest === '' || rest.includes('/')) return undefined;
+
+  const list = listFromSlug(rest);
+  return list === undefined ? undefined : { list };
+};
+
 // Reads a day's path back. Returns undefined when the path is not a dated
 // address, so a caller can tell "not mine" from "mine but malformed".
 // True when the calendar actually has this day. "2026-02-31" parses as a date

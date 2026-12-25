@@ -13,6 +13,7 @@ import {
   HIGHLIGHTS_PATH_PREFIX,
   htmlPathFor,
   localizeDate,
+  sourcesPath,
   variantPath,
 } from '../utils/addresses';
 
@@ -31,15 +32,11 @@ export const LIST_SEGMENTS: string[] = [
   ...PUBLISHER_LISTS.filter((list) => list.id !== 'fr').map((list) => `/${list.slug}`),
 ];
 
-// The sources page keeps naming its list in a query. It is not a dated
-// address: there is one sources page per list and no route beneath /sources,
-// so a segment there is a 404, and the three readings share one title and one
-// description, which is what would have to change before they were worth
-// three paths. The list is named by slug, as everywhere else.
-export const SOURCES_QUERIES: string[] = [
-  '',
-  ...PUBLISHER_LISTS.filter((list) => list.id !== 'fr').map((list) => `?liste=${list.slug}`),
-];
+// The sources page, once per roster. Each names different media under a
+// title and a description of its own, so each is a document rather than a
+// variant — and so each takes a path, as the dated readings do, built by the
+// address module rather than spelled out here.
+export const SOURCES_PATHS: string[] = PUBLISHER_LIST_IDS.map((id) => sourcesPath(id));
 
 // Every reading of a day that is an address of its own: each list at each
 // ranking. Both dimensions spell their default by absence, so the six readings
@@ -91,10 +88,7 @@ export const buildLegacySitemapUrls = (): SitemapUrl[] => {
   // The sources, once per list: they read no ranking. The home page is not
   // here — it names the dated page it is showing as its canonical, and this
   // file lists only addresses that stand for themselves.
-  const perList: SitemapUrl[] = SOURCES_QUERIES.map((query) => ({
-    loc: `/sources${query}`,
-    lastmod: sourcesLastmod,
-  }));
+  const perList: SitemapUrl[] = SOURCES_PATHS.map((loc) => ({ loc, lastmod: sourcesLastmod }));
 
   // Yesterday's top 10, once per list and ranking, as the archive days are.
   const yesterdayPages: SitemapUrl[] = DAY_VARIANTS.map((variant) => ({

@@ -17,6 +17,10 @@ import {
   legacyVariantFromQuery,
   normalizeOrigin,
   PRODUCTION_ORIGIN,
+  SOURCES_PATH_PREFIX,
+  parseSourcesPath,
+  sourcesPath,
+  sourcesUrlFor,
 } from './addresses';
 
 const DAY = '2026-12-11';
@@ -254,5 +258,51 @@ describe('canonicalForHome', () => {
   it('names exactly what the dated page names for itself', () => {
     const variant = { day: '2026-12-12', list: 'coop-medias', ranking: 'premiere-mesure' } as const;
     expect(canonicalForHome(variant)).toBe(canonicalForHtml(variant));
+  });
+});
+
+// The sources page names its list the way a day names its reading: by path.
+// Its three readings are three rosters — different media, different origin
+// note — so they are three documents, and a query naming one of them was a
+// second address for a document that already had one.
+describe('sourcesPath', () => {
+  it('gives the French media the bare address, as a dated page does', () => {
+    expect(sourcesPath('fr')).toBe(SOURCES_PATH_PREFIX);
+  });
+
+  it('names every other list by the same slug a dated address uses', () => {
+    expect(sourcesPath('coop-medias')).toBe('/sources/coop-medias');
+    expect(sourcesPath('fr-coop-medias')).toBe('/sources/medias-francais-et-coop-medias');
+  });
+
+  it('builds an absolute address from the origin in force', () => {
+    expect(sourcesUrlFor('coop-medias')).toBe(`${SITE_ORIGIN}/sources/coop-medias`);
+  });
+});
+
+describe('parseSourcesPath', () => {
+  it('reads back every address sourcesPath emits', () => {
+    for (const list of ['fr', 'coop-medias', 'fr-coop-medias'] as const) {
+      expect(parseSourcesPath(sourcesPath(list))).toEqual({ list });
+    }
+  });
+
+  it('declines a segment naming no list, so the page answers 404', () => {
+    expect(parseSourcesPath('/sources/inconnu')).toBeUndefined();
+    expect(parseSourcesPath('/sources/coop-medias/premiere-mesure')).toBeUndefined();
+    expect(parseSourcesPath('/sources/')).toBeUndefined();
+  });
+
+  // The id is what the API speaks and the slug is what the address spells.
+  // Accepting both here would give one roster two addresses, which is the
+  // defect this replaces.
+  it('declines a list named by its id rather than by its slug', () => {
+    expect(parseSourcesPath('/sources/fr-coop-medias')).toBeUndefined();
+    expect(parseSourcesPath('/sources/fr')).toBeUndefined();
+  });
+
+  it('declines an address that is not the sources page', () => {
+    expect(parseSourcesPath('/source/123/x')).toBeUndefined();
+    expect(parseSourcesPath('/sourcesophie')).toBeUndefined();
   });
 });

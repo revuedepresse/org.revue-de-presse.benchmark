@@ -6,7 +6,13 @@ import {
   type FeedCadence,
   type FeedConditions,
 } from '@design-system/utils/feed-resumption';
-import { LIVE_PATH, parseDatedPath, variantPath } from '~/utils/addresses';
+import {
+  LIVE_PATH,
+  parseDatedPath,
+  parseSourcesPath,
+  sourcesPath,
+  variantPath,
+} from '~/utils/addresses';
 import {
   PUBLISHER_LISTS,
   slugForList,
@@ -46,15 +52,19 @@ const props = defineProps<{
 const router = useRouter();
 const route = useRoute();
 
-// Publisher lists ranked by the API. A dated page names its list in a path
-// segment; the home page and the live view, which are not dated addresses,
-// still name it in ?liste=. Without either, the French media top 10 shows, as
-// it did before the other lists joined it.
+// Publisher lists ranked by the API. A dated page and the sources page each
+// name their list in a path segment; the home page and the live view, which
+// are addresses that mean something different every morning, still name it in
+// ?liste=. Without either, the French media top 10 shows, as it did before the
+// other lists joined it.
 const lists = PUBLISHER_LISTS.map(({ id, label }) => ({ id, label }));
 const datedHere = computed(() => parseDatedPath(route.path));
-const selectedListId = computed<PublisherListId>(() =>
-  datedHere.value ? datedHere.value.list : publisherListFromQuery(route.query.liste),
-);
+const sourcesHere = computed(() => parseSourcesPath(route.path));
+const selectedListId = computed<PublisherListId>(() => {
+  if (datedHere.value) return datedHere.value.list;
+  if (sourcesHere.value) return sourcesHere.value.list;
+  return publisherListFromQuery(route.query.liste);
+});
 // The ranking follows the same split, and like the list it follows the reader
 // from day to day.
 const defaultRanking = String(useRuntimeConfig().public.defaultRanking || DEFAULT_RANKING);
@@ -67,10 +77,10 @@ const rankingQuery = computed(() =>
   ranking.value ? { classement: rankingSpelling.value as string } : {},
 );
 const selectedRankingId = computed(() => selectedRankingChoice(rankingSpelling.value, defaultRanking));
-// The query spelling used by the addresses that keep one: the home page, the
-// live view and the sources page. The list is named by slug, the same way a
-// path names it, so one reading is not advertised under two spellings — the
-// sitemap says `?liste=medias-francais-et-coop-medias` and so must the links.
+// The query spelling used by the two addresses that keep one: the home page
+// and the live view. The list is named by slug, the same way a path names it,
+// so one reading is not advertised under two spellings — the sitemap says
+// `?liste=medias-francais-et-coop-medias` and so must the links.
 const listQuery = computed(() => ({
   ...(selectedListId.value === 'fr' ? {} : { liste: slugForList(selectedListId.value) }),
   ...rankingQuery.value,
@@ -431,7 +441,9 @@ function urlForView(view: ViewKey): string {
     case 'terms': return '/conditions-utilisation';
     case 'contact': return '/nous-contacter';
     case 'support': return '/nous-soutenir';
-    case 'sources': return '/sources';
+    // The sources page names its list in the path, so the view's address
+    // depends on which roster the reader is looking at.
+    case 'sources': return sourcesPath(selectedListId.value);
     case 'accessibility': return '/accessibilite';
     case 'sitemap': return '/plan-du-site';
     case 'newsletter': return '/lettre-quotidienne';
@@ -499,10 +511,10 @@ function onDateSelect(d: Date) {
 function onViewChange(view: ViewKey) {
   const target = urlForView(view);
   if (import.meta.client && route.path !== target) {
-    // The posts and their sources follow the selected list.
-    const followsList = view === 'main' || view === 'sources';
+    // Both addresses that follow the selected list now carry it in the path,
+    // so neither needs a query and neither navigation lands on a 301.
     if (view === 'main') router.push(datedUrlFor(pickedDate.value));
-    else router.push(followsList ? { path: target, query: listQuery.value } : target);
+    else router.push(target);
   }
 }
 
@@ -512,16 +524,17 @@ function onViewChange(view: ViewKey) {
 // nothing at all with JavaScript off.
 function hrefForList(id: string): string {
   const listId = publisherListFromQuery(id);
+  // The sources page names its roster in the path, and carries no ranking: a
+  // roster is the same roster however the day's publications were counted.
+  if (sourcesHere.value) return sourcesPath(listId);
+
   // The live view has no date in its address and no ranking to carry: picking
   // a list there changes which list is live, and must not send the reader to
-  // a dated page, which is what every other view's address is built from.
-  // Those two views are still query-addressed; a dated page is not, so its
-  // list and ranking go into the path and no navigation lands on a 301.
-  if (props.live === true || route.path === urlForView('sources')) {
-    const query = {
-      ...(listId === 'fr' ? {} : { liste: slugForList(listId) }),
-      ...(props.live === true ? {} : rankingQuery.value),
-    };
+  // a dated page, which is what every other view's address is built from. It
+  // is the last view still addressed by query, because what it shows changes
+  // under the reader and so has no dated address to be given.
+  if (props.live === true) {
+    const query = listId === 'fr' ? {} : { liste: slugForList(listId) };
     return router.resolve({ path: route.path, query }).fullPath;
   }
 

@@ -100,6 +100,33 @@ describe('staticPageMeta', () => {
     }
   });
 
+  // Three rosters, three addresses, and so three titles: identical titles are
+  // how a search engine recognises duplicates, and these three pages were
+  // advertised separately while saying the same thing about themselves.
+  it('tells the three sources rosters apart', () => {
+    const metas = (['fr', 'coop-medias', 'fr-coop-medias'] as const).map(
+      (list) => staticPageMeta('sources', list)!,
+    );
+    expect(new Set(metas.map((m) => m.title)).size).toBe(3);
+    expect(new Set(metas.map((m) => m.description)).size).toBe(3);
+    for (const meta of metas) {
+      expect(meta.description.length).toBeGreaterThan(40);
+      expect(meta.description.length).toBeLessThanOrEqual(160);
+      expect(meta.title.length).toBeLessThanOrEqual(70);
+    }
+  });
+
+  it('names the list in the title of a roster that is not the default', () => {
+    expect(staticPageMeta('sources', 'coop-medias')!.title).toContain('Coop-médias');
+    expect(staticPageMeta('sources', 'fr-coop-medias')!.title).toContain('Coop-médias');
+  });
+
+  // Without a list it is the French media, which is what the bare address
+  // shows: the same page, so the same text.
+  it('falls back to the French media roster', () => {
+    expect(staticPageMeta('sources')).toEqual(staticPageMeta('sources', 'fr'));
+  });
+
   it('leaves the dated view alone, which has a day to name', () => {
     expect(staticPageMeta('main')).toBeUndefined();
   });

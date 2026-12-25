@@ -17,7 +17,7 @@
 
 import type { DayVariant } from './addresses';
 import { readableDate } from './markdown-digest';
-import { PUBLISHER_LISTS } from './publisher-lists';
+import { PUBLISHER_LISTS, type PublisherListId } from './publisher-lists';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from './rankings';
 
 // The list the site shows without ?liste=, and the ranking it applies without
@@ -145,9 +145,36 @@ const STATIC_PAGE_META: Partial<Record<string, { title: string; description: str
   },
 };
 
+// The sources page, once per roster. Each of the three names different media
+// and a different origin, so each is a document of its own — and since they
+// are advertised separately, each has to say which one it is. Sharing one
+// title across three advertised addresses is how a search engine is invited
+// to pick one and drop the others.
+const SOURCES_META: Record<PublisherListId, { title: string; description: string }> = {
+  fr: STATIC_PAGE_META.sources!,
+  'coop-medias': {
+    title: 'Les médias suivis — Coop-médias — Revue de presse',
+    description:
+      'Les médias sociétaires de Coop-médias dont les publications Bluesky sont relevées ' +
+      'chaque jour, et le registre dont cette liste est tirée.',
+  },
+  'fr-coop-medias': {
+    title: 'Les médias suivis — Médias français et Coop-médias — Revue de presse',
+    description:
+      'Les médias français et les sociétaires de Coop-médias réunis : tous les comptes ' +
+      'Bluesky relevés chaque jour, chaque publication comptée une seule fois.',
+  },
+};
+
 // Undefined for 'main', the dated and home view: that one names a day, so its
 // title comes from titleFor() rather than from a fixed string.
+//
+// The list matters only to the sources page, whose address names one; every
+// other static view shows the same thing whichever list the reader came from.
 export const staticPageMeta = (
   view: string | undefined,
-): { title: string; description: string } | undefined =>
-  view ? STATIC_PAGE_META[view] : undefined;
+  list: PublisherListId = 'fr',
+): { title: string; description: string } | undefined => {
+  if (view === 'sources') return SOURCES_META[list];
+  return view ? STATIC_PAGE_META[view] : undefined;
+};
