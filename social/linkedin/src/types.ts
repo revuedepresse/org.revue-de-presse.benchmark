@@ -1,10 +1,16 @@
-import type { PublisherListId } from '@revue-de-presse/addresses/publisher-lists';
+import type {
+  LegacyPublisherListId,
+  PublisherListId,
+} from '@revue-de-presse/addresses/publisher-lists';
 import type { Highlight as ApiHighlight } from '@revue-de-presse/social-shared/revueDePresseClient';
 
 // The publisher lists the API ranks a top 10 for (`?list=`); one LinkedIn
 // post and one newsletter each.
 // The lists this publisher posts to, narrowed from the site's own vocabulary.
-export type PublisherList = Extract<PublisherListId, 'fr' | 'coop-medias'>;
+export type PublisherList = Extract<
+  PublisherListId | LegacyPublisherListId,
+  'fr' | 'coop-medias'
+>;
 
 export const PUBLISHER_LISTS: readonly PublisherList[] = ['fr', 'coop-medias'];
 
