@@ -58,9 +58,11 @@ const route = useCurrentRoute();
 const lists = PUBLISHER_LISTS.map(({ id, label }) => ({ id, label }));
 const datedHere = computed(() => parseDatedPath(route.path));
 const sourcesHere = computed(() => parseSourcesPath(route.path));
+const liveHere = computed(() => parseLivePath(route.path));
 const selectedListId = computed<PublisherListId>(() => {
   if (datedHere.value) return datedHere.value.list;
   if (sourcesHere.value) return sourcesHere.value.list;
+  if (liveHere.value) return liveHere.value.list;
   return publisherListFromQuery(route.query.liste);
 });
 // The ranking follows the same split, and follows the reader from day to day.
@@ -483,14 +485,14 @@ onBeforeUnmount(() => {
 // the click handler cancels the navigation, so for a reader nothing changes.
 function hrefForDate(d: Date): string {
   // The day in progress has no dated address.
-  if (isLiveDay(d)) return LIVE_PATH;
+  if (isLiveDay(d)) return livePath(selectedListId.value);
 
   return datedUrlFor(d);
 }
 
 function onDateSelect(d: Date) {
   if (isLiveDay(d)) {
-    if (import.meta.client) router.push({ path: LIVE_PATH, query: listQuery.value });
+    if (import.meta.client) router.push(livePath(selectedListId.value));
 
     return;
   }
@@ -519,10 +521,7 @@ function hrefForList(id: string): string {
   // The live view has no date in its address and no ranking to carry: picking
   // a list there changes which list is live, and must not send the reader to
   // a dated page.
-  if (props.live === true) {
-    const query = listId === 'fr' ? {} : { liste: slugForList(listId) };
-    return router.resolve({ path: route.path, query }).fullPath;
-  }
+  if (props.live === true) return livePath(listId);
 
   const day = withinList(pickedDate.value, listId);
   return `${urlForDate(day)}${variantPath({ day: ymd(day), list: listId, ranking: selectedRankingId.value })}`;

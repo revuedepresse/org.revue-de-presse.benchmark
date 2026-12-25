@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PUBLISHER_LIST_IDS } from './publisher-lists';
 import {
   MARKDOWN_SUFFIX,
   SITE_ORIGIN,
@@ -21,6 +22,9 @@ import {
   parseSourcesPath,
   sourcesPath,
   sourcesUrlFor,
+  livePath,
+  liveUrlFor,
+  parseLivePath,
 } from './addresses';
 
 const DAY = '2026-12-11';
@@ -296,5 +300,34 @@ describe('parseSourcesPath', () => {
   it('declines an address that is not the sources page', () => {
     expect(parseSourcesPath('/source/123/x')).toBeUndefined();
     expect(parseSourcesPath('/sourcesophie')).toBeUndefined();
+  });
+});
+
+describe('livePath', () => {
+  it('names the French media without a segment, and the others with one', () => {
+    expect(livePath('fr')).toBe('/en-direct');
+    expect(livePath('coop-medias')).toBe('/en-direct/coop-medias');
+    expect(livePath('fr-coop-medias')).toBe('/en-direct/medias-francais-et-coop-medias');
+  });
+
+  it('builds an absolute address from the site origin', () => {
+    expect(liveUrlFor('coop-medias')).toBe(`${SITE_ORIGIN}/en-direct/coop-medias`);
+  });
+});
+
+describe('parseLivePath', () => {
+  it('reads back every address livePath emits', () => {
+    for (const list of PUBLISHER_LIST_IDS) {
+      expect(parseLivePath(livePath(list))).toEqual({ list });
+    }
+  });
+
+  it('refuses a segment the site does not advertise', () => {
+    expect(parseLivePath('/en-direct/inconnu')).toBeUndefined();
+    expect(parseLivePath('/en-direct/fr')).toBeUndefined();
+    expect(parseLivePath('/en-direct/fr-coop-medias')).toBeUndefined();
+    expect(parseLivePath('/en-direct/coop-medias/premiere-mesure')).toBeUndefined();
+    expect(parseLivePath('/en-direct/')).toBeUndefined();
+    expect(parseLivePath('/sources/coop-medias')).toBeUndefined();
   });
 });

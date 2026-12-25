@@ -159,6 +159,29 @@ export const canonicalForHome = (variant: DayVariant): string => htmlUrlFor(vari
 
 // The sources page, one address per roster, spelled and defaulted the way a
 // dated reading spells its list. No ranking segment: a roster has none.
+// The day in progress, one address per roster. It has no dated address — what
+// it shows changes under the reader — so the list is the only thing its
+// address names, and it names it the way every other reading does.
+export const livePath = (list: PublisherListId): string => {
+  const slug = slugForList(list);
+  return slug === '' ? LIVE_PATH : `${LIVE_PATH}/${slug}`;
+};
+
+export const liveUrlFor = (list: PublisherListId): string => `${SITE_ORIGIN}${livePath(list)}`;
+
+// Reads a live address back, or undefined when the path names no roster this
+// site has. Strict, as parseSourcesPath is.
+export const parseLivePath = (path: string): { list: PublisherListId } | undefined => {
+  if (path === LIVE_PATH) return { list: 'fr' };
+  if (!path.startsWith(`${LIVE_PATH}/`)) return undefined;
+
+  const rest = path.slice(LIVE_PATH.length + 1);
+  if (rest === '' || rest.includes('/')) return undefined;
+
+  const list = listFromSlug(rest);
+  return list === undefined ? undefined : { list };
+};
+
 export const SOURCES_PATH_PREFIX = '/sources';
 
 export const sourcesPath = (list: PublisherListId): string => {

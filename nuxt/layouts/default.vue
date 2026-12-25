@@ -9,7 +9,9 @@ import {
   parseSourcesPath,
   type DayVariant,
   LIVE_PATH,
-  liveUrl,
+  livePath,
+  liveUrlFor,
+  parseLivePath,
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
 import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
@@ -48,10 +50,14 @@ const siteToday = computed(() => {
 });
 
 // The day in progress, as opposed to the settled day `/` shows.
-const isLive = computed(() => route.path === LIVE_PATH);
+const isLive = computed(() => parseLivePath(route.path) !== undefined);
+
+// The live link carries the list the reader is on, so following it does not
+// silently put them back on the French media.
+const liveHref = computed(() => livePath(sourcesList.value ?? publisherListFromQuery(route.query.liste)));
 
 const liveListLabel = computed(() => {
-  const id = publisherListFromQuery(route.query.liste);
+  const id = parseLivePath(route.path)?.list ?? publisherListFromQuery(route.query.liste);
 
   return PUBLISHER_LISTS.find((list) => list.id === id)?.label ?? PUBLISHER_LISTS[0].label;
 });
@@ -131,7 +137,9 @@ const headTextFor = (title: string, description: string, canonical: string) => (
 
 useHead(() => {
   if (isLive.value) {
-    const canonical = liveUrl();
+    // Each roster of the day in progress is its own address, so each names
+    // itself rather than the French media's.
+    const canonical = liveUrlFor(parseLivePath(route.path)?.list ?? 'fr');
 
     return {
       ...headTextFor(
@@ -229,7 +237,7 @@ useHead(() => {
         </template>
         <NuxtLink
           v-else-if="liveReady"
-          :to="LIVE_PATH"
+          :to="liveHref"
           class="live-switch__link live-switch__link--cta"
         >
           En direct<span class="live-switch__arrow" aria-hidden="true">→</span>

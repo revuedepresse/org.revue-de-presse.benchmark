@@ -225,6 +225,7 @@ export default defineNuxtConfig({
       '/',
       '/contenu-introuvable',
       '/en-direct',
+      '/en-direct/**',
       '/source/**',
       '/[day]',
       '/[day]/**',
