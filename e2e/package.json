@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@revue-de-presse/addresses": "link:../packages/addresses",
     "@types/node": "^26.6.12",
     "chrome-launcher": "^1.2.3",
