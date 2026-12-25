@@ -16,67 +16,67 @@ const day = (y: number, m: number, d: number) => new Date(y, m - 1, d);
 
 describe('publisher lists', () => {
   it('offers French media first, then Coop-médias, then both lists together', () => {
-    expect(PUBLISHER_LISTS.map((l) => l.id)).toEqual(['medias-francais', 'coop-medias', 'medias-francais-et-coop-medias']);
+    expect(PUBLISHER_LISTS.map((l) => l.id)).toEqual(['presse-francaise', 'medias-societaires-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias']);
     expect(PUBLISHER_LISTS[2]?.label).toBe('Médias français + Coop-médias');
   });
 
   it('reads the list from ?liste=, falling back to French media', () => {
-    expect(publisherListFromQuery(undefined)).toBe('medias-francais');
-    expect(publisherListFromQuery('coop-medias')).toBe('coop-medias');
-    expect(publisherListFromQuery('medias-francais-et-coop-medias')).toBe(
-      'medias-francais-et-coop-medias',
+    expect(publisherListFromQuery(undefined)).toBe('presse-francaise');
+    expect(publisherListFromQuery('medias-societaires-coop-medias')).toBe('medias-societaires-coop-medias');
+    expect(publisherListFromQuery('presse-francaise-et-medias-societaires-coop-medias')).toBe(
+      'presse-francaise-et-medias-societaires-coop-medias',
     );
-    expect(publisherListFromQuery('unknown')).toBe('medias-francais');
-    expect(publisherListFromQuery(['coop-medias'])).toBe('medias-francais');
+    expect(publisherListFromQuery('unknown')).toBe('presse-francaise');
+    expect(publisherListFromQuery(['medias-societaires-coop-medias'])).toBe('presse-francaise');
   });
 
   it('starts each list on its first collected day', () => {
-    expect(firstDayOf('medias-francais')).toEqual(day(2025, 3, 4));
-    expect(firstDayOf('coop-medias')).toEqual(day(2025, 3, 4));
-    expect(firstDayOf('medias-francais-et-coop-medias')).toEqual(day(2025, 3, 4));
+    expect(firstDayOf('presse-francaise')).toEqual(day(2025, 3, 4));
+    expect(firstDayOf('medias-societaires-coop-medias')).toEqual(day(2025, 3, 4));
+    expect(firstDayOf('presse-francaise-et-medias-societaires-coop-medias')).toEqual(day(2025, 3, 4));
   });
 
   it('moves a day before the list began to the list first day', () => {
-    expect(withinList(day(2025, 1, 1), 'coop-medias')).toEqual(day(2025, 3, 4));
-    expect(withinList(day(2026, 10, 1), 'coop-medias')).toEqual(day(2026, 10, 1));
-    expect(withinList(day(2025, 1, 1), 'medias-francais')).toEqual(day(2025, 3, 4));
-    expect(withinList(day(2025, 1, 1), 'medias-francais-et-coop-medias')).toEqual(day(2025, 3, 4));
+    expect(withinList(day(2025, 1, 1), 'medias-societaires-coop-medias')).toEqual(day(2025, 3, 4));
+    expect(withinList(day(2026, 10, 1), 'medias-societaires-coop-medias')).toEqual(day(2026, 10, 1));
+    expect(withinList(day(2025, 1, 1), 'presse-francaise')).toEqual(day(2025, 3, 4));
+    expect(withinList(day(2025, 1, 1), 'presse-francaise-et-medias-societaires-coop-medias')).toEqual(day(2025, 3, 4));
   });
 
   it('keeps a day the list covers', () => {
-    expect(withinList(day(2026, 10, 30), 'coop-medias')).toEqual(day(2026, 10, 30));
-    expect(withinList(day(2026, 10, 1), 'medias-francais')).toEqual(day(2026, 10, 1));
+    expect(withinList(day(2026, 10, 30), 'medias-societaires-coop-medias')).toEqual(day(2026, 10, 30));
+    expect(withinList(day(2026, 10, 1), 'presse-francaise')).toEqual(day(2026, 10, 1));
   });
 });
 
 describe('list slugs', () => {
   it('gives every list but the French media a slug', () => {
-    expect(slugForList('medias-francais')).toBe('');
-    expect(slugForList('coop-medias')).toBe('coop-medias');
-    expect(slugForList('medias-francais-et-coop-medias')).toBe('medias-francais-et-coop-medias');
+    expect(slugForList('presse-francaise')).toBe('');
+    expect(slugForList('medias-societaires-coop-medias')).toBe('medias-societaires-coop-medias');
+    expect(slugForList('presse-francaise-et-medias-societaires-coop-medias')).toBe('presse-francaise-et-medias-societaires-coop-medias');
   });
 
   it('reads a list back from its slug, rejecting anything else', () => {
-    expect(listFromSlug('coop-medias')).toBe('coop-medias');
-    expect(listFromSlug('medias-francais-et-coop-medias')).toBe('medias-francais-et-coop-medias');
+    expect(listFromSlug('medias-societaires-coop-medias')).toBe('medias-societaires-coop-medias');
+    expect(listFromSlug('presse-francaise-et-medias-societaires-coop-medias')).toBe('presse-francaise-et-medias-societaires-coop-medias');
     expect(listFromSlug('fr-coop-medias')).toBeUndefined();
     expect(listFromSlug('')).toBeUndefined();
-    expect(listFromSlug('medias-francais')).toBeUndefined();
+    expect(listFromSlug('presse-francaise')).toBeUndefined();
   });
 });
 
 describe('reading a list from a query', () => {
   it('accepts the slug as well as the id', () => {
-    expect(publisherListFromQuery('medias-francais-et-coop-medias')).toBe('medias-francais-et-coop-medias');
-    expect(publisherListFromQuery('medias-francais-et-coop-medias')).toBe(
-      'medias-francais-et-coop-medias',
+    expect(publisherListFromQuery('presse-francaise-et-medias-societaires-coop-medias')).toBe('presse-francaise-et-medias-societaires-coop-medias');
+    expect(publisherListFromQuery('presse-francaise-et-medias-societaires-coop-medias')).toBe(
+      'presse-francaise-et-medias-societaires-coop-medias',
     );
-    expect(publisherListFromQuery('coop-medias')).toBe('coop-medias');
+    expect(publisherListFromQuery('medias-societaires-coop-medias')).toBe('medias-societaires-coop-medias');
   });
 
   it('still falls back to the French media for anything else', () => {
-    expect(publisherListFromQuery('nope')).toBe('medias-francais');
-    expect(publisherListFromQuery(undefined)).toBe('medias-francais');
+    expect(publisherListFromQuery('nope')).toBe('presse-francaise');
+    expect(publisherListFromQuery(undefined)).toBe('presse-francaise');
   });
 });
 
@@ -92,7 +92,7 @@ describe('uidForList', () => {
 
   it('names the uids the API mints, which are the contract between them', () => {
     expect(uidForList('fr')).toBe('dbde0e4b-0635-44a6-a7ed-9968b32beb42');
-    expect(uidForList('coop-medias')).toBe('fa641b2b-b947-44af-9c81-cc6048fcd841');
+    expect(uidForList('medias-societaires-coop-medias')).toBe('fa641b2b-b947-44af-9c81-cc6048fcd841');
     expect(uidForList('fr-coop-medias')).toBe('143e7a63-8872-4c0d-8482-bdd1f6c60d45');
   });
 
@@ -115,7 +115,7 @@ describe('uidForList', () => {
   it('reads back nothing for a uid no list has', () => {
     expect(listFromUid('00000000-0000-4000-8000-000000000000')).toBeUndefined();
     expect(listFromUid('')).toBeUndefined();
-    expect(listFromUid('coop-medias')).toBeUndefined();
+    expect(listFromUid('medias-societaires-coop-medias')).toBeUndefined();
   });
 
   it('is not the slug a reader sees, nor the id an address used to carry', () => {
@@ -134,11 +134,39 @@ describe('naming', () => {
   });
 
   it('still answers to the spellings published links and cron jobs carry', () => {
-    expect(publisherListFromQuery('fr')).toBe('medias-francais');
-    expect(publisherListFromQuery('fr-coop-medias')).toBe('medias-francais-et-coop-medias');
-    expect(uidForList('fr')).toBe(uidForList('medias-francais'));
+    expect(publisherListFromQuery('fr')).toBe('presse-francaise');
+    expect(publisherListFromQuery('fr-coop-medias')).toBe('presse-francaise-et-medias-societaires-coop-medias');
+    expect(uidForList('fr')).toBe(uidForList('presse-francaise'));
     expect(uidForList('fr-coop-medias')).toBe(
-      uidForList('medias-francais-et-coop-medias'),
+      uidForList('presse-francaise-et-medias-societaires-coop-medias'),
     );
+  });
+});
+
+describe('addresses that were published under an older spelling', () => {
+  it('reads a retired slug back to the list it still names', () => {
+    expect(listFromSlug('medias-societaires-coop-medias')).toBe('medias-societaires-coop-medias');
+    expect(listFromSlug('presse-francaise-et-medias-societaires-coop-medias')).toBe(
+      'presse-francaise-et-medias-societaires-coop-medias',
+    );
+  });
+
+  it('never advertises a retired slug as the one a list has now', () => {
+    const slugs = PUBLISHER_LISTS.map((list) => list.slug);
+
+    expect(slugs).not.toContain('coop-medias');
+    expect(slugs).not.toContain('medias-francais-et-coop-medias');
+  });
+
+  it('still answers to every id a link, a cron job or a state file carries', () => {
+    for (const [was, now] of [
+      ['fr', 'presse-francaise'],
+      ['medias-societaires-coop-medias', 'medias-societaires-coop-medias'],
+      ['fr-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias'],
+      ['presse-francaise', 'presse-francaise'],
+      ['presse-francaise-et-medias-societaires-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias'],
+    ] as const) {
+      expect(publisherListFromQuery(was)).toBe(now);
+    }
   });
 });

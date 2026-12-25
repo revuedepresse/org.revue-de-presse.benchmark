@@ -46,12 +46,12 @@ test.describe('a crawler reading a dated page', () => {
   test('keeps the chosen publisher list in the links it offers', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name.includes('mobile'), 'calendar is desktop-only');
 
-    await page.goto(`${DAY}/coop-medias`);
+    await page.goto(`${DAY}/medias-societaires-coop-medias`);
     const href = await page
       .locator('a[href*="/actualites-du-"]')
       .first()
       .getAttribute('href');
-    expect(href).toMatch(/\/coop-medias$/);
+    expect(href).toMatch(/\/medias-societaires-coop-medias$/);
     expect(href).not.toMatch(/[?&](liste|classement)=/);
   });
 

@@ -23,7 +23,7 @@ import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from './rankings
 // The list the site shows without ?liste=, and the ranking it applies without
 // ?classement=. An address that does not name them is not describing them, so
 // neither is the title.
-const DEFAULT_LIST = 'medias-francais';
+const DEFAULT_LIST = 'presse-francaise';
 const DEFAULT_RANKING_CHOICE = defaultRankingSlug(DEFAULT_RANKING);
 
 const listLabel = (variant: DayVariant): string =>
@@ -144,14 +144,14 @@ const STATIC_PAGE_META: Partial<Record<string, { title: string; description: str
 
 // The sources page, once per roster: each names different media.
 const SOURCES_META: Record<PublisherListId, { title: string; description: string }> = {
-  'medias-francais': STATIC_PAGE_META.sources!,
-  'coop-medias': {
+  'presse-francaise': STATIC_PAGE_META.sources!,
+  'medias-societaires-coop-medias': {
     title: 'Les médias suivis — Coop-médias — Revue de presse',
     description:
       'Les médias sociétaires de Coop-médias dont les publications Bluesky sont relevées ' +
       'chaque jour, et le registre dont cette liste est tirée.',
   },
-  'medias-francais-et-coop-medias': {
+  'presse-francaise-et-medias-societaires-coop-medias': {
     title: 'Les médias suivis — Médias français et Coop-médias — Revue de presse',
     description:
       'Les médias français et les sociétaires de Coop-médias réunis : tous les comptes ' +
@@ -164,7 +164,7 @@ const SOURCES_META: Record<PublisherListId, { title: string; description: string
 // matters only to the sources page, whose address names one.
 export const staticPageMeta = (
   view: string | undefined,
-  list: PublisherListId = 'medias-francais',
+  list: PublisherListId = 'presse-francaise',
 ): { title: string; description: string } | undefined => {
   if (view === 'sources') return SOURCES_META[list];
   return view ? STATIC_PAGE_META[view] : undefined;

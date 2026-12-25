@@ -4,16 +4,26 @@
 
 import { PUBLISHER_LIST_UIDS } from './publisher-list-uids.generated';
 
-export type PublisherListId = 'medias-francais' | 'coop-medias' | 'medias-francais-et-coop-medias';
+export type PublisherListId =
+  | 'presse-francaise'
+  | 'medias-societaires-coop-medias'
+  | 'presse-francaise-et-medias-societaires-coop-medias';
 
 // What a list was called before it was named after its address. Accepted
 // wherever a value arrives from outside — a published link, a cron job's
 // --list, a publisher's state file — and never produced.
-export type LegacyPublisherListId = 'fr' | 'fr-coop-medias';
+export type LegacyPublisherListId = 'fr' | 'coop-medias' | 'fr-coop-medias';
 
 const LEGACY_IDS: Record<LegacyPublisherListId, PublisherListId> = {
-  'fr': 'medias-francais',
-  'fr-coop-medias': 'medias-francais-et-coop-medias',
+  'fr': 'presse-francaise',
+  'coop-medias': 'medias-societaires-coop-medias',
+  'fr-coop-medias': 'presse-francaise-et-medias-societaires-coop-medias',
+};
+
+// Address segments a reader may still hold, from a link, a bookmark or a
+// search result. Each is redirected to the segment that replaces it.
+const LEGACY_SLUGS: Record<string, PublisherListId> = {
+  'coop-medias': 'medias-societaires-coop-medias',
 };
 
 const canonical = (id: string): PublisherListId | undefined =>
@@ -33,24 +43,24 @@ export type PublisherList = {
 
 export const PUBLISHER_LISTS: [PublisherList, ...PublisherList[]] = [
   {
-    id: 'medias-francais',
+    id: 'presse-francaise',
     label: 'Médias français',
     slug: '',
     apiId: 'fr',
     firstDay: [2025, 3, 4],
   },
   {
-    id: 'coop-medias',
+    id: 'medias-societaires-coop-medias',
     label: 'Coop-médias',
-    slug: 'coop-medias',
+    slug: 'medias-societaires-coop-medias',
     apiId: 'coop-medias',
     firstDay: [2025, 3, 4],
   },
   // Members of either list, each post counted once.
   {
-    id: 'medias-francais-et-coop-medias',
+    id: 'presse-francaise-et-medias-societaires-coop-medias',
     label: 'Médias français + Coop-médias',
-    slug: 'medias-francais-et-coop-medias',
+    slug: 'presse-francaise-et-medias-societaires-coop-medias',
     apiId: 'fr-coop-medias',
     firstDay: [2025, 3, 4],
   },
@@ -110,7 +120,14 @@ export function slugForList(id: PublisherListId): string {
 // not a slug.
 export function listFromSlug(slug: string): PublisherListId | undefined {
   if (slug === '') return undefined;
-  return PUBLISHER_LISTS.find((list) => list.slug === slug)?.id;
+
+  return PUBLISHER_LISTS.find((list) => list.slug === slug)?.id ?? LEGACY_SLUGS[slug];
+}
+
+// True only of a segment this site still advertises. A gate redirects anything
+// else that resolves; the sitemap and the canonicals name only these.
+export function isCurrentSlug(slug: string): boolean {
+  return PUBLISHER_LISTS.some((list) => list.slug !== '' && list.slug === slug);
 }
 
 // For the two addresses still named by query. Accepts a slug, as the paths

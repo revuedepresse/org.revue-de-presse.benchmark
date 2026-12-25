@@ -9,25 +9,25 @@ const DATED = `/${DAY}/actualites-du-${SUFFIX}`;
 describe('redirectTargetFor', () => {
   it('turns a legacy query form into its path, in one hop', () => {
     expect(
-      redirectTargetFor(DATED, { liste: 'medias-francais-et-coop-medias', classement: 'premiere-mesure' }),
-    ).toBe(`${DATED}/medias-francais-et-coop-medias/premiere-mesure`);
-    expect(redirectTargetFor(DATED, { liste: 'coop-medias' })).toBe(`${DATED}/coop-medias`);
+      redirectTargetFor(DATED, { liste: 'presse-francaise-et-medias-societaires-coop-medias', classement: 'premiere-mesure' }),
+    ).toBe(`${DATED}/presse-francaise-et-medias-societaires-coop-medias/premiere-mesure`);
+    expect(redirectTargetFor(DATED, { liste: 'medias-societaires-coop-medias' })).toBe(`${DATED}/medias-societaires-coop-medias`);
     expect(redirectTargetFor(DATED, { classement: 'premiere-mesure' })).toBe(
       `${DATED}/premiere-mesure`,
     );
   });
 
   it('drops a query that spells a default, rather than keeping two addresses', () => {
-    expect(redirectTargetFor(DATED, { liste: 'medias-francais' })).toBeUndefined();
+    expect(redirectTargetFor(DATED, { liste: 'presse-francaise' })).toBeUndefined();
     expect(redirectTargetFor(DATED, { classement: 'fin-de-journee' })).toBeUndefined();
   });
 
   it('resolves a query form that also has a trailing slash in one hop', () => {
-    expect(redirectTargetFor(`${DATED}/`, { liste: 'coop-medias' })).toBe(`${DATED}/coop-medias`);
+    expect(redirectTargetFor(`${DATED}/`, { liste: 'medias-societaires-coop-medias' })).toBe(`${DATED}/medias-societaires-coop-medias`);
   });
 
   it('strips a trailing slash from an address that is otherwise canonical', () => {
-    expect(redirectTargetFor(`${DATED}/coop-medias/`, {})).toBe(`${DATED}/coop-medias`);
+    expect(redirectTargetFor(`${DATED}/medias-societaires-coop-medias/`, {})).toBe(`${DATED}/medias-societaires-coop-medias`);
   });
 
   it('sends a bare day to its dated address', () => {
@@ -36,47 +36,47 @@ describe('redirectTargetFor', () => {
   });
 
   it('carries a legacy query through a bare day in one hop', () => {
-    expect(redirectTargetFor(`/${DAY}`, { liste: 'coop-medias' })).toBe(`${DATED}/coop-medias`);
+    expect(redirectTargetFor(`/${DAY}`, { liste: 'medias-societaires-coop-medias' })).toBe(`${DATED}/medias-societaires-coop-medias`);
   });
 
   it('corrects a localized date that does not name the day', () => {
     expect(redirectTargetFor(`/${DAY}/actualites-du-n-importe-quoi`, {})).toBe(DATED);
-    expect(redirectTargetFor(`/${DAY}/actualites-du-n-importe-quoi/coop-medias`, {})).toBe(
-      `${DATED}/coop-medias`,
+    expect(redirectTargetFor(`/${DAY}/actualites-du-n-importe-quoi/medias-societaires-coop-medias`, {})).toBe(
+      `${DATED}/medias-societaires-coop-medias`,
     );
   });
 
   it('corrects a Markdown address the same way, keeping the suffix last', () => {
-    expect(redirectTargetFor(`${DATED}.md`, { liste: 'coop-medias' })).toBe(
-      `${DATED}/coop-medias.md`,
+    expect(redirectTargetFor(`${DATED}.md`, { liste: 'medias-societaires-coop-medias' })).toBe(
+      `${DATED}/medias-societaires-coop-medias.md`,
     );
   });
 
   it('leaves a canonical address alone', () => {
     expect(redirectTargetFor(DATED, {})).toBeUndefined();
-    expect(redirectTargetFor(`${DATED}/coop-medias/premiere-mesure`, {})).toBeUndefined();
+    expect(redirectTargetFor(`${DATED}/medias-societaires-coop-medias/premiere-mesure`, {})).toBeUndefined();
     expect(redirectTargetFor(`${DATED}.md`, {})).toBeUndefined();
   });
 
   it('leaves alone what is not a dated address at all', () => {
-    expect(redirectTargetFor('/sources', { liste: 'coop-medias' })).toBeUndefined();
-    expect(redirectTargetFor('/', { liste: 'coop-medias' })).toBeUndefined();
+    expect(redirectTargetFor('/sources', { liste: 'medias-societaires-coop-medias' })).toBeUndefined();
+    expect(redirectTargetFor('/', { liste: 'medias-societaires-coop-medias' })).toBeUndefined();
     expect(redirectTargetFor('/llms.txt', {})).toBeUndefined();
   });
 
   it('does not redirect an unknown segment — that is a 404', () => {
     expect(redirectTargetFor(`${DATED}/pas-une-liste`, {})).toBeUndefined();
-    expect(redirectTargetFor(`${DATED}/coop-medias/coop-medias`, {})).toBeUndefined();
+    expect(redirectTargetFor(`${DATED}/medias-societaires-coop-medias/medias-societaires-coop-medias`, {})).toBeUndefined();
   });
 
   it('never returns a target that would itself redirect', () => {
     const sources = [
-      [DATED, { liste: 'medias-francais-et-coop-medias', classement: 'premiere-mesure' }],
-      [`${DATED}/`, { liste: 'coop-medias' }],
-      [`/${DAY}`, { liste: 'coop-medias' }],
+      [DATED, { liste: 'presse-francaise-et-medias-societaires-coop-medias', classement: 'premiere-mesure' }],
+      [`${DATED}/`, { liste: 'medias-societaires-coop-medias' }],
+      [`/${DAY}`, { liste: 'medias-societaires-coop-medias' }],
       [`/${DAY}/`, {}],
       [`/${DAY}/actualites-du-n-importe-quoi`, {}],
-      [`${DATED}.md`, { liste: 'coop-medias' }],
+      [`${DATED}.md`, { liste: 'medias-societaires-coop-medias' }],
     ] as const;
     for (const [path, query] of sources) {
       const target = redirectTargetFor(path, query);
@@ -92,8 +92,8 @@ describe('redirectTargetFor', () => {
   });
 
   it('carries parameters it did not retire through the redirect', () => {
-    expect(redirectTargetFor(DATED, { liste: 'coop-medias', utm_source: 'newsletter' })).toBe(
-      `${DATED}/coop-medias?utm_source=newsletter`,
+    expect(redirectTargetFor(DATED, { liste: 'medias-societaires-coop-medias', utm_source: 'newsletter' })).toBe(
+      `${DATED}/medias-societaires-coop-medias?utm_source=newsletter`,
     );
     expect(redirectTargetFor(`${DATED}/`, { gclid: 'abc' })).toBe(`${DATED}?gclid=abc`);
     expect(redirectTargetFor(`/${DAY}`, { utm_source: 'x', utm_medium: 'y' })).toBe(
@@ -102,8 +102,8 @@ describe('redirectTargetFor', () => {
   });
 
   it('recognises a percent-encoded segment and names its plain spelling', () => {
-    expect(redirectTargetFor(`${DATED}/coop%2Dmedias`, {})).toBe(`${DATED}/coop-medias`);
-    expect(redirectTargetFor(`${DATED}/co%6Fp-medias`, {})).toBe(`${DATED}/coop-medias`);
+    expect(redirectTargetFor(`${DATED}/coop%2Dmedias`, {})).toBe(`${DATED}/medias-societaires-coop-medias`);
+    expect(redirectTargetFor(`${DATED}/co%6Fp-medias`, {})).toBe(`${DATED}/medias-societaires-coop-medias`);
     expect(redirectTargetFor(`/${DAY}/actualites-du-${SUFFIX.replace(/-/g, '%2D')}`, {})).toBe(DATED);
   });
 

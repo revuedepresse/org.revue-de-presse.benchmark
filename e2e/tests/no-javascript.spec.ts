@@ -10,7 +10,7 @@ import { test, expect } from '@playwright/test';
 
 test.use({ javaScriptEnabled: false });
 
-const OTHER_LIST = 'coop-medias';
+const OTHER_LIST = 'medias-societaires-coop-medias';
 
 const CONTENT_ROUTES = [
   '/',

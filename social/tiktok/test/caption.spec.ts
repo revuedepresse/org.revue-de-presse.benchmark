@@ -111,7 +111,7 @@ describe('buildCaption — where a reader can go next', () => {
 
   it('points a Coop-médias video at that list for that day', () => {
     expect(coop).toContain(
-      'revue-de-presse.org/2026-12-17/actualites-du-jeudi-17-decembre-2026/coop-medias',
+      'revue-de-presse.org/2026-12-17/actualites-du-jeudi-17-decembre-2026/medias-societaires-coop-medias',
     );
   });
 

@@ -10,7 +10,7 @@ export type SourceRow = {
 };
 
 export type Sources = {
-  list: 'medias-francais' | 'coop-medias' | 'medias-francais-et-coop-medias';
+  list: 'presse-francaise' | 'medias-societaires-coop-medias' | 'presse-francaise-et-medias-societaires-coop-medias';
   // Completes "… proviennent <origin>".
   origin: string;
   originLink?: { href: string; label: string };
@@ -117,18 +117,21 @@ const byName = (rows: SourceRow[]): SourceRow[] =>
   rows.toSorted((a, b) => a.displayName.localeCompare(b.displayName, 'fr', { sensitivity: 'base' }));
 
 export function sourcesOf(list: string | undefined): Sources {
-  if (list === 'medias-francais-et-coop-medias' || list === 'fr-coop-medias') {
+  const WAS_COMBINED = ['fr-coop-medias', 'medias-francais-et-coop-medias'];
+  const WAS_COOP = ['coop-medias'];
+
+  if (list === 'presse-francaise-et-medias-societaires-coop-medias' || WAS_COMBINED.includes(list ?? '')) {
     return {
-      list: 'medias-francais-et-coop-medias',
+      list: 'presse-francaise-et-medias-societaires-coop-medias',
       origin: 'de comptes Bluesky de médias français et/ou référencés par',
       originLink: { href: 'https://www.coop-medias.org/', label: 'https://www.coop-medias.org/' },
       roster: byName([...FRENCH_MEDIA, ...COOP_MEDIAS]),
     };
   }
 
-  if (list === 'coop-medias') {
+  if (list === 'medias-societaires-coop-medias' || WAS_COOP.includes(list ?? '')) {
     return {
-      list: 'coop-medias',
+      list: 'medias-societaires-coop-medias',
       origin: 'de comptes Bluesky de médias français référencés par',
       originLink: { href: 'https://www.coop-medias.org/', label: 'https://www.coop-medias.org/' },
       roster: byName(COOP_MEDIAS),
@@ -136,7 +139,7 @@ export function sourcesOf(list: string | undefined): Sources {
   }
 
   return {
-    list: 'medias-francais',
+    list: 'presse-francaise',
     origin: 'des comptes Bluesky de médias français',
     roster: byName(FRENCH_MEDIA),
   };

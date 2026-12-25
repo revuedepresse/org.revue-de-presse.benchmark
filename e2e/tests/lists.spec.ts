@@ -31,19 +31,19 @@ test('offers both lists together and asks the API for the combined list', async 
   );
   await listOption(page, 'Médias français + Coop-médias').click();
   await highlights;
-  await expect(page).toHaveURL(new RegExp(`${DAY}/medias-francais-et-coop-medias$`));
+  await expect(page).toHaveURL(new RegExp(`${DAY}/presse-francaise-et-medias-societaires-coop-medias$`));
   await expect(page).not.toHaveURL(/[?&](liste|classement)=/);
 
   await openLists();
   await expect(listOption(page, 'Médias français + Coop-médias')).toHaveAttribute('aria-current', 'true');
 
   expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toMatch(
-    new RegExp(`${DAY}/medias-francais-et-coop-medias$`),
+    new RegExp(`${DAY}/presse-francaise-et-medias-societaires-coop-medias$`),
   );
 });
 
 test('the server renders the list the path names, on the very first visit', async ({ request }) => {
-  const html = await (await request.get(`${DAY}/coop-medias`)).text();
+  const html = await (await request.get(`${DAY}/medias-societaires-coop-medias`)).text();
   expect(html).toContain('[liste coop-medias]');
   expect(html).toContain('Coop-médias');
 });
@@ -53,7 +53,7 @@ test('the retired query spelling answers a single 301 to the path', async ({ req
     maxRedirects: 0,
   });
   expect(response.status()).toBe(301);
-  expect(response.headers()['location']).toBe(`${DAY}/coop-medias?utm_source=lettre`);
+  expect(response.headers()['location']).toBe(`${DAY}/medias-societaires-coop-medias?utm_source=lettre`);
 });
 
 test('a retired query that moves the path resolves in one hop', async ({ request }) => {
@@ -72,7 +72,7 @@ test('a retired query that moves the path resolves in one hop', async ({ request
 test('a retired query that names what the path already says is answered, not redirected', async ({
   page,
 }) => {
-  for (const from of [`${DAY}?liste=fr`, `${DAY}/coop-medias?liste=coop-medias`]) {
+  for (const from of [`${DAY}?liste=fr`, `${DAY}/medias-societaires-coop-medias?liste=coop-medias`]) {
     const response = await page.goto(from);
     expect(response?.status(), `${from} should be answered`).toBe(200);
     expect(
@@ -95,7 +95,7 @@ test('the French media need no list: the proxy names none', async ({ request }) 
 });
 
 test('the posts and their sources follow the selected list', async ({ page, isMobile }) => {
-  await page.goto(`${DAY}/coop-medias`);
+  await page.goto(`${DAY}/medias-societaires-coop-medias`);
   await expect(appShell(page)).toBeVisible();
   await expect(postCards(page).first()).toContainText('[liste coop-medias]');
   if (isMobile) await page.locator('.rdp-calendar-action-bar__filters').click();

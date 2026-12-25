@@ -71,7 +71,7 @@ describe('dayClose', () => {
 
 describe('renderMarkdownDigest', () => {
   const rendered = renderMarkdownDigest({
-    variant: { day: DAY, list: 'coop-medias', ranking: 'premiere-mesure' },
+    variant: { day: DAY, list: 'medias-societaires-coop-medias', ranking: 'premiere-mesure' },
     posts: [post(), post({ handle: 'disclose.ngo', reposts: 10, likes: 20, replies: 1 })],
   });
 
@@ -81,7 +81,7 @@ describe('renderMarkdownDigest', () => {
   });
 
   it('names the canonical HTML URL, not the Markdown one, in `url`', () => {
-    const variant = { day: DAY, list: 'coop-medias' as const, ranking: 'premiere-mesure' as const };
+    const variant = { day: DAY, list: 'medias-societaires-coop-medias' as const, ranking: 'premiere-mesure' as const };
     expect(rendered).toContain(`url: ${htmlUrlFor(variant)}`);
     expect(rendered).toContain(`markdown_url: ${markdownUrlFor(variant)}`);
   });
@@ -124,21 +124,21 @@ describe('renderMarkdownDigest', () => {
   });
 
   it('says so plainly when a day has nothing', () => {
-    const empty = renderMarkdownDigest({ variant: { day: DAY, list: 'medias-francais' }, posts: [] });
+    const empty = renderMarkdownDigest({ variant: { day: DAY, list: 'presse-francaise' }, posts: [] });
     expect(empty).toContain('item_count: 0');
     expect(empty).toContain("Aucune publication");
   });
 
   it('keeps a blockquote intact across a blank line in the post text', () => {
     const out = renderMarkdownDigest({
-      variant: { day: DAY, list: 'medias-francais' },
+      variant: { day: DAY, list: 'presse-francaise' },
       posts: [post({ text: 'Premier paragraphe.\n\nSecond paragraphe.' })],
     });
     expect(out).toContain('> Premier paragraphe.\n>\n> Second paragraphe.');
   });
 
   it('escapes a quote in the title rather than breaking the YAML', () => {
-    const out = renderMarkdownDigest({ variant: { day: DAY, list: 'medias-francais' }, posts: [] });
+    const out = renderMarkdownDigest({ variant: { day: DAY, list: 'presse-francaise' }, posts: [] });
     // The title is quoted, so a reader can parse it even with punctuation in it.
     expect(out).toMatch(/^---\ntitle: ".*"\n/);
   });

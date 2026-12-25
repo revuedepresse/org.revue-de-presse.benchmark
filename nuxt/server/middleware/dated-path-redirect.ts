@@ -44,7 +44,7 @@ export const redirectTargetFor = (
 
   // Once the path names a reading, the path wins over the query.
   const fromQuery = legacyVariantFromQuery(query);
-  const list = parsed.list === 'medias-francais' ? fromQuery.list : parsed.list;
+  const list = parsed.list === 'presse-francaise' ? fromQuery.list : parsed.list;
   const ranking = parsed.ranking ?? fromQuery.ranking;
 
   const target =

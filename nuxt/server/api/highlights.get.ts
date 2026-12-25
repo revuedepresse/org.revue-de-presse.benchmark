@@ -89,7 +89,7 @@ export default defineEventHandler(async (event) => {
   // The French media are what the API ranks without being asked, so only the
   // other lists are named — by uid, which is how the API is asked for a list.
   const asked = list === undefined ? undefined : publisherListFromKnownId(list);
-  if (asked !== undefined && asked !== 'medias-francais') {
+  if (asked !== undefined && asked !== 'presse-francaise') {
     url.searchParams.set('list', uidForList(asked));
   }
   if (ranking !== undefined) {

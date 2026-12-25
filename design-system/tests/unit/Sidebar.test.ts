@@ -43,7 +43,7 @@ describe('Sidebar pickers and newsletter invitation (server-rendered)', () => {
     const html = await render({
       lists: [
         { id: 'fr', label: 'Médias français' },
-        { id: 'coop-medias', label: 'Coop-médias' },
+        { id: 'medias-societaires-coop-medias', label: 'Coop-médias' },
         { id: 'fr-coop-medias', label: 'Médias français + Coop-médias' },
       ],
       selectedListId: 'fr',

@@ -8,20 +8,20 @@ const DATED = `/${DAY}/actualites-du-${SUFFIX}`;
 
 describe('variantForMarkdownPath', () => {
   it('takes the list and ranking from the path, not from a query', () => {
-    expect(variantForMarkdownPath(`${DATED}/coop-medias.md`)).toEqual({
+    expect(variantForMarkdownPath(`${DATED}/medias-societaires-coop-medias.md`)).toEqual({
       day: DAY,
-      list: 'coop-medias',
+      list: 'medias-societaires-coop-medias',
       ranking: undefined,
     });
     expect(
-      variantForMarkdownPath(`${DATED}/medias-francais-et-coop-medias/premiere-mesure.md`),
-    ).toEqual({ day: DAY, list: 'medias-francais-et-coop-medias', ranking: 'premiere-mesure' });
+      variantForMarkdownPath(`${DATED}/presse-francaise-et-medias-societaires-coop-medias/premiere-mesure.md`),
+    ).toEqual({ day: DAY, list: 'presse-francaise-et-medias-societaires-coop-medias', ranking: 'premiere-mesure' });
   });
 
   it('reads the default reading from the bare address', () => {
     expect(variantForMarkdownPath(`${DATED}.md`)).toEqual({
       day: DAY,
-      list: 'medias-francais',
+      list: 'presse-francaise',
       ranking: undefined,
     });
   });
@@ -33,9 +33,9 @@ describe('variantForMarkdownPath', () => {
   });
 
   it('names the HTML page of the same reading as canonical', () => {
-    const variant = variantForMarkdownPath(`${DATED}/coop-medias.md`);
+    const variant = variantForMarkdownPath(`${DATED}/medias-societaires-coop-medias.md`);
     expect(canonicalForMarkdown(variant!)).toBe(
-      `https://revue-de-presse.org${DATED}/coop-medias`,
+      `https://revue-de-presse.org${DATED}/medias-societaires-coop-medias`,
     );
     expect(canonicalForMarkdown(variant!)).not.toContain('.md');
   });

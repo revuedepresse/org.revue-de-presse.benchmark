@@ -5,8 +5,8 @@ import { markdownPathFor } from '../../utils/addresses';
 describe('the address grammar llms.txt publishes', () => {
   it('names every list by the slug its path uses', () => {
     expect(PUBLISHER_LISTS.filter((l) => l.slug !== '').map((l) => l.slug)).toEqual([
-      'coop-medias',
-      'medias-francais-et-coop-medias',
+      'medias-societaires-coop-medias',
+      'presse-francaise-et-medias-societaires-coop-medias',
     ]);
   });
 

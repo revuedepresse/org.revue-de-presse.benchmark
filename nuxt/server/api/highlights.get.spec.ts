@@ -107,13 +107,13 @@ describe('GET /api/highlights (Nitro proxy)', () => {
 
     const handler = (await import('./highlights.get')).default;
     await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01' }));
-    await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'medias-francais' }));
-    await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'coop-medias' }));
-    await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'medias-francais-et-coop-medias' }));
+    await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'presse-francaise' }));
+    await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'medias-societaires-coop-medias' }));
+    await handler(makeEvent({ startDate: '2026-05-01', endDate: '2026-05-01', list: 'presse-francaise-et-medias-societaires-coop-medias' }));
 
     expect(observedUrls[0]).not.toContain('list=');
     expect(observedUrls[1]).not.toContain('list=');
-    expect(observedUrls[2]).toContain(`list=${uidForList('coop-medias')}`);
+    expect(observedUrls[2]).toContain(`list=${uidForList('medias-societaires-coop-medias')}`);
     expect(observedUrls[3]).toContain(`list=${uidForList('fr-coop-medias')}`);
     expect(observedUrls[2]).not.toContain('list=coop-medias');
     expect(observedUrls[3]).not.toContain('list=fr-coop-medias');
@@ -259,7 +259,7 @@ describe('a client that has not reloaded yet', () => {
 
   it('is still served when it asks by the name the list used to have', async () => {
     expect((await ask('fr-coop-medias')).searchParams.get('list')).toBe(
-      uidForList('medias-francais-et-coop-medias'),
+      uidForList('presse-francaise-et-medias-societaires-coop-medias'),
     );
   });
 

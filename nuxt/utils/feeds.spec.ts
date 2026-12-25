@@ -22,7 +22,7 @@ describe('FEED_SOURCES', () => {
   it('leaves the French media feed exactly where and what it was', () => {
     const [fr] = FEED_SOURCES;
     expect(fr.path).toBe('/feed.xml');
-    expect(fr.list).toBe('medias-francais');
+    expect(fr.list).toBe('presse-francaise');
     expect(fr.title).toBe('Revue de presse');
     expect(fr.description).toBe(
       'Retrouver chaque jour 10 publications médias ayant été parmi les plus relayées la veille.',
@@ -47,8 +47,8 @@ describe('feedLink', () => {
     // Looked up by list rather than by position, so a reordering of the feeds
     // does not quietly change which one each address is asserted against.
     const addresses: Array<[PublisherListId, string]> = [
-      ['coop-medias', `${FEED_ORIGIN}/?liste=coop-medias`],
-      ['medias-francais-et-coop-medias', `${FEED_ORIGIN}/?liste=medias-francais-et-coop-medias`],
+      ['medias-societaires-coop-medias', `${FEED_ORIGIN}/?liste=coop-medias`],
+      ['presse-francaise-et-medias-societaires-coop-medias', `${FEED_ORIGIN}/?liste=medias-francais-et-coop-medias`],
     ];
     for (const [list, address] of addresses) {
       const source = FEED_SOURCES.find((candidate) => candidate.list === list);

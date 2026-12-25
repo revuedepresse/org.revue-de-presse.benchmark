@@ -12,7 +12,7 @@ describe('carriesRetiredParam', () => {
 
 describe('survivingQuery', () => {
   it('keeps what a referrer added and drops only the two retired spellings', () => {
-    expect(survivingQuery({ liste: 'coop-medias', utm_source: 'lettre' })).toBe('?utm_source=lettre');
+    expect(survivingQuery({ liste: 'medias-societaires-coop-medias', utm_source: 'lettre' })).toBe('?utm_source=lettre');
     expect(survivingQuery({ utm_source: 'x', gclid: 'y' })).toBe('?utm_source=x&gclid=y');
   });
 
@@ -21,8 +21,8 @@ describe('survivingQuery', () => {
   });
 
   it('says nothing when every parameter was retired', () => {
-    expect(survivingQuery({ liste: 'coop-medias' })).toBe('');
+    expect(survivingQuery({ liste: 'medias-societaires-coop-medias' })).toBe('');
     expect(survivingQuery({ classement: 'premiere-mesure' })).toBe('');
-    expect(survivingQuery({ liste: 'medias-francais', classement: 'fin-de-journee' })).toBe('');
+    expect(survivingQuery({ liste: 'presse-francaise', classement: 'fin-de-journee' })).toBe('');
   });
 });

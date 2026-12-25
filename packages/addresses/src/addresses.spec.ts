@@ -50,36 +50,36 @@ describe('the origin addresses are built from', () => {
   });
 
   it('builds a day address on whatever origin it was given', () => {
-    expect(htmlUrlFor({ day: '2025-03-04', list: 'medias-francais' }).startsWith(SITE_ORIGIN)).toBe(true);
+    expect(htmlUrlFor({ day: '2025-03-04', list: 'presse-francaise' }).startsWith(SITE_ORIGIN)).toBe(true);
   });
 });
 
 describe('variantPath', () => {
   it('spells nothing for the French media on the default ranking', () => {
-    expect(variantPath({ day: DAY, list: 'medias-francais' })).toBe('');
-    expect(variantPath({ day: DAY, list: 'medias-francais', ranking: 'fin-de-journee' })).toBe('');
+    expect(variantPath({ day: DAY, list: 'presse-francaise' })).toBe('');
+    expect(variantPath({ day: DAY, list: 'presse-francaise', ranking: 'fin-de-journee' })).toBe('');
   });
 
   it('names a list that is not the French media', () => {
-    expect(variantPath({ day: DAY, list: 'coop-medias' })).toBe('/coop-medias');
+    expect(variantPath({ day: DAY, list: 'medias-societaires-coop-medias' })).toBe('/medias-societaires-coop-medias');
   });
 
   it('names a ranking only when it is not the default', () => {
-    expect(variantPath({ day: DAY, list: 'medias-francais', ranking: 'premiere-mesure' })).toBe(
+    expect(variantPath({ day: DAY, list: 'presse-francaise', ranking: 'premiere-mesure' })).toBe(
       '/premiere-mesure',
     );
   });
 
   it('names both when both differ, the list first', () => {
-    expect(variantPath({ day: DAY, list: 'medias-francais-et-coop-medias', ranking: 'premiere-mesure' })).toBe(
-      '/medias-francais-et-coop-medias/premiere-mesure',
+    expect(variantPath({ day: DAY, list: 'presse-francaise-et-medias-societaires-coop-medias', ranking: 'premiere-mesure' })).toBe(
+      '/presse-francaise-et-medias-societaires-coop-medias/premiere-mesure',
     );
   });
 
   it('never spells a default, so one reading has one address', () => {
-    expect(variantPath({ day: DAY, list: 'medias-francais' })).not.toContain('fin-de-journee');
-    expect(variantPath({ day: DAY, list: 'coop-medias', ranking: 'fin-de-journee' })).toBe(
-      '/coop-medias',
+    expect(variantPath({ day: DAY, list: 'presse-francaise' })).not.toContain('fin-de-journee');
+    expect(variantPath({ day: DAY, list: 'medias-societaires-coop-medias', ranking: 'fin-de-journee' })).toBe(
+      '/medias-societaires-coop-medias',
     );
   });
 });
@@ -87,21 +87,34 @@ describe('variantPath', () => {
 describe('legacyVariantFromQuery', () => {
   it('reads the retired query spelling, by id', () => {
     expect(legacyVariantFromQuery({ liste: 'fr-coop-medias', classement: 'premiere-mesure' })).toEqual(
-      { list: 'medias-francais-et-coop-medias', ranking: 'premiere-mesure' },
+      { list: 'presse-francaise-et-medias-societaires-coop-medias', ranking: 'premiere-mesure' },
     );
   });
 
   it('falls back to the defaults, as the query form always did', () => {
-    expect(legacyVariantFromQuery({})).toEqual({ list: 'medias-francais', ranking: undefined });
+    expect(legacyVariantFromQuery({})).toEqual({ list: 'presse-francaise', ranking: undefined });
     expect(legacyVariantFromQuery({ liste: 'nope', classement: 'nope' })).toEqual({
-      list: 'medias-francais',
+      list: 'presse-francaise',
       ranking: undefined,
     });
   });
 
   it('also reads a list named by its slug, which the feeds now use', () => {
-    expect(legacyVariantFromQuery({ liste: 'medias-francais-et-coop-medias' })).toEqual({
-      list: 'medias-francais-et-coop-medias',
+    expect(
+      legacyVariantFromQuery({ liste: 'presse-francaise-et-medias-societaires-coop-medias' }),
+    ).toEqual({
+      list: 'presse-francaise-et-medias-societaires-coop-medias',
+      ranking: undefined,
+    });
+  });
+
+  it('reads a name a published link, a feed or a cron job still carries', () => {
+    expect(legacyVariantFromQuery({ liste: 'fr-coop-medias' })).toEqual({
+      list: 'presse-francaise-et-medias-societaires-coop-medias',
+      ranking: undefined,
+    });
+    expect(legacyVariantFromQuery({ liste: 'coop-medias' })).toEqual({
+      list: 'medias-societaires-coop-medias',
       ranking: undefined,
     });
   });
@@ -113,38 +126,38 @@ describe('paths', () => {
   });
 
   it('appends .md after the variant segments, at the end of the whole path', () => {
-    expect(markdownPathFor({ day: DAY, list: 'coop-medias' })).toBe(
-      `/${DAY}/actualites-du-${SUFFIX}/coop-medias${MARKDOWN_SUFFIX}`,
+    expect(markdownPathFor({ day: DAY, list: 'medias-societaires-coop-medias' })).toBe(
+      `/${DAY}/actualites-du-${SUFFIX}/medias-societaires-coop-medias${MARKDOWN_SUFFIX}`,
     );
-    expect(markdownPathFor({ day: DAY, list: 'medias-francais' })).toBe(
+    expect(markdownPathFor({ day: DAY, list: 'presse-francaise' })).toBe(
       `/${DAY}/actualites-du-${SUFFIX}${MARKDOWN_SUFFIX}`,
     );
   });
 
   it('builds a page path from the dated path and the variant segments', () => {
-    expect(htmlPathFor({ day: DAY, list: 'medias-francais-et-coop-medias', ranking: 'premiere-mesure' })).toBe(
-      `/${DAY}/actualites-du-${SUFFIX}/medias-francais-et-coop-medias/premiere-mesure`,
+    expect(htmlPathFor({ day: DAY, list: 'presse-francaise-et-medias-societaires-coop-medias', ranking: 'premiere-mesure' })).toBe(
+      `/${DAY}/actualites-du-${SUFFIX}/presse-francaise-et-medias-societaires-coop-medias/premiere-mesure`,
     );
   });
 
   it('builds absolute URLs on the site origin', () => {
-    expect(htmlUrlFor({ day: DAY, list: 'medias-francais' })).toBe(`${SITE_ORIGIN}${htmlPathFor({ day: DAY, list: 'medias-francais' })}`);
-    expect(markdownUrlFor({ day: DAY, list: 'medias-francais' })).toBe(
-      `${SITE_ORIGIN}${markdownPathFor({ day: DAY, list: 'medias-francais' })}`,
+    expect(htmlUrlFor({ day: DAY, list: 'presse-francaise' })).toBe(`${SITE_ORIGIN}${htmlPathFor({ day: DAY, list: 'presse-francaise' })}`);
+    expect(markdownUrlFor({ day: DAY, list: 'presse-francaise' })).toBe(
+      `${SITE_ORIGIN}${markdownPathFor({ day: DAY, list: 'presse-francaise' })}`,
     );
   });
 });
 
 describe('canonicalForMarkdown', () => {
   it('points at the HTML page of the same list and ranking, not a bare one', () => {
-    const variant = { day: DAY, list: 'coop-medias' as const, ranking: 'premiere-mesure' as const };
+    const variant = { day: DAY, list: 'medias-societaires-coop-medias' as const, ranking: 'premiere-mesure' as const };
     expect(canonicalForMarkdown(variant)).toBe(
-      `${SITE_ORIGIN}/${DAY}/actualites-du-${SUFFIX}/coop-medias/premiere-mesure`,
+      `${SITE_ORIGIN}/${DAY}/actualites-du-${SUFFIX}/medias-societaires-coop-medias/premiere-mesure`,
     );
   });
 
   it('never points at the .md itself', () => {
-    const variant = { day: DAY, list: 'medias-francais' as const };
+    const variant = { day: DAY, list: 'presse-francaise' as const };
     expect(canonicalForMarkdown(variant)).not.toContain('.md');
   });
 });
@@ -155,29 +168,29 @@ describe('parseDatedPath', () => {
       day: DAY,
       localizedDate: SUFFIX,
       markdown: false,
-      list: 'medias-francais',
+      list: 'presse-francaise',
       ranking: undefined,
     });
     expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}.md`)).toEqual({
       day: DAY,
       localizedDate: SUFFIX,
       markdown: true,
-      list: 'medias-francais',
+      list: 'presse-francaise',
       ranking: undefined,
     });
   });
 
   it('reads the list and the ranking back out of the segments', () => {
-    expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/coop-medias/premiere-mesure`)).toEqual({
+    expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/medias-societaires-coop-medias/premiere-mesure`)).toEqual({
       day: DAY,
       localizedDate: SUFFIX,
       markdown: false,
-      list: 'coop-medias',
+      list: 'medias-societaires-coop-medias',
       ranking: 'premiere-mesure',
     });
     expect(
-      parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/medias-francais-et-coop-medias.md`),
-    ).toMatchObject({ list: 'medias-francais-et-coop-medias', markdown: true });
+      parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/presse-francaise-et-medias-societaires-coop-medias.md`),
+    ).toMatchObject({ list: 'presse-francaise-et-medias-societaires-coop-medias', markdown: true });
   });
 
   it('refuses a segment that is not a known slug', () => {
@@ -187,10 +200,10 @@ describe('parseDatedPath', () => {
   });
 
   it('refuses segments in the wrong order, or repeated', () => {
-    expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/premiere-mesure/coop-medias`)).toBeUndefined();
-    expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/coop-medias/coop-medias`)).toBeUndefined();
+    expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/premiere-mesure/medias-societaires-coop-medias`)).toBeUndefined();
+    expect(parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/medias-societaires-coop-medias/medias-societaires-coop-medias`)).toBeUndefined();
     expect(
-      parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/coop-medias/premiere-mesure/extra`),
+      parseDatedPath(`/${DAY}/actualites-du-${SUFFIX}/medias-societaires-coop-medias/premiere-mesure/extra`),
     ).toBeUndefined();
   });
 
@@ -202,7 +215,7 @@ describe('parseDatedPath', () => {
   });
 
   it('round-trips every address the builder emits', () => {
-    for (const list of ['medias-francais', 'coop-medias', 'medias-francais-et-coop-medias'] as const) {
+    for (const list of ['presse-francaise', 'medias-societaires-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias'] as const) {
       for (const ranking of [undefined, 'premiere-mesure'] as const) {
         const variant = { day: DAY, list, ranking };
         expect(parseDatedPath(htmlPathFor(variant))).toMatchObject({ day: DAY, list, ranking });
@@ -214,11 +227,11 @@ describe('parseDatedPath', () => {
 
 describe('datedPathIsWellFormed', () => {
   it('accepts an address the builder itself emits', () => {
-    expect(datedPathIsWellFormed(markdownPathFor({ day: DAY, list: 'medias-francais' }))).toBe(true);
-    expect(datedPathIsWellFormed(htmlPathFor({ day: DAY, list: 'medias-francais' }))).toBe(true);
+    expect(datedPathIsWellFormed(markdownPathFor({ day: DAY, list: 'presse-francaise' }))).toBe(true);
+    expect(datedPathIsWellFormed(htmlPathFor({ day: DAY, list: 'presse-francaise' }))).toBe(true);
     expect(
       datedPathIsWellFormed(
-        htmlPathFor({ day: DAY, list: 'medias-francais-et-coop-medias', ranking: 'premiere-mesure' }),
+        htmlPathFor({ day: DAY, list: 'presse-francaise-et-medias-societaires-coop-medias', ranking: 'premiere-mesure' }),
       ),
     ).toBe(true);
   });
@@ -238,57 +251,57 @@ describe('datedPathIsWellFormed', () => {
 
 describe('canonicalForHome', () => {
   it('names the dated page it is showing, not itself', () => {
-    expect(canonicalForHome({ day: '2026-12-12', list: 'medias-francais', ranking: 'fin-de-journee' })).toBe(
+    expect(canonicalForHome({ day: '2026-12-12', list: 'presse-francaise', ranking: 'fin-de-journee' })).toBe(
       'https://revue-de-presse.org/2026-12-12/actualites-du-samedi-12-decembre-2026',
     );
   });
 
   it('keeps a non-default list and ranking, so each reading names its own page', () => {
     expect(
-      canonicalForHome({ day: '2026-12-12', list: 'coop-medias', ranking: 'premiere-mesure' }),
+      canonicalForHome({ day: '2026-12-12', list: 'medias-societaires-coop-medias', ranking: 'premiere-mesure' }),
     ).toBe(
       'https://revue-de-presse.org/2026-12-12/actualites-du-samedi-12-decembre-2026' +
-        '/coop-medias/premiere-mesure',
+        '/medias-societaires-coop-medias/premiere-mesure',
     );
   });
 
   it('carries the day, so the address it names stops meaning this one tomorrow', () => {
-    const a = canonicalForHome({ day: '2026-12-12', list: 'medias-francais', ranking: 'fin-de-journee' });
-    const b = canonicalForHome({ day: '2024-01-01', list: 'medias-francais', ranking: 'fin-de-journee' });
+    const a = canonicalForHome({ day: '2026-12-12', list: 'presse-francaise', ranking: 'fin-de-journee' });
+    const b = canonicalForHome({ day: '2024-01-01', list: 'presse-francaise', ranking: 'fin-de-journee' });
     expect(a).not.toBe(b);
   });
 
   it('names exactly what the dated page names for itself', () => {
-    const variant = { day: '2026-12-12', list: 'coop-medias', ranking: 'premiere-mesure' } as const;
+    const variant = { day: '2026-12-12', list: 'medias-societaires-coop-medias', ranking: 'premiere-mesure' } as const;
     expect(canonicalForHome(variant)).toBe(canonicalForHtml(variant));
   });
 });
 
 describe('sourcesPath', () => {
   it('gives the French media the bare address, as a dated page does', () => {
-    expect(sourcesPath('medias-francais')).toBe(SOURCES_PATH_PREFIX);
+    expect(sourcesPath('presse-francaise')).toBe(SOURCES_PATH_PREFIX);
   });
 
   it('names every other list by the same slug a dated address uses', () => {
-    expect(sourcesPath('coop-medias')).toBe('/sources/coop-medias');
-    expect(sourcesPath('medias-francais-et-coop-medias')).toBe('/sources/medias-francais-et-coop-medias');
+    expect(sourcesPath('medias-societaires-coop-medias')).toBe('/sources/medias-societaires-coop-medias');
+    expect(sourcesPath('presse-francaise-et-medias-societaires-coop-medias')).toBe('/sources/presse-francaise-et-medias-societaires-coop-medias');
   });
 
   it('builds an absolute address from the origin in force', () => {
-    expect(sourcesUrlFor('coop-medias')).toBe(`${SITE_ORIGIN}/sources/coop-medias`);
+    expect(sourcesUrlFor('medias-societaires-coop-medias')).toBe(`${SITE_ORIGIN}/sources/medias-societaires-coop-medias`);
   });
 });
 
 describe('parseSourcesPath', () => {
   it('reads back every address sourcesPath emits', () => {
-    for (const list of ['medias-francais', 'coop-medias', 'medias-francais-et-coop-medias'] as const) {
+    for (const list of ['presse-francaise', 'medias-societaires-coop-medias', 'presse-francaise-et-medias-societaires-coop-medias'] as const) {
       expect(parseSourcesPath(sourcesPath(list))).toEqual({ list });
     }
   });
 
   it('declines a segment naming no list, so the page answers 404', () => {
     expect(parseSourcesPath('/sources/inconnu')).toBeUndefined();
-    expect(parseSourcesPath('/sources/coop-medias/premiere-mesure')).toBeUndefined();
+    expect(parseSourcesPath('/sources/medias-societaires-coop-medias/premiere-mesure')).toBeUndefined();
     expect(parseSourcesPath('/sources/')).toBeUndefined();
   });
 
@@ -305,13 +318,13 @@ describe('parseSourcesPath', () => {
 
 describe('livePath', () => {
   it('names the French media without a segment, and the others with one', () => {
-    expect(livePath('medias-francais')).toBe('/en-direct');
-    expect(livePath('coop-medias')).toBe('/en-direct/coop-medias');
-    expect(livePath('medias-francais-et-coop-medias')).toBe('/en-direct/medias-francais-et-coop-medias');
+    expect(livePath('presse-francaise')).toBe('/en-direct');
+    expect(livePath('medias-societaires-coop-medias')).toBe('/en-direct/medias-societaires-coop-medias');
+    expect(livePath('presse-francaise-et-medias-societaires-coop-medias')).toBe('/en-direct/presse-francaise-et-medias-societaires-coop-medias');
   });
 
   it('builds an absolute address from the site origin', () => {
-    expect(liveUrlFor('coop-medias')).toBe(`${SITE_ORIGIN}/en-direct/coop-medias`);
+    expect(liveUrlFor('medias-societaires-coop-medias')).toBe(`${SITE_ORIGIN}/en-direct/medias-societaires-coop-medias`);
   });
 });
 
@@ -326,8 +339,8 @@ describe('parseLivePath', () => {
     expect(parseLivePath('/en-direct/inconnu')).toBeUndefined();
     expect(parseLivePath('/en-direct/fr')).toBeUndefined();
     expect(parseLivePath('/en-direct/fr-coop-medias')).toBeUndefined();
-    expect(parseLivePath('/en-direct/coop-medias/premiere-mesure')).toBeUndefined();
+    expect(parseLivePath('/en-direct/medias-societaires-coop-medias/premiere-mesure')).toBeUndefined();
     expect(parseLivePath('/en-direct/')).toBeUndefined();
-    expect(parseLivePath('/sources/coop-medias')).toBeUndefined();
+    expect(parseLivePath('/sources/medias-societaires-coop-medias')).toBeUndefined();
   });
 });

@@ -2,7 +2,7 @@
 import Sidebar from '@design-system/components/Sidebar.vue';
 const lists = [
   { id: 'agile', label: 'Agile' },
-  { id: 'medias-francais', label: 'Médias français' },
+  { id: 'presse-francaise', label: 'Médias français' },
   { id: 'machine-learning', label: 'Machine learning' },
 ];
 </script>

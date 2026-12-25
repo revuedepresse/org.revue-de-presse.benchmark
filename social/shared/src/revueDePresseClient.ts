@@ -106,7 +106,7 @@ export function createRevueDePresseClient(opts: {
     url.searchParams.set('endDate', isoDate);
     url.searchParams.set('itemsPerPage', String(query.limit ?? DEFAULT_LIMIT));
     const list = query.list === undefined ? undefined : publisherListFromKnownId(query.list);
-    if (list !== undefined && list !== 'medias-francais') {
+    if (list !== undefined && list !== 'presse-francaise') {
       url.searchParams.set('list', uidForList(list));
     }
     url.searchParams.set('ranking', query.ranking ?? DEFAULT_RANKING);

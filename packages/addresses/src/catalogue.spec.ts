@@ -17,9 +17,9 @@ describe('parseCatalogue', () => {
     );
 
     expect(entries).toEqual({
-      'medias-francais': 'uid-fr',
-      'coop-medias': 'uid-coop',
-      'medias-francais-et-coop-medias': 'uid-both',
+      'presse-francaise': 'uid-fr',
+      'medias-societaires-coop-medias': 'uid-coop',
+      'presse-francaise-et-medias-societaires-coop-medias': 'uid-both',
     });
   });
 
@@ -32,12 +32,12 @@ describe('parseCatalogue', () => {
       ],
     });
 
-    expect(entries['medias-francais']).toBe('uid-fr');
+    expect(entries['presse-francaise']).toBe('uid-fr');
   });
 
   it('refuses a catalogue that leaves one of the lists this site has out', () => {
     expect(() => parseCatalogue(payload([{ id: 'fr', uid: 'uid-fr', default: true }]))).toThrow(
-      /coop-medias/,
+      /medias-societaires-coop-medias/,
     );
   });
 
