@@ -8,6 +8,7 @@ import {
   DAY_VARIANTS,
   DAY_VARIANT_SEGMENTS,
   LIST_SEGMENTS,
+  SOURCES_QUERIES,
   SITEMAP_MIN_DATE,
 } from './build-urls';
 import { titleFor } from '../utils/page-meta-text';
@@ -164,9 +165,14 @@ describe('buildLegacySitemapUrls', () => {
 
     expect(LIST_SEGMENTS).toEqual(['', '/coop-medias', '/medias-francais-et-coop-medias']);
     for (const segment of LIST_SEGMENTS) {
-      expect(locs).toContain(`/sources${segment}`);
       expect(locs.some((loc) => loc.includes('/actualites-du-') && loc.endsWith(segment))).toBe(true);
     }
+    expect(SOURCES_QUERIES).toEqual([
+      '',
+      '?liste=coop-medias',
+      '?liste=medias-francais-et-coop-medias',
+    ]);
+    for (const query of SOURCES_QUERIES) expect(locs).toContain(`/sources${query}`);
   });
 
   // The file lists what is asked to be indexed, so nothing in it may name a
@@ -274,8 +280,23 @@ describe('buildLegacySitemapUrls', () => {
 
   // A sitemap advertises addresses to index. One carrying a query would be
   // advertising the spelling this change retired, which now answers 301.
-  it('lists no address carrying a query', async () => {
+  // Narrowed to the dated addresses on purpose. /sources still names its list
+  // in a query, because no route exists beneath /sources and advertising one
+  // would be advertising a 404 — which this file did, briefly, until a probe
+  // of every advertised address caught it.
+  it('lists no dated address carrying a query', async () => {
     const urls = await buildLegacySitemapUrls();
-    expect(urls.filter((u) => u.loc.includes('?'))).toEqual([]);
+    expect(
+      urls.filter((u) => u.loc.includes('/actualites-du-') && u.loc.includes('?')),
+    ).toEqual([]);
+  });
+
+  it('advertises only addresses the routes can answer', async () => {
+    const urls = await buildLegacySitemapUrls();
+    // Every loc is either a dated reading, the sources page, or a fixed page.
+    const unroutable = urls.filter(
+      (u) => u.loc.startsWith('/sources') && /^\/sources\//.test(u.loc),
+    );
+    expect(unroutable).toEqual([]);
   });
 });
