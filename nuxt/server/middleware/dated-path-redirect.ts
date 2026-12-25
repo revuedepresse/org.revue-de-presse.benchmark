@@ -16,8 +16,8 @@ import { defineEventHandler, getQuery, sendRedirect } from 'h3';
 import {
   MARKDOWN_SUFFIX,
   datedPath,
+  dayIsReal,
   legacyVariantFromQuery,
-  localizeDate,
   parseDatedPath,
   variantPath,
 } from '../../utils/addresses';
@@ -34,6 +34,36 @@ const RETIRED_PARAMS = ['liste', 'classement'] as const;
 const carriesRetiredParam = (query: Record<string, unknown>): boolean =>
   RETIRED_PARAMS.some((name) => query[name] !== undefined);
 
+// What a visitor's referrer added — utm_*, gclid and the like — travels with
+// them. A redirect that dropped it would lose the attribution on every legacy
+// inbound link, and those are exactly the addresses external traffic arrives
+// on. Only the two retired parameters are removed, because the path now says
+// what they said.
+const survivingQuery = (query: Record<string, unknown>): string => {
+  const kept = Object.entries(query).filter(
+    ([name, value]) =>
+      !(RETIRED_PARAMS as readonly string[]).includes(name) && value !== undefined,
+  );
+  const params = new URLSearchParams();
+  for (const [name, value] of kept) {
+    for (const one of Array.isArray(value) ? value : [value]) params.append(name, String(one));
+  }
+  const spelled = params.toString();
+  return spelled === '' ? '' : `?${spelled}`;
+};
+
+// The path as the page will see it. Nitro hands middleware the raw request
+// target while vue-router hands the page a decoded one, so reading the raw
+// form here let a percent-encoded segment slip past this gate and be accepted
+// downstream: two spellings, one answering 200 and neither redirecting.
+const decodePath = (path: string): string => {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+};
+
 // The address this request should have used, or undefined when it already did.
 // Computed in one pass from the day, the variant and the suffix, so a request
 // that is wrong in several ways at once still resolves in a single hop.
@@ -41,13 +71,22 @@ export const redirectTargetFor = (
   path: string,
   query: Record<string, unknown>,
 ): string | undefined => {
-  const dayOnly = DAY_ONLY.exec(path);
+  const decoded = decodePath(path);
+  const rest = survivingQuery(query);
+
+  const dayOnly = DAY_ONLY.exec(decoded);
   if (dayOnly?.[1]) {
+    // A day the calendar does not have has no correct address to send anyone
+    // to. Inventing one produced "actualites-du-Invalid-Date", and worse, sent
+    // 31 February to 3 March's content under a self-referencing canonical —
+    // a duplicate of the real day, manufactured by the redirect itself.
+    if (!dayIsReal(dayOnly[1])) return undefined;
     const { list, ranking } = legacyVariantFromQuery(query);
-    return `${datedPath(dayOnly[1])}${variantPath({ day: dayOnly[1], list, ranking })}`;
+    return `${datedPath(dayOnly[1])}${variantPath({ day: dayOnly[1], list, ranking })}${rest}`;
   }
 
-  const withoutSlash = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
+  const withoutSlash =
+    decoded.length > 1 && decoded.endsWith('/') ? decoded.slice(0, -1) : decoded;
   const parsed = parseDatedPath(withoutSlash);
   // Not a dated address, or one naming no reading this site has: neither is
   // ours to redirect. The second answers 404 at the page, deliberately.
@@ -64,7 +103,7 @@ export const redirectTargetFor = (
     `${variantPath({ day: parsed.day, list, ranking })}` +
     `${parsed.markdown ? MARKDOWN_SUFFIX : ''}`;
 
-  return target === path && !carriesRetiredParam(query) ? undefined : target;
+  return target === path && !carriesRetiredParam(query) ? undefined : `${target}${rest}`;
 };
 
 export default defineEventHandler((event) => {

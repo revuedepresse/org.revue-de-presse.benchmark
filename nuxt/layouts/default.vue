@@ -12,7 +12,7 @@ import {
 } from '~/utils/addresses';
 import { dateFromYmd, yesterdayYmd } from '~/utils/dates';
 import { descriptionFor, staticPageMeta, titleFor } from '~/utils/page-meta-text';
-import { PUBLISHER_LISTS, publisherListFromQuery } from '~/utils/publisher-lists';
+import { PUBLISHER_LISTS, publisherListFromQuery, slugForList } from '~/utils/publisher-lists';
 import { selectedRankingChoice } from '~/utils/rankings';
 
 // One AppShell for every page. Pages only declare which view they show
@@ -112,6 +112,15 @@ const homeVariant = computed<DayVariant | undefined>(() => {
   };
 });
 
+// The sources page is one page per list, addressed by query because there is
+// no route beneath /sources. The list is named by slug, as the paths and the
+// sitemap name it, so a reading is not advertised under two spellings.
+const staticListQuery = computed(() => {
+  if (view.value !== 'sources') return '';
+  const id = publisherListFromQuery(route.query.liste);
+  return id === PUBLISHER_LISTS[0].id ? '' : `?liste=${slugForList(id)}`;
+});
+
 // Title, description and the social-card tags that mirror them, for whichever
 // of the three kinds of page this is. nuxt.config.ts supplies the same four
 // strings as a site-wide default, and Unhead replaces a meta tag of the same
@@ -155,7 +164,17 @@ useHead(() => {
       // newsletter. Fixed text, keyed by the view the page declares.
       const fixed = staticPageMeta(view.value);
       if (!fixed) return {};
-      return headTextFor(fixed.title, fixed.description, `${SITE_ORIGIN}${route.path}`);
+      // These answered 200 and named no canonical at all. Three of them —
+      // the sources page, once per list — are advertised in the sitemap, so
+      // they were asking to be indexed while declining to say which address
+      // they are. The sources readings keep their query in the canonical:
+      // dropping it would have all three claim to be the same page, which
+      // contradicts advertising them separately.
+      const staticCanonical = `${SITE_ORIGIN}${route.path}${staticListQuery.value}`;
+      return {
+        ...headTextFor(fixed.title, fixed.description, staticCanonical),
+        link: [{ rel: 'canonical', href: staticCanonical }],
+      };
     }
     const canonical = canonicalForHome(home);
     return {

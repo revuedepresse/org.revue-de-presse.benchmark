@@ -16,7 +16,12 @@ import {
   slugForList,
   type PublisherListId,
 } from './publisher-lists';
-import { DEFAULT_RANKING, rankingFromSlug, type RankingChoice } from './rankings';
+import {
+  DEFAULT_RANKING,
+  defaultRankingSlug,
+  rankingFromSlug,
+  type RankingChoice,
+} from './rankings';
 
 // The origin the site publishes under. Absolute addresses are built from it,
 // so a local or preview build that keeps the production origin links visitors
@@ -50,8 +55,7 @@ export const MARKDOWN_CONTENT_TYPE = 'text/markdown; charset=utf-8';
 // The site's own ?classement= value for the ranking the API applies by
 // default. The default is spelled by its absence in an address, so that a day
 // read the ordinary way has exactly one URL rather than two for one ranking.
-const DEFAULT_RANKING_QUERY: RankingChoice['id'] =
-  DEFAULT_RANKING === 'first-sighting' ? 'premiere-mesure' : 'fin-de-journee';
+const DEFAULT_RANKING_QUERY: RankingChoice['id'] = defaultRankingSlug(DEFAULT_RANKING);
 
 export type DayVariant = {
   day: string;
@@ -164,6 +168,14 @@ export const canonicalForHome = (variant: DayVariant): string => htmlUrlFor(vari
 
 // Reads a day's path back. Returns undefined when the path is not a dated
 // address, so a caller can tell "not mine" from "mine but malformed".
+// True when the calendar actually has this day. "2026-02-31" parses as a date
+// and rolls forward to 3 March, so a shape check alone lets an address claim a
+// day that does not exist and then serve another day's content under it.
+export const dayIsReal = (day: string): boolean => {
+  const parsed = new Date(`${day}T00:00:00`);
+  return !Number.isNaN(parsed.getTime()) && formatYmd(parsed) === day;
+};
+
 export const parseDatedPath = (
   path: string,
 ):
@@ -185,6 +197,7 @@ export const parseDatedPath = (
   if (!m) return undefined;
   const [, day, localizedDate, rest] = m;
   if (!day || !localizedDate) return undefined;
+  if (!dayIsReal(day)) return undefined;
 
   const segments = (rest ?? '').split('/').filter((segment) => segment !== '');
   let list: PublisherListId = 'fr';

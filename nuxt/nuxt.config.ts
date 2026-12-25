@@ -1,6 +1,7 @@
 import type { Link } from '@unhead/vue/types';
 import { fileURLToPath } from 'node:url';
 import { buildLegacySitemapUrls } from './sitemap/build-urls';
+import { DEFAULT_RANKING } from './utils/rankings';
 import { SITE_ORIGIN } from './utils/addresses';
 import { FEED_SOURCES } from './utils/feeds';
 import { LLMS_TXT_PATH, LLMS_TXT_TITLE } from './utils/agent-surface';
@@ -126,7 +127,7 @@ export default defineNuxtConfig({
       // Ranking the API applies without ?ranking= (HIGHLIGHTS_DEFAULT_RANKING
       // on the API side, end-of-day in production); the ranking picker shows
       // it as selected.
-      defaultRanking: 'end-of-day',
+      defaultRanking: DEFAULT_RANKING,
       // The origin absolute addresses are built from (NUXT_PUBLIC_SITE_ORIGIN),
       // so a local or preview deployment links to itself rather than to
       // production.
@@ -183,6 +184,11 @@ export default defineNuxtConfig({
       // one the server just sent. Inlining the value the server used keeps the
       // two in step.
       'process.env.NUXT_PUBLIC_SITE_ORIGIN': JSON.stringify(SITE_ORIGIN),
+      // The configured default ranking, for the same reason as the origin
+      // above: the address vocabulary spells the default by leaving it out,
+      // so a browser that fell back to a different default would build
+      // addresses the server does not serve.
+      'process.env.NUXT_PUBLIC_DEFAULT_RANKING': JSON.stringify(DEFAULT_RANKING),
     },
   },
 

@@ -84,4 +84,32 @@ describe('redirectTargetFor', () => {
       expect(redirectTargetFor(target as string, {})).toBeUndefined();
     }
   });
+
+  // Finding 2: external traffic arrives on these addresses.
+  it('carries parameters it did not retire through the redirect', () => {
+    expect(redirectTargetFor(DATED, { liste: 'coop-medias', utm_source: 'newsletter' })).toBe(
+      `${DATED}/coop-medias?utm_source=newsletter`,
+    );
+    expect(redirectTargetFor(`${DATED}/`, { gclid: 'abc' })).toBe(`${DATED}?gclid=abc`);
+    expect(redirectTargetFor(`/${DAY}`, { utm_source: 'x', utm_medium: 'y' })).toBe(
+      `${DATED}?utm_source=x&utm_medium=y`,
+    );
+  });
+
+  // The gate and the page must read the same string. On the node preset the
+  // runtime decodes before middleware runs, so this never fires there and the
+  // encoded spelling answers 200 with the plain canonical; an adapter that
+  // hands over the raw target gets the redirect instead of a silent second
+  // address. Asserted on the raw form because that is the input in question.
+  it('recognises a percent-encoded segment and names its plain spelling', () => {
+    expect(redirectTargetFor(`${DATED}/coop%2Dmedias`, {})).toBe(`${DATED}/coop-medias`);
+    expect(redirectTargetFor(`${DATED}/co%6Fp-medias`, {})).toBe(`${DATED}/coop-medias`);
+  });
+
+  // Finding 5: a day that does not exist has no correct target to invent.
+  it('declines a day the calendar does not have', () => {
+    expect(redirectTargetFor('/9999-99-99', {})).toBeUndefined();
+    expect(redirectTargetFor('/2026-02-31', {})).toBeUndefined();
+    expect(redirectTargetFor('/2026-02-31/actualites-du-mardi-3-mars-2026', {})).toBeUndefined();
+  });
 });

@@ -12,7 +12,12 @@
 import { defineEventHandler, setResponseHeader } from 'h3';
 import { SITE_ORIGIN, markdownPathFor } from '../../utils/addresses';
 import { PUBLISHER_LISTS } from '../../utils/publisher-lists';
-import { RANKING_CHOICES } from '../../utils/rankings';
+import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from '../../utils/rankings';
+
+// The ranking an address omits, taken from the configured default rather than
+// restated, so the published grammar cannot drift from the one the addresses
+// are built with.
+const DEFAULT_SLUG = defaultRankingSlug(DEFAULT_RANKING);
 import { formatYmd, yesterday } from '../../utils/dates';
 import { FEED_SOURCES } from '../../utils/feeds';
 
@@ -49,7 +54,7 @@ export const renderLlmsTxt = (day: string): string => {
     '- [Plan du site](/sitemap.xml): toutes les journées, HTML et Markdown, depuis mars 2025.',
     '- Motif des adresses : `/{AAAA-MM-JJ}/actualites-du-{date-en-francais}[/{liste}][/{classement}][.md]`',
     `- Listes : \`${PUBLISHER_LISTS.filter((l) => l.slug !== '').map((l) => l.slug).join('|')}\`, omise pour ${PUBLISHER_LISTS[0].label}`,
-    `- Classements : \`${RANKING_CHOICES.filter((c) => c.id !== 'fin-de-journee').map((c) => c.id).join('|')}\`, omis pour ${RANKING_CHOICES[0].label.toLowerCase()}`,
+    `- Classements : \`${RANKING_CHOICES.filter((c) => c.id !== DEFAULT_SLUG).map((c) => c.id).join('|')}\`, omis pour ${(RANKING_CHOICES.find((c) => c.id === DEFAULT_SLUG) ?? RANKING_CHOICES[0]).label.toLowerCase()}`,
     '- Un segment inconnu répond 404 ; les anciennes adresses `?liste=`/`?classement=` redirigent en 301.',
     '',
     '## À propos',

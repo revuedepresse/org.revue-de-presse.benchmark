@@ -9,6 +9,7 @@ import {
 import { LIVE_PATH, parseDatedPath, variantPath } from '~/utils/addresses';
 import {
   PUBLISHER_LISTS,
+  slugForList,
   firstDayOf,
   publisherListFromQuery,
   withinList,
@@ -66,8 +67,12 @@ const rankingQuery = computed(() =>
   ranking.value ? { classement: rankingSpelling.value as string } : {},
 );
 const selectedRankingId = computed(() => selectedRankingChoice(rankingSpelling.value, defaultRanking));
+// The query spelling used by the addresses that keep one: the home page, the
+// live view and the sources page. The list is named by slug, the same way a
+// path names it, so one reading is not advertised under two spellings — the
+// sitemap says `?liste=medias-francais-et-coop-medias` and so must the links.
 const listQuery = computed(() => ({
-  ...(selectedListId.value === 'fr' ? {} : { liste: selectedListId.value }),
+  ...(selectedListId.value === 'fr' ? {} : { liste: slugForList(selectedListId.value) }),
   ...rankingQuery.value,
 }));
 const newsletterSubscribeUrl = useRuntimeConfig().public.newsletterSubscribeUrl || undefined;
@@ -109,7 +114,7 @@ const recentDays = computed(() => {
     const d = new Date(start);
     d.setDate(d.getDate() - i);
     if (d < minDate.value) break;
-    out.push({ href: `/${ymd(d)}`, label: readableDate(ymd(d)) });
+    out.push({ href: datedUrlFor(d), label: readableDate(ymd(d)) });
   }
   return out;
 });
@@ -514,7 +519,7 @@ function hrefForList(id: string): string {
   // list and ranking go into the path and no navigation lands on a 301.
   if (props.live === true || route.path === urlForView('sources')) {
     const query = {
-      ...(listId === 'fr' ? {} : { liste: listId }),
+      ...(listId === 'fr' ? {} : { liste: slugForList(listId) }),
       ...(props.live === true ? {} : rankingQuery.value),
     };
     return router.resolve({ path: route.path, query }).fullPath;

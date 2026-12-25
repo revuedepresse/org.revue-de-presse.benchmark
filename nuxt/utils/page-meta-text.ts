@@ -18,13 +18,13 @@
 import type { DayVariant } from './addresses';
 import { readableDate } from './markdown-digest';
 import { PUBLISHER_LISTS } from './publisher-lists';
-import { RANKING_CHOICES } from './rankings';
+import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from './rankings';
 
 // The list the site shows without ?liste=, and the ranking it applies without
 // ?classement=. An address that does not name them is not describing them, so
 // neither is the title.
 const DEFAULT_LIST = 'fr';
-const DEFAULT_RANKING_CHOICE = 'fin-de-journee';
+const DEFAULT_RANKING_CHOICE = defaultRankingSlug(DEFAULT_RANKING);
 
 const listLabel = (variant: DayVariant): string =>
   PUBLISHER_LISTS.find((l) => l.id === variant.list)?.label ?? variant.list;

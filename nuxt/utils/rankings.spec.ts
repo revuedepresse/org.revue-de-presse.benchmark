@@ -5,6 +5,8 @@ import {
   RANKING_SLUGS,
   rankingFromQuery,
   rankingFromSlug,
+  resolveDefaultRanking,
+  defaultRankingSlug,
   requestedRanking,
   selectedRankingChoice,
 } from './rankings';
@@ -72,5 +74,25 @@ describe('ranking slugs', () => {
     expect(rankingFromSlug('fin-de-journee')).toBe('fin-de-journee');
     expect(rankingFromSlug('end-of-day')).toBeUndefined();
     expect(rankingFromSlug('')).toBeUndefined();
+  });
+});
+
+describe('the default ranking the addresses are built from', () => {
+  // The address vocabulary and the pages must agree on which ranking is the
+  // default, because the default is the one spelled by absence. If they
+  // disagree, the bare address and the one naming the other ranking serve the
+  // same content under two self-referencing canonicals — the duplicate the
+  // path migration exists to remove — and the genuinely distinct reading
+  // becomes unaddressable.
+  it('is read from the same place the pages read it', () => {
+    expect(DEFAULT_RANKING).toBe(resolveDefaultRanking(undefined));
+    expect(resolveDefaultRanking('first-sighting')).toBe('first-sighting');
+    expect(resolveDefaultRanking('end-of-day')).toBe('end-of-day');
+    expect(resolveDefaultRanking('nonsense')).toBe('end-of-day');
+  });
+
+  it('names the slug that must never appear in an address', () => {
+    expect(defaultRankingSlug('end-of-day')).toBe('fin-de-journee');
+    expect(defaultRankingSlug('first-sighting')).toBe('premiere-mesure');
   });
 });
