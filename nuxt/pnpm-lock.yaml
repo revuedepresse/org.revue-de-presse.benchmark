@@ -28,6 +28,9 @@ importers:
 
   .:
     dependencies:
+      '@revue-de-presse/addresses':
+        specifier: link:../packages/addresses
+        version: link:../packages/addresses
       linkifyjs:
         specifier: ^4.4.0
         version: 4.4.0
