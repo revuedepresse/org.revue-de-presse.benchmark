@@ -7,14 +7,23 @@ export type PublisherListId = 'fr' | 'coop-medias' | 'fr-coop-medias';
 export type PublisherList = {
   id: PublisherListId;
   label: string;
+  // The segment this list takes in a page's address, empty for the one the
+  // site shows without being asked. The id is what the API speaks; this is
+  // what a reader sees, so it is French like every other segment.
+  slug: string;
   firstDay: [year: number, month: number, day: number];
 };
 
 export const PUBLISHER_LISTS: [PublisherList, ...PublisherList[]] = [
-  { id: 'fr', label: 'Médias français', firstDay: [2025, 3, 4] },
-  { id: 'coop-medias', label: 'Coop-médias', firstDay: [2025, 3, 4] },
+  { id: 'fr', label: 'Médias français', slug: '', firstDay: [2025, 3, 4] },
+  { id: 'coop-medias', label: 'Coop-médias', slug: 'coop-medias', firstDay: [2025, 3, 4] },
   // Members of either list, each post counted once.
-  { id: 'fr-coop-medias', label: 'Médias français + Coop-médias', firstDay: [2025, 3, 4] },
+  {
+    id: 'fr-coop-medias',
+    label: 'Médias français + Coop-médias',
+    slug: 'medias-francais-et-coop-medias',
+    firstDay: [2025, 3, 4],
+  },
 ];
 
 // The ids alone, derived rather than restated, for the callers that only need
@@ -43,4 +52,17 @@ export function firstDayOf(id: PublisherListId): Date {
 export function withinList(date: Date, id: PublisherListId): Date {
   const first = firstDayOf(id);
   return date.getTime() < first.getTime() ? first : date;
+}
+
+export function slugForList(id: PublisherListId): string {
+  return PUBLISHER_LISTS.find((list) => list.id === id)?.slug ?? '';
+}
+
+// The list a path segment names, or undefined. Strict on purpose: the empty
+// string is the default list's absence from an address, not a way to spell it,
+// and an id is not a slug. A caller that accepted either would let one reading
+// have two addresses.
+export function listFromSlug(slug: string): PublisherListId | undefined {
+  if (slug === '') return undefined;
+  return PUBLISHER_LISTS.find((list) => list.slug === slug)?.id;
 }

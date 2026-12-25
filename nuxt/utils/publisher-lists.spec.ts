@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { PUBLISHER_LISTS, firstDayOf, publisherListFromQuery, withinList } from './publisher-lists';
+import {
+  PUBLISHER_LISTS,
+  firstDayOf,
+  listFromSlug,
+  publisherListFromQuery,
+  slugForList,
+  withinList,
+} from './publisher-lists';
 
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d);
 
@@ -33,5 +40,21 @@ describe('publisher lists', () => {
   it('keeps a day the list covers', () => {
     expect(withinList(day(2026, 10, 30), 'coop-medias')).toEqual(day(2026, 10, 30));
     expect(withinList(day(2026, 10, 1), 'fr')).toEqual(day(2026, 10, 1));
+  });
+});
+
+describe('list slugs', () => {
+  it('gives every list but the French media a slug', () => {
+    expect(slugForList('fr')).toBe('');
+    expect(slugForList('coop-medias')).toBe('coop-medias');
+    expect(slugForList('fr-coop-medias')).toBe('medias-francais-et-coop-medias');
+  });
+
+  it('reads a list back from its slug, rejecting anything else', () => {
+    expect(listFromSlug('coop-medias')).toBe('coop-medias');
+    expect(listFromSlug('medias-francais-et-coop-medias')).toBe('fr-coop-medias');
+    expect(listFromSlug('fr-coop-medias')).toBeUndefined();
+    expect(listFromSlug('')).toBeUndefined();
+    expect(listFromSlug('fr')).toBeUndefined();
   });
 });

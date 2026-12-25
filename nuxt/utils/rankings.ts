@@ -61,3 +61,15 @@ export function requestedRanking(queryValue: unknown, defaultRanking: string = D
   const ranking = rankingFromQuery(queryValue);
   return ranking === defaultRanking ? undefined : ranking;
 }
+
+// The segments a path may name for a ranking. Both are spelled out here, the
+// default included, so that an address writing out the default can be
+// recognised and redirected rather than silently accepted as a second
+// address for the same reading.
+export const RANKING_SLUGS: readonly RankingChoice['id'][] = RANKING_CHOICES.map(
+  (choice) => choice.id,
+);
+
+export function rankingFromSlug(slug: string): RankingChoice['id'] | undefined {
+  return RANKING_SLUGS.find((id) => id === slug);
+}

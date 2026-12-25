@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_RANKING, RANKING_CHOICES, rankingFromQuery, requestedRanking, selectedRankingChoice } from './rankings';
+import {
+  DEFAULT_RANKING,
+  RANKING_CHOICES,
+  RANKING_SLUGS,
+  rankingFromQuery,
+  rankingFromSlug,
+  requestedRanking,
+  selectedRankingChoice,
+} from './rankings';
 
 describe('rankings', () => {
   it('maps ?classement= to the API ranking', () => {
@@ -51,5 +59,18 @@ describe('ranking asked of the API', () => {
     expect(requestedRanking('premiere-mesure')).toBe('first-sighting');
     expect(requestedRanking('fin-de-journee', 'first-sighting')).toBe('end-of-day');
     expect(requestedRanking('unknown')).toBeUndefined();
+  });
+});
+
+describe('ranking slugs', () => {
+  it('lists every ranking the path may name', () => {
+    expect([...RANKING_SLUGS]).toEqual(['fin-de-journee', 'premiere-mesure']);
+  });
+
+  it('reads a ranking back from its slug, rejecting anything else', () => {
+    expect(rankingFromSlug('premiere-mesure')).toBe('premiere-mesure');
+    expect(rankingFromSlug('fin-de-journee')).toBe('fin-de-journee');
+    expect(rankingFromSlug('end-of-day')).toBeUndefined();
+    expect(rankingFromSlug('')).toBeUndefined();
   });
 });
