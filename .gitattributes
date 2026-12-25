@@ -1,0 +1,5 @@
+# Written by the build from GET /api/publisher-lists, committed so a build
+# never depends on the API being reachable. Collapsed in diffs: nobody edits it
+# by hand, and reviewing it means reviewing the generator instead. The textual
+# diff is kept, so a uid that moves is still visible.
+packages/addresses/src/publisher-list-uids.generated.ts linguist-generated=true
