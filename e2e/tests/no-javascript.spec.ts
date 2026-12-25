@@ -10,6 +10,10 @@ import { test, expect } from '@playwright/test';
 
 test.use({ javaScriptEnabled: false });
 
+// The slug of a list that is not the one shown by default: the segment a
+// link to another reading ends with, now that the query spelling is retired.
+const OTHER_LIST = 'coop-medias';
+
 const CONTENT_ROUTES = [
   '/',
   '/en-direct',
@@ -101,7 +105,7 @@ test('switching list is a link, so it works without JavaScript', async ({ page, 
   // to another list is the site map, which lists them in clear.
   if (isMobile) {
     await page.goto('/plan-du-site', { waitUntil: 'domcontentloaded' });
-    const links = page.locator('.rdp-sitemap-page__days a[href*="liste="]');
+    const links = page.locator(`.rdp-sitemap-page__days a[href*="/${OTHER_LIST}"]`);
     expect(await links.count(), 'the site map offers no other list').toBeGreaterThan(0);
     await expect(links.first()).toBeVisible();
     return;
@@ -119,8 +123,11 @@ test('switching list is a link, so it works without JavaScript', async ({ page, 
   for (const { tag, href } of hrefs) {
     expect(tag, 'a list item is not a link').toBe('a');
     expect(href, 'a list item has no address').toBeTruthy();
+    expect(href, 'a list item still names its reading by query').not.toMatch(
+      /[?&](liste|classement)=/,
+    );
   }
-  expect(hrefs.some(({ href }) => /[?&](liste|classement)=/.test(href ?? ''))).toBe(true);
+  expect(hrefs.some(({ href }) => (href ?? '').endsWith(`/${OTHER_LIST}`))).toBe(true);
 });
 
 test('following that link actually changes the list, with no script running', async ({
@@ -132,15 +139,17 @@ test('following that link actually changes the list, with no script running', as
   const other = page
     .locator(
       isMobile
-        ? '.rdp-sitemap-page__days a[href*="liste="]'
-        : '.rdp-snapshots-list__item[href*="liste="]'
+        ? `.rdp-sitemap-page__days a[href*="/${OTHER_LIST}"]`
+        : `.rdp-snapshots-list__item[href$="/${OTHER_LIST}"]`
     )
     .first();
   const href = await other.getAttribute('href');
   await other.click();
   await page.waitForLoadState('domcontentloaded');
 
-  expect(page.url()).toContain('liste=');
+  // Followed, not redirected: the link already names the address that answers.
+  expect(page.url()).toContain(`/${OTHER_LIST}`);
+  expect(page.url()).not.toMatch(/[?&](liste|classement)=/);
   expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(href);
   await expect(page.locator('[class*="bsky-post__body"]').first()).toBeVisible();
   expect(await page.locator('[class*="bsky-post__body"]').count()).toBeGreaterThan(0);

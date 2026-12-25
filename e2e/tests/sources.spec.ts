@@ -126,18 +126,67 @@ test.describe('/sources', () => {
     await expect(anchor).toHaveAttribute('href', '#rdp-sources-page-footnote');
     await expect(anchor).toHaveText('triées par popularité');
   });
+
+  test('names itself as its own canonical, with no query', async ({ page }) => {
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(canonical).toMatch(/\/sources$/);
+  });
 });
 
-// The sources page follows ?liste=, so each list can be read on its own. The
-// counts are asserted by the design system's own unit tests; here it is which
-// roster answers, so that a change of membership does not break this suite.
-test.describe('/sources?liste=', () => {
+// Every spelling this replaced, in one hop. A ranking is dropped rather than
+// carried: a roster is the same roster however the day's posts were counted.
+test.describe('the addresses /sources used to answer', () => {
+  const cases: [string, string][] = [
+    ['/sources?liste=coop-medias', '/sources/coop-medias'],
+    ['/sources?liste=fr-coop-medias', '/sources/medias-francais-et-coop-medias'],
+    ['/sources?liste=fr', '/sources'],
+    ['/sources?classement=premiere-mesure', '/sources'],
+    ['/sources/', '/sources'],
+    ['/sources/coop-medias/', '/sources/coop-medias'],
+  ];
+
+  for (const [from, to] of cases) {
+    test(`${from} answers a single 301 to ${to}`, async ({ request }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status()).toBe(301);
+      expect(response.headers()['location']).toBe(to);
+    });
+  }
+
+  test('carries what a referrer added through the redirect', async ({ request }) => {
+    const response = await request.get('/sources?liste=coop-medias&utm_source=lettre', {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(301);
+    expect(response.headers()['location']).toBe('/sources/coop-medias?utm_source=lettre');
+  });
+
+  // A segment naming no roster is not an address this site has. Answering it
+  // with the French media would be inventing one, which is how the date
+  // suffix became an unbounded set of live addresses.
+  for (const path of [
+    '/sources/inconnu',
+    '/sources/fr',
+    '/sources/fr-coop-medias',
+    '/sources/coop-medias/premiere-mesure',
+  ]) {
+    test(`${path} answers 404`, async ({ request }) => {
+      expect((await request.get(path)).status()).toBe(404);
+    });
+  }
+});
+
+// Each roster is an address of its own, named by the same slug a dated
+// reading uses. The counts are asserted by the design system's own unit
+// tests; here it is which roster answers, so that a change of membership does
+// not break this suite.
+test.describe('/sources/{liste}', () => {
   const rows = (page: import('@playwright/test').Page) => page.locator('.rdp-sources-page__row');
   const handles = async (page: import('@playwright/test').Page) =>
     (await rows(page).locator('.rdp-sources-page__handle').allTextContents()).map((h) => h.trim().replace(/^@/, ''));
 
   test('coop-medias answers with the Coop-médias roster, naming coop-medias.org as its origin', async ({ page }) => {
-    await page.goto('/sources?liste=coop-medias');
+    await page.goto('/sources/coop-medias');
     await expect(appShell(page)).toBeVisible();
     await rows(page).first().waitFor();
     const listed = await handles(page);
@@ -146,8 +195,8 @@ test.describe('/sources?liste=', () => {
     await expect(page.locator('.rdp-sources-page a[href="https://www.coop-medias.org/"]').first()).toBeVisible();
   });
 
-  test('fr-coop-medias answers with both rosters at once', async ({ page }) => {
-    await page.goto('/sources?liste=fr-coop-medias');
+  test('both rosters at once answer at the combined address', async ({ page }) => {
+    await page.goto('/sources/medias-francais-et-coop-medias');
     await expect(appShell(page)).toBeVisible();
     await rows(page).first().waitFor();
     const listed = await handles(page);

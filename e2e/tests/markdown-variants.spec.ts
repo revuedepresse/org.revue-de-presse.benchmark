@@ -97,9 +97,16 @@ test.describe('Markdown variants', () => {
     expect(bodies.size).toBe(variants.length);
   });
 
-  test('a Markdown address whose date suffix names another day is a 404', async ({ request }) => {
-    const response = await request.get(`/${DAY}/actualites-du-lundi-1-janvier-2024.md`);
-    expect(response.status()).toBe(404);
+  // The day segment is what names the day; the suffix is how the address
+  // reads. A suffix naming another day is a misspelling of this address, not
+  // an address of its own, so it is corrected rather than refused — which is
+  // what retires the unbounded set of live spellings the suffix used to have.
+  test('a Markdown address whose date suffix names another day is corrected', async ({ request }) => {
+    const response = await request.get(`/${DAY}/actualites-du-lundi-1-janvier-2024.md`, {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(301);
+    expect(response.headers()['location']).toBe(`${datedPath}.md`);
   });
 
   test('the HTML page still renders at its own address', async ({ request }) => {
@@ -193,16 +200,19 @@ test.describe('the home page', () => {
     expect(response.headers()['content-type']).toContain('text/markdown');
   });
 
+  // The home page is still addressed by query — it means a different day
+  // every morning, so it has no dated address of its own — but what it points
+  // at does not: both links name the dated reading by path.
   test('carries a non-default reading into both links', async ({ page }) => {
     await page.goto('/?liste=coop-medias');
 
     expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toMatch(
       new RegExp(
-        `^${escapeForRegExp(SITE_ORIGIN)}/\\d{4}-\\d{2}-\\d{2}/actualites-du-[^/?]+\\?liste=coop-medias$`,
+        `^${escapeForRegExp(SITE_ORIGIN)}/\\d{4}-\\d{2}-\\d{2}/actualites-du-[^/?]+/coop-medias$`,
       ),
     );
     expect(
       await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute('href'),
-    ).toContain('?liste=coop-medias');
+    ).toMatch(/\/coop-medias\.md$/);
   });
 });

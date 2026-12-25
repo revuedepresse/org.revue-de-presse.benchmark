@@ -19,7 +19,7 @@ import { selectedRankingChoice } from '~/utils/rankings';
 // One AppShell for every page. Pages only declare which view they show
 // (definePageMeta({ view })), so navigating between them swaps the main
 // panel instead of unmounting and rebuilding the header, calendar and sidebar.
-const route = useRoute();
+const route = useCurrentRoute();
 const config = useRuntimeConfig();
 
 const view = computed<ViewKey>(() => route.meta.view ?? 'main');

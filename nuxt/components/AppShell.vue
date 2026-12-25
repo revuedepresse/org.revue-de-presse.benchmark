@@ -50,7 +50,7 @@ const props = defineProps<{
 }>();
 
 const router = useRouter();
-const route = useRoute();
+const route = useCurrentRoute();
 
 // Publisher lists ranked by the API. A dated page and the sources page each
 // name their list in a path segment; the home page and the live view, which
