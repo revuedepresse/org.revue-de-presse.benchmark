@@ -17,13 +17,12 @@
 
 import type { DayVariant } from './addresses';
 import { readableDate } from './markdown-digest';
-import { PUBLISHER_LISTS, type PublisherListId } from './publisher-lists';
+import { PUBLISHER_LISTS, type PublisherListId, isDefaultList } from './publisher-lists';
 import { DEFAULT_RANKING, RANKING_CHOICES, defaultRankingSlug } from './rankings';
 
 // The list the site shows without ?liste=, and the ranking it applies without
 // ?classement=. An address that does not name them is not describing them, so
 // neither is the title.
-const DEFAULT_LIST = 'presse-francaise';
 const DEFAULT_RANKING_CHOICE = defaultRankingSlug(DEFAULT_RANKING);
 
 const listLabel = (variant: DayVariant): string =>
@@ -42,7 +41,7 @@ type Options = { home?: boolean };
 // else, so the common case stays short enough to survive a search result.
 const qualifiersOf = (variant: DayVariant): string[] => {
   const qualifiers: string[] = [];
-  if (variant.list !== DEFAULT_LIST) qualifiers.push(listLabel(variant));
+  if (!isDefaultList(variant.list)) qualifiers.push(listLabel(variant));
   // Undefined and the default ranking are the same reading.
   if (variant.ranking !== undefined && variant.ranking !== DEFAULT_RANKING_CHOICE) {
     qualifiers.push(rankingLabel(variant));

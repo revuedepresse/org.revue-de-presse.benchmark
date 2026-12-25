@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_PUBLISHER_LIST,
+  isDefaultList,
   PUBLISHER_LISTS,
   firstDayOf,
   listFromSlug,
@@ -168,5 +170,25 @@ describe('addresses that were published under an older spelling', () => {
     ] as const) {
       expect(publisherListFromQuery(was)).toBe(now);
     }
+  });
+});
+
+describe('the default list', () => {
+  it('is the one an address spells by leaving it out', () => {
+    expect(slugForList(DEFAULT_PUBLISHER_LIST)).toBe('');
+    expect(PUBLISHER_LISTS.filter((list) => list.slug === '')).toHaveLength(1);
+  });
+
+  it('recognises the default, and only the default', () => {
+    expect(isDefaultList(DEFAULT_PUBLISHER_LIST)).toBe(true);
+
+    for (const id of PUBLISHER_LIST_IDS.filter((candidate) => candidate !== DEFAULT_PUBLISHER_LIST)) {
+      expect(isDefaultList(id)).toBe(false);
+    }
+  });
+
+  it('answers for a name that arrives under an older spelling', () => {
+    expect(isDefaultList('fr')).toBe(true);
+    expect(isDefaultList('coop-medias')).toBe(false);
   });
 });

@@ -6,7 +6,7 @@
 // (UTC) the human-readable suffix renders in UTC, matching legacy build-time
 // behaviour. Pin it in utils/dates.ts if drift is observed in production.
 
-import { PUBLISHER_LISTS, PUBLISHER_LIST_IDS } from '../utils/publisher-lists';
+import { PUBLISHER_LISTS, PUBLISHER_LIST_IDS, isDefaultList } from '../utils/publisher-lists';
 import { formatYmd, now, setTimezone, yesterday } from '../utils/dates';
 import { RANKING_CHOICES, type RankingChoice } from '../utils/rankings';
 import {
@@ -26,7 +26,7 @@ export { HIGHLIGHTS_PATH_PREFIX, localizeDate };
 // none, so '' stands for them wherever the three are walked together.
 export const LIST_SEGMENTS: string[] = [
   '',
-  ...PUBLISHER_LISTS.filter((list) => list.id !== 'presse-francaise').map((list) => `/${list.slug}`),
+  ...PUBLISHER_LISTS.filter((list) => !isDefaultList(list.id)).map((list) => `/${list.slug}`),
 ];
 
 // The sources page, once per roster, built by the address module.

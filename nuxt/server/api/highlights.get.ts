@@ -2,8 +2,7 @@ import {
   PUBLISHER_LIST_IDS,
   isKnownPublisherListId,
   publisherListFromKnownId,
-  uidForList,
-} from '../../utils/publisher-lists';
+  uidForList, isDefaultList } from '../../utils/publisher-lists';
 import { RANKINGS, isRanking } from '../../utils/rankings';
 import { getApiToken, refreshApiToken } from '../utils/apiToken';
 import { logger } from '../utils/logger';
@@ -89,7 +88,7 @@ export default defineEventHandler(async (event) => {
   // The French media are what the API ranks without being asked, so only the
   // other lists are named — by uid, which is how the API is asked for a list.
   const asked = list === undefined ? undefined : publisherListFromKnownId(list);
-  if (asked !== undefined && asked !== 'presse-francaise') {
+  if (asked !== undefined && !isDefaultList(asked)) {
     url.searchParams.set('list', uidForList(asked));
   }
   if (ranking !== undefined) {

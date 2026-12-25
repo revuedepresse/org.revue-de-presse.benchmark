@@ -14,8 +14,7 @@ import {
   listFromSlug,
   publisherListFromQuery,
   slugForList,
-  type PublisherListId,
-} from './publisher-lists';
+  type PublisherListId, isDefaultList } from './publisher-lists';
 import {
   DEFAULT_RANKING,
   defaultRankingSlug,
@@ -243,7 +242,7 @@ export const parseDatedPath = (
   for (const segment of segments) {
     const asList = listFromSlug(segment);
     if (asList !== undefined) {
-      if (list !== 'presse-francaise' || ranking !== undefined) return undefined;
+      if (!isDefaultList(list) || ranking !== undefined) return undefined;
       list = asList;
       continue;
     }
